@@ -33,20 +33,24 @@ function girar(id, cambia){
 }
 /* lo que se tira se hace un bollo y cae */
 function arrugar(l, en){
-  if (en) return embocar(l, en); if (!anima()) return suena('bollo'); l.filter(o => 'cnf'.includes(o.k) && EL.has(o.id)).slice(0, 8).forEach((o, i) => {
-    const e = EL.get(o.id).el, g = copia(e), [w, h] = dim(o), [x, y] = pos(o), d = Math.max(54, Math.min(w, h) * .42), b = mk('bollo'), t = i * 45, s = i % 2 ? -1 : 1; g.style.transformOrigin = '50% 50%';
-    const base = `translate(${x}px,${y}px)`; b.style.cssText = `width:${d}px;height:${d}px;left:${x + (w - d) / 2}px;top:${y + (h - d) / 2}px;--c:${papel(o)}`; g.style.zIndex = b.style.zIndex = 2147483000; LI.append(b);
-    const m = g.animate([{transform:base, borderRadius:'2px', opacity:1}, {transform:base + ` rotate(${9 * s}deg) scale(.7,.62)`, borderRadius:'30%', opacity:1, offset:.55}, {transform:base + ` rotate(${34 * s}deg) scale(${(d / w).toFixed(3)},${(d / h).toFixed(3)})`, borderRadius:'50%', opacity:0}], {duration:210, delay:t, easing:'ease-in', fill:'both'}); m.onfinish = m.oncancel = () => g.remove();
-    const c = b.animate([{transform:'scale(1.25)', opacity:0}, {transform:'none', opacity:1, offset:.18, easing:'cubic-bezier(.5,0,.9,.5)'}, {transform:`translate(${40 * s}px,${Math.round(420 / V.s)}px) rotate(${250 * s}deg)`, opacity:1, offset:.92}, {transform:`translate(${42 * s}px,${Math.round(470 / V.s)}px) rotate(${270 * s}deg)`, opacity:0}], {duration:620, delay:t + 130, fill:'both'}); c.onfinish = c.oncancel = () => b.remove();
-  }); suena('bollo');
+  if (en) return embocar(l, en); suena('bollo'); if (QUIETO.matches) return; const vis = l.filter(o => 'cnfg'.includes(o.k) && EL.has(o.id)).slice(0, 8);
+  vis.forEach((o, i) => { const e = EL.get(o.id).el, [w, h] = dim(o), [x, y] = pos(o), t = i * 60, s = i % 2 ? -1 : 1, d = Math.max(34, Math.min(74, Math.min(w, h) * .42 * V.s)), cx = (x + w / 2) * V.s + V.x, cy = (y + h / 2) * V.s + V.y;
+    if (anima()){ const g = copia(e), k = d / V.s, base = `translate(${x}px,${y}px)`; g.style.transformOrigin = '50% 50%'; g.style.zIndex = 2147483000; const m = g.animate([{transform:base, borderRadius:'2px', opacity:1}, {transform:base + ` rotate(${9 * s}deg) scale(.7,.62)`, borderRadius:'30%', opacity:1, offset:.55}, {transform:base + ` rotate(${34 * s}deg) scale(${(k / w).toFixed(3)},${(k / h).toFixed(3)})`, borderRadius:'50%', opacity:0}], {duration:210, delay:t, easing:'ease-in', fill:'both'}); m.onfinish = m.oncancel = () => g.remove(); }
+    volar(o, cx, cy, d, t + (anima() ? 130 : 0)); });
+  if (vis.length) pendulo($('#tacho').firstElementChild, '', 5, 620, 560);
 }
-const papel = o => o.k === 'c' ? PAPER[o.paper] || PAPER.blanca : o.k === 'n' ? NOTA[o.color] || '#f3df74' : o.k === 'g' ? '#c39a68' : '#f1ece0';
+/* el bollo hace una comba, como cuando se tira un papel, y cae adentro de la papelera */
+function volar(o, x, y, d, delay){
+  const r = $('#tacho').getBoundingClientRect(), X = r.left + r.width / 2, Y = r.top + 8, L = Math.hypot(X - x, Y - y), ax = (x + X) / 2, ay = Math.min(y, Y) - Math.min(260, 70 + L * .28), b = mk('bollo vuela'), K = [];
+  b.style.cssText = `left:${x - d / 2}px;top:${y - d / 2}px;width:${d}px;height:${d}px;--c:${papel(o)}`; document.body.append(b);
+  for (let i = 0; i <= 12; i++){ const u = i / 12, v = 1 - u, px = v * v * x + 2 * u * v * ax + u * u * X, py = v * v * y + 2 * u * v * ay + u * u * Y; K.push({transform:`translate(${(px - x).toFixed(1)}px,${(py - y).toFixed(1)}px) rotate(${Math.round(u * 400) * (X < x ? -1 : 1)}deg) scale(${(1 + (26 / d - 1) * u).toFixed(3)})`, opacity:i ? 1 : .2, offset:u * .92}); }
+  K.push({...K[12], transform:K[12].transform.replace(/px\) rotate/, 'px) translateY(16px) rotate'), opacity:0, offset:1});
+  const a = b.animate(K, {duration:Math.min(640, 380 + L * .24), delay, fill:'both'}); a.onfinish = a.oncancel = () => b.remove();
+}
+const papel = o => o.k === 'c' ? PAPER[o.paper] || PAPER.blanca : o.k === 'n' ? NOTA[o.color] || '#f3df74' : o.k === 'g' ? deHilo(o) ? HILO[o.pc] || HILO.roja : '#c39a68' : '#f1ece0';
 /* soltado sobre la papelera: el bollo salta de la mano, entra y el canasto se sacude */
 function embocar(l, [x, y]){
-  suena('bollo'); const T = $('#tacho'), r = T.getBoundingClientRect(); if (QUIETO.matches) return; const X = r.left + r.width / 2, Y = r.top + 6;
-  l.filter(o => 'cnfg'.includes(o.k)).slice(0, 6).forEach((o, i) => { const b = mk('bollo'); b.style.cssText = `position:fixed;z-index:61;left:${x - 21}px;top:${y - 21}px;width:42px;height:42px;--c:${papel(o)}`; document.body.append(b); const dx = X - x, dy = Y - y;
-    const a = b.animate([{transform:'scale(1.7)', opacity:.3, easing:'ease-out'}, {transform:`translate(${dx * .6}px,${Math.min(0, dy) - 46}px) rotate(90deg)`, opacity:1, offset:.45, easing:'ease-in'}, {transform:`translate(${dx}px,${dy + 4}px) rotate(200deg) scale(.55)`, opacity:1, offset:.88}, {transform:`translate(${dx}px,${dy + 20}px) rotate(220deg) scale(.45)`, opacity:0}], {duration:430, delay:i * 60, fill:'both'}); a.onfinish = a.oncancel = () => b.remove(); });
-  pendulo(T.firstElementChild, '', 5, 620, 370);
+  suena('bollo'); if (QUIETO.matches) return; l.filter(o => 'cnfg'.includes(o.k)).slice(0, 6).forEach((o, i) => volar(o, x, y, 42, i * 60)); pendulo($('#tacho').firstElementChild, '', 5, 620, 370);
 }
 /* el sello pega y la ficha acusa el golpe; las demás marcas solo se apoyan */
 function sellar(id, k){

@@ -1,0 +1,35 @@
+// Recuadros de hilo, nudos, PDF por hojas y papelera: node test/hilos.js
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
+const R=path.join(__dirname,'..','app'),OUT=path.join(__dirname,'salida'),T={html:'text/html',css:'text/css',js:'text/javascript',webp:'image/webp',woff2:'font/woff2'};
+fs.mkdirSync(OUT,{recursive:true});let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
+http.createServer((q,s)=>{const p=path.join(R,decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));fs.readFile(p,(e,d)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':T[p.split('.').pop()]||'application/octet-stream'});s.end(d)})}).listen(8124,async()=>{
+const b=await chromium.launch(),cx=await b.newContext({viewport:{width:1440,height:860}}),p=await cx.newPage();p.on('pageerror',e=>{bad++;console.log('ERR',e.stack.slice(0,500))});p.on('console',m=>/error|warn/.test(m.type())&&console.log(m.type(),m.text()));
+const w=t=>p.waitForTimeout(t),n=k=>p.evaluate(k=>all(k).length,k),go=async()=>{await p.goto('http://localhost:8124/');await p.waitForFunction('window.ready')};
+const ctr=id=>p.evaluate(id=>{const r=EL.get(id).el.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2,r.x,r.y,r.width,r.height]},id);
+const drag=async(a,b)=>{await p.mouse.move(...a);await p.mouse.down();await p.mouse.move(a[0]+8,a[1]+8,{steps:2});await p.mouse.move(...b,{steps:8});await w(50);await p.mouse.up();await w(120)};
+await go();
+const opt=async t=>{await p.locator('.menu button',{hasText:t}).first().click();await w(120)};
+// recuadro de hilo
+{await p.evaluate(()=>{act(()=>{put({id:'rg',k:'g',name:'Primer acto',mat:'kraft',x:16000,y:16000,w:800,h:420,z:0,created:1});put({id:'rc',k:'g',name:'Personajes',mat:'negro',x:16060,y:16070,w:320,h:260,z:0,created:1});newCard(16450,16100,1,{id:'rf',title:'Adentro'});newCard(16900,16250,1,{id:'ro',title:'Afuera'})});V.s=1;V.x=-15850;V.y=-15850;view(true);sync()});await w(250);
+const m=async(x,y)=>{await p.mouse.click(x,y,{button:'right'});await w(80)};await m(650,540);await opt('Pasar a recuadro');ok(await p.evaluate(()=>S.get('rg').mat==='hilo'&&EL.get('rg').el.classList.contains('recuadro')),'cartón a recuadro');
+ok(await p.evaluate(()=>idAt(600,520)===''&&idAt(600,155)==='rg'),'el centro es corcho y el hilo se agarra');
+ok(await p.evaluate(()=>['e0','e1','e2','e3'].every((q,i)=>{const r=EL.get('rg').el.querySelectorAll('.esq')[i].getBoundingClientRect(),a=anchor(S.get('rg'),q);return Math.hypot(r.x+16-a[0]*V.s-V.x,r.y+16-a[1]*V.s-V.y)<1.5})),'las chinches del recuadro reciben hilos');await p.screenshot({path:OUT+'/recuadro.png'});
+await p.mouse.move(700,155);await p.mouse.down();await p.mouse.move(740,185,{steps:6});await p.mouse.up();await w(150);ok(await p.evaluate(()=>{const f=i=>S.get(i).x;return f('rg')===16040&&f('rc')===16100&&f('rf')===16490&&f('ro')===16900}),'mover el recuadro lleva lo de adentro');
+await p.mouse.move(1022,632);await p.mouse.down();await p.mouse.move(1072,672,{steps:5});const d=await p.evaluate(()=>EL.get('rg').el.querySelector('.h').getAttribute('d'));await p.mouse.up();await w(100);const rw=await p.evaluate(()=>S.get('rg').w);ok(rw===850&&d.includes('850 0'),'el hilo sigue al agrandarlo '+rw+' '+d);
+await p.evaluate(()=>nuevoRecuadro(16440,16250));ok(await p.evaluate(()=>all('g').filter(deHilo).length===1),'no hay recuadro adentro de otro');
+await m(400,185);await opt('Pasar a cartón');ok(await p.evaluate(()=>S.get('rg').mat==='kraft'&&fixItem(clean({...S.get('rc')})).mat==='kraft'),'vuelve a cartón, y el negro queda como cartón');
+await p.evaluate(()=>{act(()=>{for(const i of ['rg','rc','rf','ro'])wipe(i)});repaint();seeAll()});await w(500)}
+// nudo en la chinche, PDF según sus hojas y bollo que cae en la papelera
+{await p.evaluate(()=>{act(()=>{newCard(16000,16000,1,{id:'na'});put({id:'ng',k:'g',name:'',mat:'kraft',x:16450,y:16050,w:300,h:240,z:0,created:1});put({id:'nt',k:'t',a:'na',b:'ng',bp:'e0',color:'azul',slack:.5,label:'x',created:1});[1,2,31,121].forEach((n,i)=>{THUMB.set('v'+i,Promise.resolve(''));put({id:'nf'+i,k:'f',file:{id:'v'+i,type:'application/pdf',name:'a.pdf',n},hold:'chinche',x:16000+i*200,y:16400,w:150,h:200,z:3,created:1})})});V.s=1;V.x=-15850;V.y=-15850;view(true);sync()});await w(200);
+ok(await p.evaluate(()=>{const e=TH.get('nt').g.querySelectorAll('.nudo');return e.length===2&&(e[1].getAttribute('d').match(/A/g)||[]).length===2}),'el hilo se ata a las dos chinches');
+ok(await p.evaluate(()=>{const t=S.get('nt'),a=cabo(t,'a'),b=cabo(t,'b'),c=[(a[0]+b[0])/2,(a[1]+b[1])/2+.5*(Math.hypot(b[0]-a[0],b[1]-a[1])*.22+34)*2],s=enCurva([a,c,b],.5);return Math.abs(punto(t)[1]-s[1]-6)<.1}),'el cartelito pesa apenas');
+ok(await p.evaluate(()=>[0,1,2,3].map(i=>[...EL.get('nf'+i).el.classList].find(c=>/^d\d$/.test(c))).join())==='d1,d2,d3,d4','la forma del PDF dice cuántas hojas tiene');
+ok(await p.evaluate(()=>['nf1','nf2','nf3'].every(i=>{const r=EL.get(i).el.querySelector('.pin').getBoundingClientRect(),a=anchor(S.get(i));return Math.hypot(r.x+16-a[0]*V.s-V.x,r.y+16-a[1]*V.s-V.y)<2.5})),'la chinche del fajo está donde llega el hilo');
+await p.evaluate(()=>{window.BO=[];const o=new MutationObserver(l=>l.forEach(m=>m.addedNodes.forEach(n=>n.classList?.contains('vuela')&&BO.push(n.getAnimations()[0]||n))));o.observe(document.body,{childList:true});window.OB=o;trash(['na'])});await w(60);
+ok(await p.evaluate(()=>{const b=document.querySelector('.vuela'),a=b?.getAnimations()[0],r=document.querySelector('#tacho').getBoundingClientRect();if(!a)return false;a.pause();a.currentTime=a.effect.getComputedTiming().endTime*.94;const q=b.getBoundingClientRect(),x=q.x+q.width/2;a.play();OB.disconnect();return x>r.left&&x<r.right&&q.y>r.top-30&&q.y<r.bottom}),'el bollo cae en la papelera');
+await p.evaluate(()=>{act(()=>{for(const i of ['na','ng','nt','nf0','nf1','nf2','nf3'])wipe(i)});repaint();seeAll()});await w(700)}
+// texto dibujado visto de lejos
+{await p.evaluate(()=>{act(()=>put({id:'tg',k:'g',name:'Plan',mat:'kraft',x:20000,y:20000,w:700,h:420,z:0,created:1,ink:[{k:'t',c:'rojo',s:'grueso',z:1,x:60,y:140,v:'Todo pasa de noche',fs:34},{k:'t',c:'azul',s:'grueso',z:1,x:80,y:300,v:'FARO',fs:120},{k:'t',c:'negro',s:'fino',z:1,x:320,y:210,v:'revisar',rot:-12}]}));V.s=1;V.x=-19850;V.y=-19850;view(true);sync()});await w(150);const G=()=>p.evaluate(()=>[...EL.get('tg').el.querySelectorAll('.gar')].map(g=>getComputedStyle(g).display!=='none'&&getComputedStyle(g.previousSibling).visibility==='hidden').join());
+ok(await G()==='false,false,false','de cerca se lee');await p.evaluate(()=>{V.s=.19;V.x=-3400;V.y=-3400;view(true);sync()});await w(150);ok(await G()==='true,false,true','de lejos, lo ilegible es garabato y lo grande se sigue leyendo '+await G());await p.screenshot({path:OUT+'/rulos.png',clip:{x:380,y:380,width:180,height:120}});
+await p.evaluate(()=>{V.s=1;V.x=-19850;V.y=-19850;view(true);sync()});await w(150);ok(await G()==='false,false,false','al acercarse vuelve el texto')}
+console.log(bad?bad+' MAL':'TODO OK');await b.close();process.exit(bad?1:0)});
