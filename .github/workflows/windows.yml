@@ -36,8 +36,24 @@ jobs:
         shell: pwsh
         run: |
           npm install --no-save --no-package-lock playwright@1
-          $exe = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe
+          # el caché puede traer instaladores de otras versiones: se usa solo el de esta
+          $v = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $exe = Get-Item "src-tauri/target/release/bundle/nsis/Corkodex_${v}_x64-setup.exe"
+          # primero la 0.1.0 publicada, abierta una vez; la nueva se instala encima y no tiene que tocar los datos
+          Invoke-WebRequest https://github.com/benabhi/corkodex/releases/download/v0.1.0/Corkodex_0.1.0_x64-setup.exe -OutFile "$env:RUNNER_TEMP/vieja.exe"
+          Start-Process "$env:RUNNER_TEMP/vieja.exe" -ArgumentList '/S' -Wait
+          Start-Process "$env:LOCALAPPDATA/Corkodex/corkodex.exe"; Start-Sleep 12
+          Get-Process corkodex | Stop-Process -Force; Start-Sleep 3
+          $id = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).identifier
+          $datos = "$env:LOCALAPPDATA/$id/EBWebView/Default/IndexedDB"
+          if (-not (Test-Path $datos)) { Write-Host "No aparecen los datos de la 0.1.0 en $datos"; exit 1 }
+          Set-Content "$datos/marca.txt" 'sigue'
           Start-Process $exe.FullName -ArgumentList '/S' -Wait
+          if (-not (Test-Path "$datos/marca.txt")) { Write-Host 'La actualización borró los datos'; exit 1 }
+          Remove-Item "$datos/marca.txt"
+          $puesta = (Get-Item "$env:LOCALAPPDATA/Corkodex/corkodex.exe").VersionInfo.ProductVersion
+          Write-Host "ok  actualizar de la 0.1.0 a la $puesta conserva los datos"
+          if ($puesta -notlike "$v*") { Write-Host "Se esperaba la $v"; exit 1 }
           $app = "$env:LOCALAPPDATA/Corkodex/corkodex.exe"
           function Abrir { Start-Process $app; foreach ($i in 1..20) { Start-Sleep 1; if (Get-NetTCPConnection -State Listen -LocalPort 9222 -ErrorAction SilentlyContinue) { return $true } }; return $false }
           # el puerto de depuración es solo para esta prueba: la app instalada no lo trae
@@ -82,17 +98,12 @@ jobs:
           path: salida
 
       - name: Publicar
-        # la 0.1.0 se publica desde main, una sola vez; las siguientes, con su etiqueta
-        if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
+        # al subir la versión en tauri.conf.json, main la publica una sola vez, y recién después de pasar las pruebas
+        if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          TAG="$GITHUB_REF_NAME"
-          if [ "$GITHUB_REF" = refs/heads/main ]; then
-            TAG=v0.1.0
-            ls salida/*_0.1.0_*-setup.exe >/dev/null 2>&1 || exit 0
-            if gh release view "$TAG" >/dev/null 2>&1; then exit 0; fi
-          fi
-          V="${TAG#v}"
-          gh release create "$TAG" salida/*-setup.exe --target "$GITHUB_SHA" --title "Corkodex $V" --notes-file "docs/notas/$V.md"
+          V=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          if gh release view "v$V" >/dev/null 2>&1; then echo "La $V ya está publicada"; exit 0; fi
+          gh release create "v$V" "salida/Corkodex_${V}_x64-setup.exe" --target "$GITHUB_SHA" --title "Corkodex $V" --notes-file "docs/notas/$V.md"
