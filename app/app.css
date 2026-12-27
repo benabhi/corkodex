@@ -59,7 +59,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{
 .it>.cinta:is(.ci,.cd,.cs,.cb){width:70px;height:23px;left:-21px;top:-8px;rotate:calc(-38deg + var(--g))}.it>.cinta.cd{left:auto;right:-21px;top:auto;bottom:-8px}.it>.cinta.cs{left:auto;right:-21px;rotate:calc(38deg + var(--g))}.it>.cinta.cb{top:auto;bottom:-8px;rotate:calc(38deg + var(--g))}.it>.cinta.cm{rotate:var(--g)}
 .it>.cinta.papel{background:repeating-linear-gradient(92deg,#ffffff38 0 1px,#0000 1px 3px),linear-gradient(180deg,#efdba4f2,#e2c987f2)}.it>.cinta.kraft{background:repeating-linear-gradient(0deg,#0000000d 0 1px,#0000 1px 4px),linear-gradient(180deg,#c49a66f5,#b0854ff5)}
 .nota .tx{position:absolute;inset:16px 13px 8px;font-family:Caveat,cursive;white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden}
-.nota textarea{border:0;background:none;resize:none;outline:0;padding:0;width:144px;height:146px;display:block;-webkit-user-select:text;user-select:text;cursor:text;scrollbar-width:none}
+.nota textarea{border:0;background:none;resize:none;outline:0;padding:0;width:100%;height:100%;display:block;-webkit-user-select:text;user-select:text;cursor:text;scrollbar-width:none}
 .nota.edita{box-shadow:0 0 0 2px #e8a21c,0 14px 26px #0009}
 .carton{background:url(img/kraft.webp) 0 0/300px;border-radius:3px;box-shadow:0 8px 16px -4px var(--sombra);cursor:pointer}
 .carton[data-m=negro]{background:linear-gradient(#24211ef0,#24211ef0),url(img/kraft.webp) 0 0/300px;color:#f3ead8}.carton[data-m=blanco]{background:linear-gradient(#f7f3e9e8,#f7f3e9e8),url(img/kraft.webp) 0 0/300px}

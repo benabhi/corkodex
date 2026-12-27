@@ -7,7 +7,7 @@ const V = {x:0, y:0, s:1}, SMIN = .1, SMAX = 2, SEL = new Set(), FLIP = new Set(
 let MOV = null, MT = null, ED = null, ITEMS = [], THREADS = [], CLIPS = new Map(), topZ = 1;
 const store = (k, v) => { try{ if (v === undefined) return JSON.parse(localStorage.getItem('corcho-' + k)); localStorage.setItem('corcho-' + k, JSON.stringify(v)); }catch(e){ return null; } };
 
-const dim = o => o.k === 'c' ? SZ[o.size] : o.k === 'n' ? [170, 170] : o.k === 'l' ? [o.w, 60] : [o.w, o.h];
+const dim = o => o.k === 'c' ? SZ[o.size] : o.k === 'n' ? [o.w || 170, o.h || 170] : o.k === 'l' ? [o.w, 60] : [o.w, o.h];
 const pos = o => MOV && MOV.ids.has(o.id) ? [o.x + MOV.dx, o.y + MOV.dy] : [o.x, o.y];
 const placed = o => o && !o.del && (o.k === 'c' ? o.on : 'ngfl'.includes(o.k));
 /* bloqueado: no se mueve, no cambia de tamaño y no se tira; escribir se puede igual */
@@ -76,7 +76,7 @@ const sujeta = o => conCinta(o) ? o.k === 'f' && esFoto(o) ? cintas(o) : `<i cla
 function build(o, r){
   let e;
   if (o.k === 'c'){ e = mk('it fi', cardHtml(o, r)); e.style.cssText = cardVars(o); if (FLIP.has(o.id)) e.classList.add('dorso'); if (r) e.classList.add('debajo'); }
-  else if (o.k === 'n'){ const f = fitNote(o.text); e = mk('it nota', `${sujeta(o)}<div class="tx" style="font-size:${f.fs}px;line-height:${f.lh}px">${rico(o.text, o.mt)}</div>`); e.style.setProperty('--c', NOTA[o.color] || NOTA.amarilla); }
+  else if (o.k === 'n'){ const f = fitNote(o.text, o.w, o.h); e = mk('it nota', `${sujeta(o)}<div class="tx" style="font-size:${f.fs}px;line-height:${f.lh}px">${rico(o.text, o.mt)}</div><button class="rz" tabindex="-1" aria-label="Cambiar tamaño"></button>`); e.style.setProperty('--c', NOTA[o.color] || NOTA.amarilla); }
   else if (o.k === 'g'){ e = mk('it carton', `<div class="nom">${esc(o.name)}</div>` + [[14, 14], [0, 14, 1], [14, 0, 0, 1], [0, 0, 1, 1]].map(([x, y, a, b]) => `<i class="esq" style="${a ? 'right' : 'left'}:8px;${b ? 'bottom' : 'top'}:8px"></i>`).join('') + '<button class="rz" tabindex="-1" aria-label="Cambiar tamaño"></button>'); e.dataset.m = o.mat || 'kraft'; e.insertAdjacentHTML('afterbegin', tinta(o)); e.insertAdjacentHTML('beforeend', clavadas(o)); }
   else if (o.k === 'l'){ const s = sag(o.w) * 2, d = `M0 0Q${o.w / 2} ${s} ${o.w} 0`; e = mk('it cordel', `<svg width="1" height="1"><path d="${d}" transform="translate(2 8)" fill="none" stroke="#0005" stroke-width="5"/><path d="${d}" fill="none" stroke="#6d5128" stroke-width="5.6"/><path d="${d}" fill="none" stroke="#c9a468" stroke-width="4"/><path d="${d}" fill="none" stroke="#f0d8a6" stroke-width="1.7" stroke-dasharray="3.4 4.6"/><path class="h" d="${d}" fill="none" stroke="#0000" stroke-width="26"/></svg><button class="clavo" tabindex="-1" data-e="a" style="left:0;top:0"></button><button class="clavo" tabindex="-1" data-e="b" style="left:${o.w}px;top:0"></button>${o.name ? `<div class="nom">${esc(o.name)}</div>` : ''}${COLG.has(o.id) ? '' : `<div class="hueco" style="left:${o.w / 2 - 150}px;top:${sag(o.w) + HANG}px;width:300px;height:180px">${BROCHE}<span>Colgá acá<br>la primera ficha</span></div>`}`); }
   else { const t = o.file.type; if (t.startsWith('audio')){ e = mk('it cinta-a', `<b>${esc(o.file.name || 'Audio')}</b><audio controls preload="none"></audio>`); blobUrl(o.file.id).then(u => e.querySelector('audio').src = u).catch(() => {}); }
