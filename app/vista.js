@@ -44,7 +44,7 @@ const gist = o => o.title || o.text.trim().slice(0, 70);
 function cardHtml(o, r){
   const b = FLIP.has(o.id), t = b ? o.back : o.text, top = r === 0;
   return `<div class="ru"></div><div class="ti${o.title ? '' : ' vacia'}" data-ph="Título" style="font-size:${fitTitle(o.title, o.size, o.font)}px">${esc(o.title)}</div><div class="tx${t ? '' : ' vacia'}" data-ph="${b ? 'Dorso' : 'Escribí…'}">${esc(t)}</div><div class="lejos">${esc(gist(o))}</div>`
-    + (b ? '' : o.mk.map(markHtml).join('')) + (!top ? '' : hangs(o) ? '<i class="broche"></i>' : `<button class="pin" tabindex="-1" aria-label="Chinche: arrastrá para atar un hilo" style="--p:${HILO[o.pc] || HILO.roja}"></button>`) + (top && o.clip && CLIPS.has(o.clip) ? `<button class="clip" tabindex="-1" aria-label="Pasar a la ficha de abajo">${CLIPSVG}</button>` : '');
+    + (b ? '' : o.mk.map(markHtml).join('')) + (!top ? '' : hangs(o) ? '<i class="broche"></i>' : `<button class="pin" tabindex="-1" aria-label="Chinche: arrastrá para atar un hilo" style="--p:${HILO[o.pc] || HILO.roja}"></button>`) + (top && o.clip && CLIPS.has(o.clip) ? `<button class="clip" tabindex="-1" title="Pasar a la siguiente de ${CLIPS.get(o.clip).length}" aria-label="Pasar a la ficha siguiente">${CLIPSVG}</button>` : '');
 }
 function build(o, r){
   let e;

@@ -1,7 +1,7 @@
 /* Manos: todo lo que se hace con el dedo, el mouse o el teclado sobre el corcho. */
 'use strict';
 const onCork = () => ITEMS.filter(o => o.k === 'c'), CARGA = 'cnf', rnd = Math.round;
-const at = (cx, cy) => document.elementsFromPoint(cx, cy), idAt = (cx, cy, skip) => { for (const e of at(cx, cy)){ const i = e.closest?.('.it'); if (i && !skip?.has(i.dataset.id) && S.get(i.dataset.id)?.k !== 'l') return i.dataset.id; if (e === mesa) return ''; } return null; };
+const at = (cx, cy) => document.elementsFromPoint(cx, cy), idAt = (cx, cy, skip) => { for (const e of at(cx, cy)){ const i = e.closest?.('.it'); if (i && !skip?.has(i.dataset.id) && S.get(i.dataset.id)?.k !== 'l'){ const f = CLIPS.get(S.get(i.dataset.id)?.clip)?.[0].id || i.dataset.id; if (!skip?.has(f)) return f; } if (e === mesa) return ''; } return null; };
 const overMesa = (cx, cy) => { const e = document.elementFromPoint(cx, cy); return !!e && mesa.contains(e); };
 const selItems = () => [...SEL].map(live).filter(o => o && o.k !== 't');
 function select(ids){ SEL.clear(); for (const i of ids) SEL.add(i); sync(); }
@@ -31,7 +31,18 @@ function clipUp(ids){
   const k = uid('k'), top = S.get(l.map(i => S.get(i)).sort((a, b) => b.z - a.z)[0].id); act(() => l.map(i => S.get(i)).sort((a, b) => b.z - a.z).forEach((o, i) => up(o.id, {clip:k, cz:i, x:top.x, y:top.y, line:top.line || '', z:top.z}))); SEL.clear(); sync();
 }
 function unclip(k){ const l = CLIPS.get(k); if (l) act(() => l.forEach((o, i) => up(o.id, {clip:'', x:o.x + i * 44, y:o.y + i * 52, z:topZ + l.length - i, line:i ? '' : o.line}))); }
-function clipNext(k){ const l = CLIPS.get(k); if (l){ act(() => up(l[0].id, {cz:l[l.length - 1].cz + 1})); UN.pop(); } }
+/* pasar las fichas del clip: la de adelante sale de costado y se guarda atrás; las otras avanzan */
+let pasada = 0;
+function clipNext(k){ const l = CLIPS.get(k); if (l) clipTo(l[1].id); }
+function clipTo(id){
+  const k = S.get(id)?.clip, l = [...CLIPS.get(k) || []], i = l.findIndex(o => o.id === id); if (i < 1) return; endEdit(); pasada = performance.now(); document.querySelectorAll('.pasa').forEach(e => e.remove()); l.forEach(o => EL.get(o.id)?.el.style.removeProperty('visibility'));
+  const was = new Map(l.map(o => [o.id, EL.get(o.id)?.el.style.transform])), top = EL.get(l[0].id)?.el, g = top?.cloneNode(true), z = l[l.length - 1].cz; act(() => l.slice(0, i).forEach((o, j) => up(o.id, {cz:z + 1 + j}))); UN.pop(); sync();
+  if (!g || matchMedia('(prefers-reduced-motion:reduce)').matches) return; g.classList.add('pasa'); g.removeAttribute('data-id'); g.querySelectorAll('.pin,.clip,.broche').forEach(e => e.remove()); LI.append(g);
+  const o = l[0], real = EL.get(o.id)?.el, a = was.get(o.id), fin = real?.style.transform || a, [w] = dim(o), top2 = +EL.get(id).el.style.zIndex; g.style.zIndex = top2 + 1; if (real) real.style.visibility = 'hidden';
+  const fuera = a.replace(/translate\(([-\d.]+)px, ?([-\d.]+)px\)/, (_, x, y) => `translate(${+x + w * .7}px,${+y - 16}px)`) + ' rotate(6deg)', m = g.animate([{transform:a, easing:'cubic-bezier(.3,.1,.4,1)'}, {transform:fuera, offset:.5, easing:'cubic-bezier(.5,0,.3,1)'}, {transform:fin, opacity:real ? 1 : 0}], 380);
+  setTimeout(() => { g.style.zIndex = top2 - 3; }, 190); m.onfinish = () => { g.remove(); const e = EL.get(o.id)?.el; if (e) e.style.visibility = ''; }; m.oncancel = m.onfinish;
+  for (const c of l.slice(1)){ const e = EL.get(c.id)?.el; if (e && was.get(c.id)) e.animate([{transform:was.get(c.id)}, {transform:e.style.transform}], {duration:240, easing:'ease-out'}); }
+}
 function clipAt(x, y, cx, cy){ const id = idAt(cx, cy), o = S.get(id); if (o?.k !== 'c') return say('Poné una ficha sobre otra y soltá el clip ahí'); const [w, h] = dim(o), hit = onCork().filter(p => { const [a, b] = dim(p), ox = Math.min(p.x + a, o.x + w) - Math.max(p.x, o.x), oy = Math.min(p.y + b, o.y + h) - Math.max(p.y, o.y); return ox > 24 && oy > 24; }); clipUp(hit.map(p => p.id)); }
 function store_(ids, b){ const l = ids.map(live).filter(o => o?.k === 'c'); if (!l.length) return say('En los ficheros van solo las fichas'); endEdit(); act(() => l.forEach(o => up(o.id, {on:0, box:b || o.box, sto:now(), clip:'', line:''}))); SEL.clear(); sync(); say(l.length === 1 ? `Guardada en ${S.get(l[0].box === b || !b ? l[0].box : b).name}` : `${l.length} fichas guardadas`, 'Deshacer', undo); }
 function takeOut(id, x, y, glow){ const o = live(id); if (!o) return; const [w, h] = dim(o); if (x === undefined){ [x, y] = middle(); x -= w / 2; y -= h / 2; for (let i = 0; i < 12 && ITEMS.some(p => Math.abs(p.x - x) < 24 && Math.abs(p.y - y) < 24); i++){ x += 36; y += 36; } } act(() => { up(id, {on:1, x:rnd(x), y:rnd(y), z:++topZ}); hook(id); }); if (glow) flyItem(id); }
@@ -145,7 +156,7 @@ function up_(e){
 mesa.addEventListener('pointerup', up_); mesa.addEventListener('pointercancel', up_);
 function tap(g, e){
   const id = g.id, o = S.get(id), dbl = lastTap && e.timeStamp - lastTap.t < 380 && lastTap.id === id && Math.hypot(lastTap.x - g.x, lastTap.y - g.y) < 14; lastTap = dbl ? null : {t:e.timeStamp, id, x:g.x, y:g.y}; if (g.on === 'pan' && e.button === 1) return;
-  if (HIL) return hiloTap(id); if (g.on === 'hilo') return hilo(id); if (g.on === 'clip') return clipNext(o.clip);
+  if (HIL) return hiloTap(id); if (g.on === 'hilo') return hilo(id); if (g.on === 'clip') return clipNext(o.clip); if (o?.k === 'c' && !g.shift && rank(o)) return clipTo(id); if (performance.now() - pasada < 420) return;
   if (id && g.shift){ SEL.has(id) ? SEL.delete(id) : SEL.add(id); return sync(); }
   if (!id || (o.k === 'g' && dbl && !g.t.closest('.nom'))){ if (SEL.size) select([]); if (dbl){ const c = make('c', ...toWorld(g.x, g.y), store('tam') || 2); edit(c, undefined, undefined, true); } return; }
   if (o.k === 'c' || o.k === 'n') return edit(id, g.x, g.y); if (dbl){ if (o.k === 'f') return seeFile(o); return edit(id); } if (o.k === 'g' && g.t.closest('.nom') && g.was) return edit(id); select([id]);
