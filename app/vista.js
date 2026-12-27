@@ -117,7 +117,7 @@ function tpath(o){
   const t = vivo(o), l = tramos(t), n = l.length - 1, xs = l.flat().map(p => p[0]), ys = l.flat().map(p => p[1]);
   const borde = (o, p, c) => { const r = 'gl'.includes(o.k) ? 0 : 9, d = Math.hypot(c[0] - p[0], c[1] - p[1]) || 1; return `${p[0] + (c[0] - p[0]) * r / d} ${p[1] + (c[1] - p[1]) * r / d}`; }; /* sale de abajo de la cabeza de la chinche */
   const m = n ? l[1][0] : enCurva(l[0], t.lp ?? .5); let f = '';
-  if (t.arrow){ const L = n && !conPin(t) && (t.lp ?? .5) > .5 ? l[0] : l[n], u = .5, [p, q, r] = [u, u - .04, u + .04].map(u => enCurva(L, u)); f = `translate(${p[0]} ${p[1]}) rotate(${Math.atan2(r[1] - q[1], r[0] - q[0]) * 180 / Math.PI + (t.arrow === 2 ? 180 : 0)})`; }
+  if (t.arrow){ /* fp: por dónde del hilo va la flecha; si no se movió, en el tramo más largo */ const fp = t.fp ?? (!n ? .5 : !conPin(t) && (t.lp ?? .5) > .5 ? .25 : .75), i = Math.min(n, Math.floor(fp * (n + 1))), L = l[i], u = fp * (n + 1) - i, [p, q, r] = [u, u - .04, u + .04].map(u => enCurva(L, u)); f = `translate(${p[0]} ${p[1]}) rotate(${Math.atan2(r[1] - q[1], r[0] - q[0]) * 180 / Math.PI + (t.arrow === 2 ? 180 : 0)})`; }
   return {d:`M${borde(S.get(t.a), l[0][0], l[0][1])}` + (n ? `Q${l[0][1]} ${l[0][2]}` : '') + `Q${l[n][1]} ${borde(S.get(t.b), l[n][2], l[n][1])}`, m, f, bb:[Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]};
 }
 const FLECHA = 'M-23,-5.5L6,-5.5L6,-11L24,0L6,11L6,5.5L-23,5.5L-18,0Z', LAZO = 'M-1.5,6L-3.6,-18C-4.8,-27.5 4.8,-27.5 3.6,-18L1.5,6';
