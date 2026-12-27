@@ -318,12 +318,12 @@ body.dibujando #toast{bottom:calc(var(--rep) + 82px)}body.dibujando:has(#pincele
 /* celular acostado */
 @media(max-height:500px){#marcas{max-height:calc(100dvh - var(--rep) - 24px);overflow:auto}#caj{height:calc(100dvh - var(--rep) - 12px)}#mapa.fijo #mini{display:none}}
 @media(hover:none) and (pointer:coarse){#grab .b{height:43px}.cubo{width:44px;height:44px;margin:-22px}}
-/* ---------- tablet: una sola repisa, con hilos y marcas en su bandeja ---------- */
+/* ---------- tablet: una sola repisa, las mismas cinco herramientas del celular ---------- */
 @media(min-width:761px) and (max-width:1000px){
-#rep{padding:0 14px;gap:10px}#obj{overflow:visible;flex:none}#obj .sep{display:none}#rep>#cajs{flex:0 1 auto;min-width:0}.gru:not([data-g=poner]){flex:none;width:66px}
+#rep{padding:0 18px;gap:24px}#obj{overflow:visible;flex:none;gap:10px}#obj .sep{display:none}#rep>#cajs{flex:0 1 auto;min-width:0}.gru{flex:none;width:70px}
 #pinceles{flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box}
-.gru:not([data-g=poner]){display:block;position:relative}.gru:not([data-g=poner]) .abre{display:block;width:100%}.gru:not([data-g=poner]) .abre>span::after{content:"";display:inline-block;margin-left:4px;translate:0 -2px;border:4px solid #0000;border-top:0;border-bottom:5px solid currentColor;opacity:.75}.gru:has(.bandeja .ob.on)>.abre,.gru.ab>.abre{background:#0003;border-radius:6px 6px 0 0}
-.gru:not([data-g=poner]) .bandeja{position:absolute;bottom:calc(100% + 7px);left:50%;translate:-50% 0;display:none;padding:7px 8px 4px;border-radius:7px;box-shadow:0 10px 24px #000b,inset 0 1px 0 #fff3}.gru.ab .bandeja{display:flex}.gru[data-g=mas] .bandeja{left:auto;right:2px;translate:0}.gru:not([data-g=poner]) .bandeja .ob{width:74px;height:72px}.gru:not([data-g=poner]) .bandeja .ob>div{height:46px}.gru:not([data-g=poner]) .bandeja .ob>div img{max-width:50px!important;max-height:44px!important}.gru:not([data-g=poner]) .bandeja .ob>span{font-size:14px}
+.gru{display:block;position:relative}.gru .abre{display:block;width:100%}.gru .abre>span::after{content:"";display:inline-block;margin-left:4px;translate:0 -2px;border:4px solid #0000;border-top:0;border-bottom:5px solid currentColor;opacity:.75}.gru:has(.bandeja .ob.on)>.abre,.gru.ab>.abre{background:#0003;border-radius:6px 6px 0 0}
+.gru .bandeja{position:absolute;bottom:calc(100% + 7px);left:50%;translate:-50% 0;display:none;padding:7px 8px 4px;border-radius:7px;box-shadow:0 10px 24px #000b,inset 0 1px 0 #fff3}.gru.ab .bandeja{display:flex}.gru[data-g=mas] .bandeja{left:auto;right:2px;translate:0}.gru .bandeja .ob{width:74px;height:72px}.gru .bandeja .ob>div{height:46px}.gru .bandeja .ob>div img{max-width:50px!important;max-height:44px!important}.gru .bandeja .ob>span{font-size:14px}
 }
 @media(min-width:761px) and (hover:none) and (pointer:coarse){:root{--rep:80px}.ob{width:70px;height:80px;touch-action:none}.ob>span{font-size:14px;bottom:6px}.ob>div{bottom:26px;height:48px}.ob>div img{max-width:56px!important;max-height:47px!important}.fr:not(.mas){flex-basis:146px}.fr.mas{width:46px}#tacho{width:60px}#tacho img{height:64px}}
 /* ---------- con el dedo: todo lo que se toca mide cerca de 40 px ---------- */

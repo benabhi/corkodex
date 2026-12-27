@@ -221,5 +221,5 @@ function mini(){
 const mapaFijo = x => { MAPA.classList.toggle('fijo', x); MAPA.lastChild.title = x ? 'Plegar el mapa' : 'Dejar fijo el mapa'; MAPA.lastChild.setAttribute('aria-expanded', x); store('mapa', x ? 1 : 0); };
 MAPA.lastChild.onclick = () => { const x = !MAPA.classList.contains('fijo'); MAPA.classList.toggle('cerrado', !x); mapaFijo(x); }; MAPA.onpointerleave = () => MAPA.classList.remove('cerrado');
 const miniGo = e => { const r = MINI.getBoundingClientRect(), x = (e.clientX - r.left - 5) / miniK.k + miniK.x, y = (e.clientY - r.top - 5) / miniK.k + miniK.y; stopFly(); V.x = innerWidth / 2 - x * V.s; V.y = (innerHeight - shelfH()) / 2 - y * V.s; viewSoon(); };
-mapaFijo(innerWidth <= 760 ? store('mapa') === 1 : store('mapa') !== 0);
+mapaFijo(innerWidth <= 1000 || TACTIL ? store('mapa') === 1 : store('mapa') !== 0);
 MINI.onpointerdown = e => { if (e.button || !miniK) return; e.preventDefault(); endEdit(); MINI.setPointerCapture(e.pointerId); miniK = {...miniK, on:1}; miniGo(e); }; MINI.onpointermove = e => { if (miniK?.on) miniGo(e); }; MINI.onpointerup = MINI.onpointercancel = () => { if (miniK) miniK.on = 0; miniSoon(); };
