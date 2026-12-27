@@ -103,7 +103,7 @@ async function unzip(b){
 /* lo que viene de un archivo no es de fiar: solo números finitos, textos cortos y claves simples */
 function clean(o, d = 0){ if (typeof o === 'number') return Number.isFinite(o) ? o : 0; if (typeof o === 'string') return o.slice(0, 4e5); if (typeof o === 'boolean' || o == null) return o; if (d > 6) return null; if (Array.isArray(o)) return o.slice(0, 5e4).map(x => clean(x, d + 1)); const r = {}; for (const k of Object.keys(o)) if (/^\w{1,24}$/.test(k) && k !== '__proto__') r[k] = clean(o[k], d + 1); return r; }
 const okId = s => typeof s === 'string' && /^[\w.-]{1,80}$/.test(s);
-const OKK = {c:1, b:1, n:1, g:1, f:1, l:1, t:1, p:1};
+const OKK = {c:1, b:1, n:1, g:1, f:1, l:1, t:1, p:1, s:1};
 
 const EXT = {'image/jpeg':'jpg', 'image/png':'png', 'image/webp':'webp', 'image/gif':'gif', 'application/pdf':'pdf', 'audio/mpeg':'mp3', 'audio/mp4':'m4a', 'audio/ogg':'ogg', 'audio/wav':'wav', 'audio/webm':'weba'};
 async function exportFile(say){
@@ -127,6 +127,7 @@ function fixItem(o){
   if (o.k === 'c') Object.assign(b, {title:T(o.title, 120), text:T(o.text, 4000), back:T(o.back, 4000), size:SZ[o.size] ? o.size : 2, box:okId(o.box) ? o.box : GEN, sto:+o.sto || 0, paper:has(PAPER, o.paper, 'blanca'), ink:has(INK, o.ink, 'negra'), font:fontOf(o.font)[0], pc:has(HILO, o.pc, 'roja'), mk:(Array.isArray(o.mk) ? o.mk : []).slice(0, 40).filter(m => m && 'fsjh'.includes(m.k)).map(m => ({k:m.k, v:T(m.v, 40), c:T(m.c, 12), x:N(m.x, .5), y:N(m.y, .5), r:N(m.r)}))});
   if (o.k === 'n') Object.assign(b, {text:T(o.text, 300), color:has(NOTA, o.color, 'amarilla'), hold:o.hold === 'chinche' ? 'chinche' : '', pc:has(HILO, o.pc, 'roja')}); if (o.k === 'b') b.name = T(o.name, 40) || 'Fichero'; if (o.k === 'g' || o.k === 'l' || o.k === 'p') b.name = T(o.name, 60);
   if (o.k === 't') Object.assign(b, {color:has(HILO, o.color, 'roja'), slack:Math.max(0, Math.min(1, N(o.slack, .5))), label:T(o.label, 80), arrow:o.arrow ? 1 : 0, a:String(o.a), b:String(o.b)});
+  if (o.k === 's') Object.assign(b, {name:T(o.name, 40) || 'Separador', box:okId(o.box) ? o.box : GEN, sto:+o.sto || b.created});
   if (o.fijo) b.fijo = 1; else delete b.fijo;
   if (o.k === 't'){ b.arrow = o.arrow === 2 ? 2 : o.arrow ? 1 : 0; if ('lp' in o) b.lp = Math.max(.06, Math.min(.94, N(o.lp, .5))); if (Number.isFinite(o.px) && Number.isFinite(o.py)){ b.px = N(o.px); b.py = N(o.py); } else { delete b.px; delete b.py; } }
   if (o.k === 't') for (const k of ['ap', 'bp']) o[k] ? b[k] = T(o[k], 40) : delete b[k];

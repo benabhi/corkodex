@@ -59,7 +59,7 @@ function clipUp(ids){
 }
 function unclip(k){ const l = CLIPS.get(k); if (l) act(() => l.forEach((o, i) => up(o.id, {clip:'', x:o.x + i * 44, y:o.y + i * 52, z:topZ + l.length - i, line:i ? '' : o.line}))); }
 /* pasar las fichas del clip: la de adelante sale de costado y se guarda atrás; las otras avanzan */
-let pasada = 0;
+let pasada = -1e4;
 function clipNext(k){ const l = CLIPS.get(k); if (l) clipTo(l[1].id); }
 function clipTo(id){
   const k = S.get(id)?.clip, l = [...CLIPS.get(k) || []], i = l.findIndex(o => o.id === id); if (i < 1) return; endEdit(); pasada = performance.now(); document.querySelectorAll('.pasa').forEach(e => e.remove()); l.forEach(o => EL.get(o.id)?.el.style.removeProperty('visibility'));
@@ -71,7 +71,7 @@ function clipTo(id){
   for (const c of l.slice(1)){ const e = EL.get(c.id)?.el; if (e && was.get(c.id)) e.animate([{transform:was.get(c.id)}, {transform:e.style.transform}], {duration:240, easing:'ease-out'}); }
 }
 function clipAt(x, y, cx, cy){ const id = idAt(cx, cy), o = S.get(id); if (o?.k !== 'c') return say('Poné una ficha sobre otra y soltá el clip ahí'); const [w, h] = dim(o), hit = onCork().filter(p => { const [a, b] = dim(p), ox = Math.min(p.x + a, o.x + w) - Math.max(p.x, o.x), oy = Math.min(p.y + b, o.y + h) - Math.max(p.y, o.y); return ox > 24 && oy > 24; }); clipUp(hit.map(p => p.id)); }
-function store_(ids, b){ let l = ids.map(live).filter(o => o?.k === 'c'); if (l.some(o => o.on && quieto(o)) && !(l = libres(l)).length) return; if (!l.length) return say('En los ficheros van solo las fichas'); endEdit(); act(() => l.forEach(o => up(o.id, {on:0, box:b || o.box, sto:now(), clip:'', line:''}))); SEL.clear(); sync(); say(l.length === 1 ? `Guardada en ${S.get(l[0].box === b || !b ? l[0].box : b).name}` : `${l.length} fichas guardadas`, 'Deshacer', undo); }
+function store_(ids, b, j = -1){ let l = ids.map(live).filter(o => o?.k === 'c'); if (l.some(o => o.on && quieto(o)) && !(l = libres(l)).length) return; if (!l.length) return say('En los ficheros van solo las fichas'); endEdit(); act(() => { l.forEach((o, i) => up(o.id, {on:0, box:b || o.box, sto:now() + i, clip:'', line:''})); if (j >= 0 && j < DR.list.length) meter(l.map(o => S.get(o.id)), j); }); SEL.clear(); sync(); say(l.length === 1 ? `Guardada en ${S.get(l[0].box === b || !b ? l[0].box : b).name}` : `${l.length} fichas guardadas`, 'Deshacer', undo); }
 function takeOut(id, x, y, glow){ const o = live(id); if (!o) return; const [w, h] = dim(o); if (x === undefined){ [x, y] = middle(); x -= w / 2; y -= h / 2; for (let i = 0; i < 12 && ITEMS.some(p => Math.abs(p.x - x) < 24 && Math.abs(p.y - y) < 24); i++){ x += 36; y += 36; } } act(() => { up(id, {on:1, x:rnd(x), y:rnd(y), z:++topZ}); hook(id); }); if (glow) flyItem(id); }
 
 /* ---------- escribir en el lugar ---------- */
@@ -162,9 +162,9 @@ function enMano(g){
 }
 function llevar(g){
   if (!g.mano) return; ALTO.firstChild.style.transform = W.style.transform; for (const [i, c] of g.mano){ const e = EL.get(i)?.el; if (e){ c.style.transform = e.style.transform; e.style.visibility = 'hidden'; } }
-  ALTO.style.transformOrigin = `${g.cx}px ${g.cy}px`; ALTO.classList.toggle('entra', !!g.box); recibir(g.box && g.box === $('#caj').dataset.b ? [...MOV.ids].map(i => S.get(i)).filter(o => o.k === 'c') : []);
+  ALTO.style.transformOrigin = `${g.cx}px ${g.cy}px`; ALTO.classList.toggle('entra', !!g.box); const cs = g.box && g.box === DR.b ? [...MOV.ids].map(i => S.get(i)).filter(o => o.k === 'c') : []; if (DR.b) hueLugar('', cs.length ? g.cx : -1, g.cy); recibir(hueco < 0 || hueco >= DR.list.length ? cs : []);
 }
-function soltar(g){ if (!g.mano) return; for (const [i] of g.mano) EL.get(i)?.el.style.removeProperty('visibility'); g.mano = null; ALTO.className = ''; ALTO.firstChild.innerHTML = ''; recibir([]); }
+function soltar(g){ if (DR.b) hueLugar('', -1, -1); if (!g.mano) return; for (const [i] of g.mano) EL.get(i)?.el.style.removeProperty('visibility'); g.mano = null; ALTO.className = ''; ALTO.firstChild.innerHTML = ''; recibir([]); }
 function recibir(l){ const c = $('#caj'); c.classList.toggle('recibe', !!l.length); const e = c.querySelector('.cae'); if (e && l.length){ e.style.setProperty('--c', PAPER[l[0].paper]); e.textContent = l.length > 1 ? `Soltá para guardar ${l.length} fichas` : 'Soltá para guardarla acá'; } }
 function startMove(g){ const ids = SEL.has(g.id) ? [...SEL].filter(i => S.get(i)?.k !== 't' && !quieto(S.get(i))) : [g.id]; if (!SEL.has(g.id)) SEL.clear(); MOV = {ids:carry(ids), dx:0, dy:0}; MOV.hil = new Set(THREADS.filter(t => conPin(t) && MOV.ids.has(t.a) && MOV.ids.has(t.b)).map(t => t.id)); g.ids = ids; for (const i of MOV.ids) if (CARGA.includes(S.get(i).k) && MOV.ids.size < 60) EL.get(i)?.el.classList.add('alza'); enMano(g); }
 function stepMove(g){ const [x, y] = toWorld(g.cx, g.cy); MOV.dx = x - g.w[0]; MOV.dy = y - g.w[1]; for (const i of MOV.ids){ const e = EL.get(i); if (e) place(e.el, e.o, e.r); } threads(box(), MOV.ids);
@@ -199,7 +199,7 @@ function up_(e){
   if (g.on === 'punta'){ MT = null; const to = destino(e.clientX, e.clientY, new Set([g.id])); if (to) mudar(g.id, g.lado, to, pinAt(e.clientX, e.clientY, to)); sync(); }
   if (g.on === 'cartel' && MT){ const m = MT; MT = null; act(() => up(g.id, conPin(m) ? {px:rnd(m.px), py:rnd(m.py)} : {lp:m.lp})); }
   else if (g.on === 'mover' && mov){
-    const {ids, dx, dy} = mov, bx = drawerAt(e.clientX, e.clientY); if (bx){ const cs = [...ids].filter(i => S.get(i).k === 'c'); cancelG(); return store_(cs, bx); } if (!overMesa(e.clientX, e.clientY)) return cancelG();
+    const {ids, dx, dy} = mov, bx = drawerAt(e.clientX, e.clientY); if (bx){ const cs = [...ids].filter(i => S.get(i).k === 'c'); const j = bx === DR.b ? hueco : -1; cancelG(); return store_(cs, bx, j); } if (!overMesa(e.clientX, e.clientY)) return cancelG();
     cancelAnimationFrame(g.raf); MOV = null; for (const i of ids) EL.get(i)?.el.classList.remove('alza'); const lift = [...ids].map(i => S.get(i)).sort((a, b) => a.z - b.z); act(() => { const zs = new Map(); for (const o of lift){ const z = CARGA.includes(o.k) ? o.clip ? zs.get(o.clip) ?? (zs.set(o.clip, ++topZ), topZ) : ++topZ : o.z; up(o.id, {x:rnd(o.x + dx), y:rnd(o.y + dy), z}); } for (const i of mov.hil){ const t = S.get(i); up(i, {px:rnd(t.px + dx), py:rnd(t.py + dy)}); } for (const o of lift) if (o.k === 'c' && !(o.line && ids.has(o.line))) hook(o.id); });
     if (g.ids.length === 1) select(S.get(g.id).k === 'c' ? [g.id] : g.ids);
   } else if (g.on === 'lazo'){ const [a, b] = toWorld(Math.min(g.x, g.cx), Math.min(g.y, g.cy)), [c, d] = toWorld(Math.max(g.x, g.cx), Math.max(g.y, g.cy)); select(ITEMS.filter(o => { const [w, h] = dim(o); return o.k !== 'g' && o.k !== 'l' ? o.x < c && o.x + w > a && o.y < d && o.y + h > b : o.x > a && o.y > b && o.x + w < c && o.y + h < d; }).map(o => o.id)); }
