@@ -346,3 +346,5 @@ body.dibujando #toast{bottom:calc(var(--rep) + 82px)}body.dibujando:has(#pincele
 body.dibujando:has(#pinceles.chica) #mapa{visibility:hidden}body.dibujando:has(#pinceles.chica) #toast{bottom:138px}
 /* guías al mover con Mayús */
 .guias{position:absolute;left:0;top:0;z-index:9;pointer-events:none}.guias i{position:absolute;filter:drop-shadow(0 0 calc(1.5px / var(--s,1)) #000c)}.guias .v{border-left:calc(2px / var(--s,1)) dashed #ffe0a3;translate:-50% 0}.guias .h{border-top:calc(2px / var(--s,1)) dashed #ffe0a3;translate:0 -50%}
+/* dónde se va a atar el hilo si se suelta */
+.aro{position:absolute;z-index:9;width:0;height:0;pointer-events:none;scale:calc(1 / var(--s,1))}.aro[hidden]{display:none}.aro::before{content:"";position:absolute;inset:-19px;border-radius:50%;border:3px solid #ffe0a3;background:color-mix(in srgb,var(--c) 28%,#0000);box-shadow:0 0 0 1.5px #2b1a0ecc,0 0 16px 3px #ffd98ab0}.aro{animation:aro .22s ease-out}@keyframes aro{from{scale:calc(1.9 / var(--s,1));opacity:0}}@media(prefers-reduced-motion:reduce){.aro{animation:none}}

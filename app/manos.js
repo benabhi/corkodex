@@ -139,12 +139,15 @@ const PT = new Map(); let G1 = null, HIL = null, lastTap = null, lastXY = null;
 /* dónde cae la punta de un hilo: una pieza, o el cartelito de otro hilo */
 const destino = (cx, cy, skip) => { for (const e of at(cx, cy)){ const t = e.closest?.('.tag'); if (t && !skip?.has(t.dataset.id)) return t.dataset.id; } return idAt(cx, cy, skip); };
 const pinAt = (cx, cy, id) => { for (const e of at(cx, cy)){ const p = e.closest?.('.pin[data-p],.esq[data-p]'); if (p && p.closest('.it')?.dataset.id === id) return p.dataset.p; } const o = S.get(id); return o && (o.k === 'g' || esAudio(o)) ? cercana(o, toWorld(cx, cy)) : ''; };
-/* al pasar sobre un cartón, la punta del hilo salta a la chinche donde va a quedar */
-const imanta = (cx, cy, to) => S.get(to) && (S.get(to).k === 'g' || esAudio(S.get(to))) ? anchor(S.get(to), pinAt(cx, cy, to)) : null;
+/* al pasar sobre algo que recibe hilos, la punta salta a la chinche donde va a quedar y un aro la marca: si se suelta ahí, se ata */
+const recibeHilo = to => { const o = S.get(to); return !!o && 'cnfgt'.includes(o.k) && (o.k !== 't' || conPin(o)); };
+const imanta = (cx, cy, to) => recibeHilo(to) ? anchor(S.get(to), pinAt(cx, cy, to)) : null;
+const ARO = mk('aro'); ARO.hidden = true; LI.parentElement.append(ARO);
+const aro = (p, c) => { ARO.hidden = !p; if (p){ ARO.style.cssText = `left:${p[0]}px;top:${p[1]}px;--c:${HILO[c] || HILO.roja}`; const k = p.join(); if (ARO.dataset.k !== k){ ARO.dataset.k = k; ARO.style.animation = 'none'; ARO.offsetWidth; ARO.style.animation = ''; } } else ARO.dataset.k = ''; };
 function hilo(from, p){ HIL = {a:from || null, p:p || ''}; mesa.classList.add('hilando'); $('.ob[data-o=t]')?.classList.add('on'); say(from ? 'Tocá la otra punta del hilo' : 'Tocá dos cosas para unirlas con un hilo', 'Dejar', hiloOff, 9000); }
-function hiloOff(){ HIL = null; mesa.classList.remove('hilando'); $('.ob[data-o=t]')?.classList.remove('on'); $('#aire').innerHTML = ''; $('#toast').hidden = true; }
+function hiloOff(){ HIL = null; mesa.classList.remove('hilando'); $('.ob[data-o=t]')?.classList.remove('on'); $('#aire').innerHTML = ''; aro(); $('#toast').hidden = true; }
 function hiloTap(id, p){ if (!id || !'cnfgt'.includes(S.get(id)?.k) || S.get(id).k === 't' && !conTag(S.get(id))) return hiloOff(); if (!HIL.a){ HIL.a = id; HIL.p = p; say('Ahora tocá la otra punta', 'Dejar', hiloOff, 9000); } else { const {a, p:ap} = HIL; hiloOff(); tie(a, id, ap, p); } }
-function airLine(a, cx, cy, pin, to = destino(cx, cy, new Set([a]))){ const im = imanta(cx, cy, to); if (im) [cx, cy] = [im[0] * V.s + V.x, im[1] * V.s + V.y]; const [x, y] = anchor(S.get(a), pin), sx = x * V.s + V.x, sy = y * V.s + V.y, d = Math.hypot(cx - sx, cy - sy); const p = `M${sx} ${sy}Q${(sx + cx) / 2} ${(sy + cy) / 2 + d * .14 + 14} ${cx} ${cy}`; $('#aire').innerHTML = `<path d="${p}" transform="translate(3 7)" fill="none" stroke="#0005" stroke-width="3.5"/><path d="${p}" fill="none" stroke="${HILO[colorDe(S.get(a))]}" stroke-width="3.6"/>`; }
+function airLine(a, cx, cy, pin, to = destino(cx, cy, new Set([a]))){ const im = to !== a ? imanta(cx, cy, to) : null; aro(im, colorDe(S.get(a))); if (im) [cx, cy] = [im[0] * V.s + V.x, im[1] * V.s + V.y]; const [x, y] = anchor(S.get(a), pin), sx = x * V.s + V.x, sy = y * V.s + V.y, d = Math.hypot(cx - sx, cy - sy); const p = `M${sx} ${sy}Q${(sx + cx) / 2} ${(sy + cy) / 2 + d * .14 + 14} ${cx} ${cy}`; $('#aire').innerHTML = `<path d="${p}" transform="translate(3 7)" fill="none" stroke="#0005" stroke-width="3.5"/><path d="${p}" fill="none" stroke="${HILO[colorDe(S.get(a))]}" stroke-width="3.6"/>`; }
 /* lo que se mueve junto: la selección, las del mismo clip, lo que cuelga del cordel y lo que está sobre el cartón */
 function carry(ids){
   const r = new Set(ids); const add = o => { if (r.has(o.id)) return; r.add(o.id); };
@@ -165,7 +168,7 @@ mesa.addEventListener('pointerdown', e => {
 });
 /* sin esto, en pantallas táctiles el corcho le roba el foco a la ficha recién abierta */
 mesa.addEventListener('mousedown', e => { if (!e.target.closest('textarea,input,audio') || ED?.t0 && performance.now() - ED.t0 < 350 && e.sourceCapabilities?.firesTouchEvents) e.preventDefault(); });
-function cancelG(){ const g = G1; if (!g) return; GUIAS.innerHTML = ''; if (g.on === 'talla' && TALLA) talla(g.id, 0); blanco(''); if (MT){ MT = null; sync(); } g.hu?.remove(); soltar(g); clearTimeout(g.long); cancelAnimationFrame(g.raf); G1 = null; mesa.classList.remove('mueve'); $('#lazo').hidden = true; $('#aire').innerHTML = ''; lightDrawer(''); abreTacho(false); g.ghost?.remove(); if (MOV){ const ids = MOV.ids; MOV = null; for (const i of ids) EL.get(i)?.el.classList.remove('alza'); sync(); } if (g.on === 'medida' || g.on === 'clavo' || g.on === 'borde') { EL.get(g.id)?.el.remove(); EL.delete(g.id); sync(); } }
+function cancelG(){ const g = G1; if (!g) return; GUIAS.innerHTML = ''; aro(); if (g.on === 'talla' && TALLA) talla(g.id, 0); blanco(''); if (MT){ MT = null; sync(); } g.hu?.remove(); soltar(g); clearTimeout(g.long); cancelAnimationFrame(g.raf); G1 = null; mesa.classList.remove('mueve'); $('#lazo').hidden = true; $('#aire').innerHTML = ''; lightDrawer(''); abreTacho(false); g.ghost?.remove(); if (MOV){ const ids = MOV.ids; MOV = null; for (const i of ids) EL.get(i)?.el.classList.remove('alza'); sync(); } if (g.on === 'medida' || g.on === 'clavo' || g.on === 'borde') { EL.get(g.id)?.el.remove(); EL.delete(g.id); sync(); } }
 /* lo que llevás en la mano va por encima de todo, también del cajón abierto; sobre un fichero se achica y el cajón le hace lugar */
 const ALTO = $('#alto');
 function enMano(g){
@@ -209,7 +212,7 @@ mesa.addEventListener('pointermove', e => {
   else if (g.on === 'flecha'){ const p = toWorld(g.cx, g.cy), t = S.get(g.id), l = tramos(t), n = l.length; let u = .5, m = 1/0; for (let i = 4; i <= 96; i++){ const k = Math.min(n - 1, Math.floor(i / 100 * n)), [a, b] = enCurva(l[k], i / 100 * n - k), d = Math.hypot(a - p[0], b - p[1]); if (d < m){ m = d; u = i / 100; } } MT = {...t, fp:u}; threads(box()); }
   else if (g.on === 'cartel'){ /* sin chinche se desliza por el hilo; con chinche va adonde lo lleves */
     const [x, y] = toWorld(g.cx, g.cy), p = [x - g.dp[0], y - g.dp[1]], t = S.get(g.id); if (conPin(t)) MT = {...t, px:p[0], py:p[1]}; else { let u = .5, m = 1/0; for (let i = 6; i <= 94; i++){ const [a, b] = tramos({...t, lp:i / 100})[1][0], d = Math.hypot(a - p[0], b - p[1]); if (d < m){ m = d; u = i / 100; } } MT = {...t, lp:u}; } threads(box()); }
-  else if (g.on === 'punta'){ const t = S.get(g.id), to = destino(g.cx, g.cy, new Set([g.id])); MT = {...t, suelta:g.lado, en:imanta(g.cx, g.cy, to) || toWorld(g.cx, g.cy)}; blanco(to && to !== (g.lado === 'a' ? t.b : t.a) ? to : ''); threads(box()); }
+  else if (g.on === 'punta'){ const t = S.get(g.id), to = destino(g.cx, g.cy, new Set([g.id])); const vale = to && to !== (g.lado === 'a' ? t.b : t.a), im = vale ? imanta(g.cx, g.cy, to) : null; MT = {...t, suelta:g.lado, en:im || toWorld(g.cx, g.cy)}; aro(im, t.color); blanco(vale ? to : ''); threads(box()); }
   else if (g.on === 'mover') g.raf ||= requestAnimationFrame(() => { g.raf = 0; if (G1 === g && MOV) stepMove(g); });
   else if (g.on === 'lazo'){ const l = $('#lazo'); l.hidden = false; l.style.cssText = `left:${Math.min(g.x, g.cx)}px;top:${Math.min(g.y, g.cy)}px;width:${Math.abs(dx)}px;height:${Math.abs(dy)}px`; }
   else if (g.on === 'hilo'){ airLine(g.id, g.cx, g.cy, g.pin); blanco(destino(g.cx, g.cy, new Set([g.id]))); }
@@ -228,7 +231,7 @@ mesa.addEventListener('pointermove', e => {
 function up_(e){
   if (!PT.delete(e.pointerId)) return; const g = G1; if (!g) return; if (g.k === 'pinch'){ if (PT.size === 1){ const [id, p] = [...PT][0]; G1 = {on:'pan', id:'', x:p[0], y:p[1], w:[0, 0], p:id, moved:true, v0:{...V}, t:mesa}; } else G1 = null; return; } clearTimeout(g.long); if (e.type === 'pointercancel') return cancelG();
   const mov = MOV; if (!g.moved) { G1 = null; return tap(g, e); }
-  blanco(''); GUIAS.innerHTML = '';
+  blanco(''); GUIAS.innerHTML = ''; aro();
   if (g.on === 'punta'){ MT = null; const to = destino(e.clientX, e.clientY, new Set([g.id])); if (to) mudar(g.id, g.lado, to, pinAt(e.clientX, e.clientY, to)); sync(); }
   if (g.on === 'flecha' && MT){ const u = MT.fp; MT = null; act(() => up(g.id, {fp:u})); }
   if (g.on === 'cartel' && MT){ const m = MT; MT = null; act(() => up(g.id, conPin(m) ? {px:rnd(m.px), py:rnd(m.py)} : {lp:m.lp})); mecerCartel(g.id, g.vx > 0 ? -9 : 9); }
