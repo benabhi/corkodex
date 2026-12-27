@@ -29,7 +29,6 @@ Hay una sola pantalla: el corcho. Todo pasa ahí, sin vistas ni pestañas. Los l
 - **Block de notas** (`A`) para lo que todavía no es una ficha. Lo que elijas ahí se hace ficha con un botón.
 - **Bloquear** una cosa o todo el corcho, para leer sin mover nada.
 - **Marcas**: banderitas, sellos, lápiz y adhesivos.
-- **Tres temas** de corcho y madera.
 
 ### Escribir
 
@@ -46,12 +45,6 @@ Una ficha está en el corcho o guardada en un fichero, nunca en los dos lados. A
 Busca en el corcho, en los ficheros y adentro de los PDF. No hace falta escribir los acentos.
 
 ![El buscador](docs/buscador.jpg)
-
-### Temas
-
-| Miel y roble | Noche y ébano |
-|---|---|
-| ![Miel y roble](docs/tema-roble.jpg) | ![Noche y ébano](docs/tema-noche.jpg) |
 
 ## Tus datos
 

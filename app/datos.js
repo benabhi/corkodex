@@ -13,7 +13,7 @@ const HILO = {roja:'#d0241a', azul:'#2457c5', verde:'#2f8a3c', amarilla:'#e7b416
 const NOTA = {amarilla:'#f3df74', rosa:'#f3b3c4', verde:'#bfe08f', celeste:'#a9d5ef', naranja:'#f6bf7b'};
 const BAND = {roja:'#e4483b', naranja:'#f0a02c', amarilla:'#f2d545', verde:'#5fae5a', azul:'#4a8fd0', violeta:'#a06cc0'}, TINTA = {azul:'#24509a', roja:'#b3261e', verde:'#2f7d3a', negra:'#2a2522'};
 const GEN = 'b-general', MES = 30 * 864e5;
-const proj = () => S.get('p') || {id:'p', k:'p', name:'Mi corcho', tema:'claro'};
+const proj = () => S.get('p') || {id:'p', k:'p', name:'Mi corcho'};
 const all = k => { const l = []; for (const o of S.values()) if (o.k === k && !o.del) l.push(o); return l; };
 const live = id => { const o = S.get(id); return o && !o.del ? o : null; };
 
@@ -185,7 +185,7 @@ function fromDevil(d){
   for (const c of L('trash')) if (!c.tk){ const o = mkCard(c); out.push({...o, id:o.id + '-x', del:c.trashed || now()}); }
   for (const p of L('pads')) for (const [i, g] of (p.pages || []).entries()) if (g?.text?.trim()) out.push({id:norm(`h-${p.id}-${g.id || i}`), k:'h', text:g.text, ord:out.length, created:now()});
   if (L('hist').length) no('Versiones anteriores'); out.forEach(o => { delete o._cl; delete o._reg; });
-  out.push({id:'p', k:'p', name:'Mi corcho', tema:proj().tema}); return {items:out, info};
+  out.push({id:'p', k:'p', name:'Mi corcho'}); return {items:out, info};
 }
 /* reemplaza todo el proyecto por lo que trae el archivo; el anterior queda guardado aparte */
 async function loadProject(R, say){
@@ -193,12 +193,12 @@ async function loadProject(R, say){
   for (const id of need){ say?.(`Archivo ${++i} de ${need.size}…`); const a = R.assets.find(x => x.id === id), g = a && R.zip?.get(a.path); let ok = false; try{ if (g){ map.set(id, await saveBlob(await g(T(a.type, 60)))); ok = true; } }catch(e){ console.warn(e); } if (!ok) lost++; }
   await keepPrev(); UN.length = RE.length = 0; for (const id of [...S.keys()]) wipe(id);
   for (const o of R.items){ if (o.k === 'f' && map.has(o.file.id)) o.file = {...o.file, id:map.get(o.file.id)}; put(o); }
-  if (!S.has('p')) put({id:'p', k:'p', name:'Mi corcho', tema:'claro'}); seed(); await flush(); return lost;
+  if (!S.has('p')) put({id:'p', k:'p', name:'Mi corcho'}); seed(); await flush(); return lost;
 }
 const keepPrev = async () => { if (G.idb && [...S.values()].some(o => o.k !== 'p' && o.k !== 'b')) await idbTx('meta', 'readwrite', m => m.put([...S.values()], 'prev')); };
 const getPrev = async () => G.idb ? await idbTx('meta', 'readonly', m => m.get('prev')) : null;
 /* lo de fábrica no se marca como cambio: así, en un equipo nuevo, no pisa lo que ya está en la cuenta */
-function seed(){ if (!S.has('p')) S.set('p', {id:'p', k:'p', name:'Mi corcho', tema:'claro', updated:1}); if (!live(GEN)) S.set(GEN, {id:GEN, k:'b', name:'General', ord:-1, created:1, updated:1}); for (const o of [...S.values()]) if (o.del && now() - o.del > MES) wipe(o.id); }
+function seed(){ if (!S.has('p')) S.set('p', {id:'p', k:'p', name:'Mi corcho', updated:1}); if (!live(GEN)) S.set(GEN, {id:GEN, k:'b', name:'General', ord:-1, created:1, updated:1}); for (const o of [...S.values()]) if (o.del && now() - o.del > MES) wipe(o.id); }
 
 /* ---------- cuánto entra en una ficha: la letra se achica hasta un mínimo que siempre se lee ---------- */
 const MIN = 14, MAX = 20, FIT = new Map();
