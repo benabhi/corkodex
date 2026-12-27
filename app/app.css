@@ -72,8 +72,12 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{
 .cinta-a{background:#33302c;color:#f4ead6;border-radius:8px;padding:10px 12px;box-shadow:0 8px 14px -3px var(--sombra)}.cinta-a audio{width:100%;height:34px;margin-top:8px}.cinta-a b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
 .cordel{cursor:pointer}.cordel svg{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}.cordel svg .h{pointer-events:stroke}.cordel .clavo{position:absolute;width:40px;height:40px;margin:-20px;cursor:ew-resize;border:0;background:radial-gradient(circle,#f3f5f7 0 2px,#8b9299 5px,#4b5157 7px,#0000 7.5px)}.cordel .nom{position:absolute;left:24px;top:-34px;font:700 24px Caveat,cursive;color:#24180c;text-shadow:0 1px 0 #fff6;white-space:nowrap}[data-tema=noche] .cordel .nom{color:#f3e7d2;text-shadow:none}
 .cordel input.nom{background:#fff9;border:0;outline:0;color:#24180c!important;width:240px;-webkit-user-select:text;user-select:text}
-.tag{position:absolute;left:0;top:0;padding:7px 11px 5px;background:linear-gradient(#fff5,#0000),#e3cf9f;border-radius:2px;box-shadow:0 3px 5px #0006;white-space:nowrap;cursor:pointer;font-size:15px;line-height:18px}.tag::before{content:"";position:absolute;left:50%;bottom:100%;width:2px;height:13px;background:var(--p)}
-.tag input{border:0;background:none;outline:0;padding:0;width:150px;-webkit-user-select:text;user-select:text}
+.tag{position:absolute;left:0;top:0;cursor:pointer;font:14px/1.2 'Special Elite',monospace;color:#2a241c}
+/* el cartelito de cartón: ojal, soga del color del hilo y un vaivén apenas */
+.tag>div{position:relative;transform:rotate(var(--r));transform-origin:50% 6px;filter:drop-shadow(1px 4px 3px #0008);animation:vaiven 6s ease-in-out infinite}@keyframes vaiven{50%{transform:rotate(calc(var(--r) * -.6))}}.far .tag>div,.tag>div:has(input){animation:none}
+.tag svg{position:absolute;left:50%;top:-30px;width:24px;height:40px;margin-left:-12px;z-index:1;overflow:visible;pointer-events:none}
+.tag span{display:block;width:max-content;min-width:62px;max-width:150px;padding:20px 10px 9px;box-sizing:border-box;text-align:center;overflow-wrap:anywhere;clip-path:polygon(28% 0,72% 0,100% 13px,100% 100%,0 100%,0 13px);background:radial-gradient(circle at 50% 6px,#1e1410 0 2.6px,#f6ecd2 3px 5.5px,#0000 6px),linear-gradient(#0000 calc(100% - 4px),#00000014 0),repeating-linear-gradient(90deg,#ffffff0d 0 2px,#0000 2px 5px),#e3cf9f}.tag:hover span{filter:brightness(1.06)}
+.tag input{border:0;background:none;outline:0;padding:0;width:130px;font:inherit;color:inherit;text-align:center;-webkit-user-select:text;user-select:text}
 
 .mk{position:absolute;translate:-50% -50%;cursor:grab;z-index:2;line-height:0}
 .mk.f{width:46px;height:19px;left:auto!important;right:-14px;translate:0 -50%;background:linear-gradient(90deg,#fff9 0 38%,var(--c) 38%);box-shadow:0 2px 3px #0005}

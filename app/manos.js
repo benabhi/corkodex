@@ -38,7 +38,7 @@ function takeOut(id, x, y, glow){ const o = live(id); if (!o) return; const [w, 
 
 /* ---------- escribir en el lugar ---------- */
 function edit(id, cx, cy, isNew){
-  const o = live(id); if (!o || ED?.id === id && o.k !== 'c') return; endEdit(); if (o.k === 't'){ SEL.clear(); ED = {id, k:'t', orig:o}; TH.get(id)?.g.remove(); TH.get(id)?.tag?.remove(); TH.delete(id); sync(); const g = TH.get(id)?.tag; if (!g){ ED = null; return; } return nameIn(g, o, 'label', 'Etiqueta', 80); }
+  const o = live(id); if (!o || ED?.id === id && o.k !== 'c') return; endEdit(); if (o.k === 't'){ SEL.clear(); ED = {id, k:'t', orig:o}; TH.get(id)?.g.remove(); TH.get(id)?.tag?.remove(); TH.delete(id); sync(); const g = TH.get(id)?.tag; if (!g){ ED = null; return; } return nameIn(g.querySelector('span'), o, 'label', 'Etiqueta', 80); }
   if (!placed(o)) return; let e = EL.get(id); if (!e){ flyItem(id, false); setTimeout(() => EL.get(id) && edit(id, undefined, undefined, isNew), 420); return; }
   if (o.k === 'g' || o.k === 'l'){ ED = {id, k:o.k, orig:o}; let n = e.el.querySelector('.nom'); if (!n) e.el.append(n = mk('nom')); n.innerHTML = ''; return nameIn(n, o, 'name', 'Nombre', 60, 1); }
   if (o.k !== 'c' && o.k !== 'n') return;
