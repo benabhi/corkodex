@@ -353,3 +353,6 @@ body.dibujando:has(#pinceles.chica) #mapa{visibility:hidden}body.dibujando:has(#
 .far .papelito{font-size:calc(11px / var(--s,1));padding:calc(14px / var(--s,1)) calc(6px / var(--s,1)) calc(2px / var(--s,1))}.lejos .papelito{display:none}
 .tpapel{width:180px;box-sizing:border-box;min-width:0;padding:7px 9px 4px;border:0;background:#f3e6c4;color:#2a241c;font:400 16px/1.2 'Special Elite',monospace;text-align:center;box-shadow:0 0 0 2px #e8b34a,0 6px 14px #000a}
 #pinceles:not(.conpin) .nombra{display:none}#pinceles.chica .nombra{margin-left:auto}#pinceles.chica.conpin .borra{margin-left:0}#pinceles.chica.conpin .bt{padding:0 12px}
+/* conectando: una ruedita en el botón y, arriba, el paso en el que va */
+.bt.anda{opacity:1;cursor:progress}.bt.anda::before{content:"";display:inline-block;width:13px;height:13px;margin:0 8px 0 0;vertical-align:-2px;box-sizing:border-box;border:2px solid;border-right-color:#0000;border-radius:50%;animation:rueda .8s linear infinite}@keyframes rueda{to{rotate:360deg}}
+.gh .paso{margin:0;min-height:1.4em}.gh .paso:empty,.gh .error:empty{display:none}.gh input:disabled{opacity:.6}
