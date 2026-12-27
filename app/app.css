@@ -100,7 +100,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{
 #obj,#cajs{display:flex;align-items:flex-end;overflow-x:auto;scrollbar-width:none;height:var(--rep)}#obj{gap:4px;flex:0 1 auto}#cajs{gap:9px;flex:0 1 auto;padding:0 2px}
 .ob{flex:none;position:relative;width:62px;height:66px;border:0;background:none;padding:0;touch-action:pan-x;cursor:grab}.ob>span{position:absolute;left:0;right:0;bottom:3px;font-size:12.5px;line-height:15px;text-align:center;white-space:nowrap;pointer-events:none}.ob>div{position:absolute;left:0;right:0;bottom:21px;height:40px;display:grid;place-items:end center;pointer-events:none;filter:drop-shadow(0 2px 2px #0007);transition:translate .12s}.ob:hover>div{translate:0 -3px}
 .ob.on{background:#0003;border-radius:6px 6px 0 0}.sep{flex:none;width:1px;height:38px;margin:0 6px 14px;background:#0005;box-shadow:1px 0 0 #ffffff24}
-.mini{background:linear-gradient(#0000 7px,#c8261bb0 7px 8px,#0000 8px),repeating-linear-gradient(#0000 0 5px,#4a7ac066 5px 6px),#fbfaf4;border-radius:1px;box-shadow:2px -2px 0 -.5px #e2dfd3,2px -2px 0 0 #0004}
+
 .fr{flex:none;position:relative;width:134px;height:51px;border:0;padding:0;border-radius:4px 4px 0 0;background:url(img/frente.webp) 0 0/100% 100%;box-shadow:0 0 0 1px #1a0d06,0 -2px 7px #0006;transition:height .13s}.fr:hover,.fr.on,.fr.cae{height:59px}.fr.cae{filter:brightness(1.3)}
 .fr b{position:absolute;left:14.5%;right:13.5%;top:19%;height:32%;font:500 13px/18px 'Zilla Slab';color:#2a241c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
 .fr.mas{width:38px;background:none;box-shadow:none;font-size:27px;color:inherit;opacity:.75}.fr.mas:hover{opacity:1}
