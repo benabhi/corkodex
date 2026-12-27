@@ -31,7 +31,7 @@ Hay una sola pantalla: el corcho. Todo pasa ahí, sin vistas ni pestañas. Los l
 
 ### Ficheros
 
-Una ficha está en el corcho o guardada en un fichero, nunca en los dos lados. Arrastrala al cajón para guardarla y afuera para sacarla; al pasar el mouse se levanta para que la ojees.
+Una ficha está en el corcho o guardada en un fichero, nunca en los dos lados. Arrastrala al cajón para guardarla y afuera para sacarla; al pasar el mouse se levanta para que la ojees. Adentro las ordenás arrastrándolas, y las dividís con separadores de pestaña.
 
 ![Un fichero abierto sobre el corcho](docs/fichero.jpg)
 
@@ -50,6 +50,10 @@ Busca en el corcho, en los ficheros y adentro de los PDF. No hace falta escribir
 ## Tus datos
 
 Todo queda en tu computadora. **Guardar una copia** (`Ctrl S`) arma un solo archivo `.zip` con el corcho, sus ficheros y sus fotos, y **Abrir…** lo vuelve a cargar. También abre los respaldos de DevilCards, sin modificarlos.
+
+### El mismo corcho en la web y en Windows
+
+Es opcional. En el menú del logo, **Sincronizar con GitHub…** guarda el corcho en un repo privado tuyo. Hace falta el repo y una clave de GitHub que solo pueda escribir ahí; la ventana tiene los links para crear las dos cosas. Se sube solo, funciona sin conexión y, si cambiás lo mismo en dos equipos, combina los cambios sin perder texto. La clave queda en cada equipo y no va en las copias.
 
 ## Atajos
 
@@ -74,6 +78,7 @@ npx serve app                      # abrirla en el navegador
 npx @tauri-apps/cli@2 build        # armar el instalador (en Windows)
 npm i --no-save playwright && npx playwright install chromium
 node test/corcho.js                # probar todo
+node test/nube.js                  # probar la sincronización con un GitHub de mentira
 node test/fotos.js                 # rehacer las imágenes de este README
 ```
 

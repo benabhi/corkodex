@@ -27,7 +27,7 @@ async function openStore(){
     (await idbTx('meta', 'readonly', s => s.get('dirty')) || []).forEach(id => G.dirty.add(id)); G.synced = await idbTx('meta', 'readonly', s => s.get('synced'));
   }catch(e){ console.warn('sin IndexedDB', e); G.idb = null; }
 }
-const touched = id => { G.dirty.add(id); G.st !== 'local' && setSt('busy'); clearTimeout(G.t); G.t = setTimeout(flush, 250); };
+const touched = id => { G.dirty.add(id); window.onTouch?.(id); G.st !== 'local' && setSt('busy'); clearTimeout(G.t); G.t = setTimeout(flush, 250); };
 let pend = new Set();
 async function flush(){
   clearTimeout(G.t); if (G.busy){ G.t = setTimeout(flush, 300); return; } G.busy = true;
@@ -80,7 +80,9 @@ async function saveBlob(b){
   if (G.as){ try{ return (await G.as.upload(b)).id; }catch(e){ console.warn(e); if (e?.code === 'unsupported_type') throw new Error(e.message); } }
   if (!G.idb) throw new Error('acá no se pueden guardar archivos'); const id = 'local-' + uid(''); await idbTx('blob', 'readwrite', s => s.put(b, id)); return id;
 }
-async function getBlob(id){ if (id.startsWith('local-')) return G.idb && await idbTx('blob', 'readonly', s => s.get(id)) || null; const r = await fetch('/_blob/' + encodeURIComponent(id)); return r.ok ? r.blob() : null; }
+/* si el archivo no está en este equipo, se baja una sola vez del repo conectado */
+const BAJA = new Map(), deLaNube = id => { if (!BAJA.has(id)) BAJA.set(id, (typeof nube === 'object' && nube?.archivo(id, [...S.values()].find(o => o.file?.id === id)?.file.type || '') || Promise.resolve(null)).then(b => { if (!b) BAJA.delete(id); return b; })); return BAJA.get(id); };
+async function getBlob(id){ if (id.startsWith('local-')) return G.idb && await idbTx('blob', 'readonly', s => s.get(id)) || await deLaNube(id); const r = await fetch('/_blob/' + encodeURIComponent(id)); return r.ok ? r.blob() : null; }
 async function blobUrl(id){ if (!id.startsWith('local-')) return '/_blob/' + encodeURIComponent(id); if (!G.url.has(id)){ const b = await getBlob(id); if (!b) return ''; G.url.set(id, URL.createObjectURL(b)); } return G.url.get(id); }
 
 /* ---------- .zip sin comprimir ---------- */

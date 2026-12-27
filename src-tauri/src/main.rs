@@ -57,6 +57,28 @@ async fn save_file(app: tauri::AppHandle, window: tauri::Window, request: Reques
 }
 
 /// Pantalla completa de verdad: la ventana entera, sin barra de título.
+/// Abre en el navegador una de las dos páginas de GitHub que hacen falta para conectar.
+/// Las direcciones son fijas: la interfaz solo elige cuál.
+#[tauri::command]
+fn open_page(page: &str) -> Result<(), String> {
+    let url = match page {
+        "repo" => "https://github.com/new?name=corkodex-datos&visibility=private&description=Mi%20corcho%20de%20Corkodex",
+        "clave" => "https://github.com/settings/personal-access-tokens/new?name=Corkodex&description=Guardar%20mi%20corcho&expires_in=365&contents=write",
+        _ => return Err("Página desconocida".into()),
+    };
+    #[cfg(windows)]
+    let mut cmd = {
+        let mut c = std::process::Command::new("rundll32");
+        c.arg("url.dll,FileProtocolHandler");
+        c
+    };
+    #[cfg(target_os = "macos")]
+    let mut cmd = std::process::Command::new("open");
+    #[cfg(all(unix, not(target_os = "macos")))]
+    let mut cmd = std::process::Command::new("xdg-open");
+    cmd.arg(url).spawn().map(|_| ()).map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 fn full_screen(window: tauri::Window, on: bool) -> Result<(), String> {
     window.set_fullscreen(on).map_err(|e| e.to_string())
@@ -78,7 +100,7 @@ fn main() {
                 .build(),
         )
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![save_file, full_screen])
+        .invoke_handler(tauri::generate_handler![save_file, full_screen, open_page])
         .run(tauri::generate_context!())
         .expect("no se pudo abrir Corkodex");
 }
