@@ -29,7 +29,7 @@ Hay una sola pantalla: el corcho. Todo pasa ahí, sin vistas ni pestañas. Los l
 
 ### Ficheros
 
-Cada ficha vive en un fichero. Está adentro o está en el corcho, nunca en los dos lados: cuando la sacás, una ficha naranja marca su lugar.
+Una ficha está en el corcho o guardada en un fichero, nunca en los dos lados. Arrastrala al cajón para guardarla y afuera para sacarla; al pasar el mouse se levanta para que la ojees.
 
 ![Un fichero abierto sobre el corcho](docs/fichero.jpg)
 
