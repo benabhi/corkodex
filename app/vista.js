@@ -128,10 +128,11 @@ function threads(b, only){
 }
 let calm = 0, qs = 0;
 /* la escala que usan los textos lejanos cambia de a saltos: así, al acercar o alejar, no se recalcula todo en cada cuadro */
-function steps(){ const q = 1.3 ** Math.round(Math.log(V.s) / Math.log(1.3)); if (q !== qs){ qs = q; W.style.setProperty('--s', q.toFixed(3)); } mesa.classList.toggle('far', V.s < .5); }
+const LEJOS = .3; /* desde acá no entra ni un título: quedan los papeles solos */
+function steps(){ const q = 1.3 ** Math.round(Math.log(V.s) / Math.log(1.3)); if (q !== qs){ qs = q; W.style.setProperty('--s', q.toFixed(3)); } mesa.classList.toggle('far', V.s < .5); mesa.classList.toggle('lejos', V.s < LEJOS); }
 function stale(){ if (!seen) return true; const m = 40 / V.s, [a, b] = toWorld(0, 0), [c, d] = toWorld(innerWidth, innerHeight), n = seen.b; return a - m < n[0] || b - m < n[1] || c + m > n[2] || d + m > n[3] || V.s > seen.s * 1.8; }
 function view(force){
-  W.style.transform = `translate(${V.x}px,${V.y}px) scale(${V.s})`; fondo.style.transform = `translate(${V.x % 400}px,${V.y % 400}px)`; if (force || !raf || V.s === seen?.s) steps(); else if (V.s < .5 !== mesa.classList.contains('far')) steps();
+  W.style.transform = `translate(${V.x}px,${V.y}px) scale(${V.s})`; fondo.style.transform = `translate(${V.x % 400}px,${V.y % 400}px)`; if (force || !raf || V.s === seen?.s) steps(); else if (V.s < .5 !== mesa.classList.contains('far') || V.s < LEJOS !== mesa.classList.contains('lejos')) steps();
   if (force || stale()) sync(); W.style.willChange = 'transform'; clearTimeout(calm); calm = setTimeout(() => { steps(); sync(); W.style.willChange = 'auto'; store('vista', V); }, 160); miniSoon();
 }
 let raf = 0; const viewSoon = () => { raf ||= requestAnimationFrame(() => { view(); raf = 0; }); };
