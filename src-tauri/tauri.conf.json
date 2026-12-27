@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Corkodex",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "identifier": "ar.benabhi.corkodex",
   "build": { "frontendDist": "../app" },
   "app": {
@@ -44,6 +44,13 @@
     "windows": {
       "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
       "nsis": { "languages": ["Spanish"], "installMode": "currentUser", "installerIcon": "icons/icon.ico" }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDNBRTcwRERCMkI1OTJBRkUKUldUK0tsa3IydzNuT3NzOS9YSTg3QWxHTzl3eVQ0UTFscHl2bnhjVzNXTFgvSTFuMGMweFhkVjgK",
+      "endpoints": ["https://raw.githubusercontent.com/benabhi/corkodex/main/docs/windows.json"],
+      "windows": { "installMode": "passive" }
     }
   }
 }

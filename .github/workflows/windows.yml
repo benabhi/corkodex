@@ -5,7 +5,7 @@ on:
   push:
     branches: [main]
     tags: ['v*']
-    paths: ['app/**', 'src-tauri/**', 'test/windows.js', '.github/workflows/windows.yml']
+    paths: ['app/**', 'src-tauri/**', 'test/windows.js', 'test/actualizar.js', '.github/workflows/windows.yml']
   workflow_dispatch:
 
 permissions:
@@ -88,6 +88,28 @@ jobs:
             $i.Save("$PWD/test/salida/escritorio.png")
           }
           exit $r
+
+      - name: Probar una actualización completa
+        shell: pwsh
+        # la misma app, haciéndose pasar por la 0.0.9 y con una clave de prueba: la clave de verdad no está en GitHub
+        run: |
+          $app = "$env:LOCALAPPDATA/Corkodex/corkodex.exe"
+          Get-Process corkodex -ErrorAction SilentlyContinue | Stop-Process -Force
+          $v = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          $t = "$env:RUNNER_TEMP/act"; New-Item -ItemType Directory -Force $t | Out-Null
+          Copy-Item "src-tauri/target/release/bundle/nsis/Corkodex_${v}_x64-setup.exe" "$t/instalador.exe"
+          foreach ($k in 'mala', 'buena') {
+            npx -y @tauri-apps/cli@2 signer generate --ci -p prueba -w "$t/$k.key" | Out-Null
+            npx -y @tauri-apps/cli@2 signer sign -f "$t/$k.key" -p prueba "$t/instalador.exe" | Out-Null
+            Move-Item "$t/instalador.exe.sig" "$t/$k.sig" -Force
+          }
+          $pub = (Get-Content "$t/buena.key.pub" -Raw).Trim()
+          @{ version = '0.0.9'; plugins = @{ updater = @{ pubkey = $pub; endpoints = @('http://127.0.0.1:8099/windows.json'); dangerousInsecureTransportProtocol = $true } } } | ConvertTo-Json -Depth 6 | Set-Content "$t/prueba.json"
+          npx -y @tauri-apps/cli@2 build --no-bundle --config "$t/prueba.json"
+          Copy-Item src-tauri/target/release/corkodex.exe $app -Force
+          Start-Process $app
+          node test/actualizar.js $t $v
+          exit $LASTEXITCODE
 
       - name: Preparar los archivos
         if: always()

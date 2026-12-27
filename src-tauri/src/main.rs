@@ -1,9 +1,10 @@
 // En Windows, sin esto se abre una consola detrás de la ventana.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use tauri::ipc::{InvokeBody, Request};
+use tauri::ipc::{Channel, InvokeBody, Request};
 use tauri::Manager;
 use tauri_plugin_dialog::DialogExt;
+use tauri_plugin_updater::UpdaterExt;
 use tauri_plugin_window_state::StateFlags;
 
 /// Deshace encodeURIComponent: los encabezados solo admiten ASCII, así que el nombre viaja codificado.
@@ -56,7 +57,6 @@ async fn save_file(app: tauri::AppHandle, window: tauri::Window, request: Reques
     Ok(true)
 }
 
-/// Pantalla completa de verdad: la ventana entera, sin barra de título.
 /// Abre en el navegador una de las dos páginas de GitHub que hacen falta para conectar.
 /// Las direcciones son fijas: la interfaz solo elige cuál.
 #[tauri::command]
@@ -79,9 +79,53 @@ fn open_page(page: &str) -> Result<(), String> {
     cmd.arg(url).spawn().map(|_| ()).map_err(|e| e.to_string())
 }
 
+/// Pantalla completa de verdad: la ventana entera, sin barra de título.
 #[tauri::command]
 fn full_screen(window: tauri::Window, on: bool) -> Result<(), String> {
     window.set_fullscreen(on).map_err(|e| e.to_string())
+}
+
+#[derive(serde::Serialize)]
+struct Nueva {
+    version: String,
+    notas: String,
+}
+
+/// Pregunta si hay una versión nueva. Solo pregunta: no baja nada.
+#[tauri::command]
+async fn buscar_version(app: tauri::AppHandle) -> Result<Option<Nueva>, String> {
+    let hay = app.updater().map_err(|e| e.to_string())?.check().await.map_err(|e| e.to_string())?;
+    Ok(hay.map(|u| Nueva { version: u.version.clone(), notas: u.body.clone().unwrap_or_default() }))
+}
+
+/// Baja la versión nueva, comprueba su firma y la instala. En Windows la app se cierra y vuelve a abrirse sola.
+/// Si la firma no es la de Corkodex, no se instala nada.
+#[tauri::command]
+async fn actualizar(app: tauri::AppHandle, avance: Channel<u8>) -> Result<(), String> {
+    let u = app
+        .updater()
+        .map_err(|e| e.to_string())?
+        .check()
+        .await
+        .map_err(|e| e.to_string())?
+        .ok_or("No hay una versión nueva")?;
+    let (mut van, mut antes) = (0u64, 0u8);
+    let bytes = u
+        .download(
+            |n, total| {
+                van += n as u64;
+                let p = total.filter(|t| *t > 0).map_or(0, |t| (van * 100 / t).min(100) as u8);
+                if p != antes {
+                    antes = p;
+                    let _ = avance.send(p);
+                }
+            },
+            || {},
+        )
+        .await
+        .map_err(|e| e.to_string())?;
+    u.install(bytes).map_err(|e| e.to_string())?;
+    app.restart()
 }
 
 fn main() {
@@ -100,7 +144,8 @@ fn main() {
                 .build(),
         )
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![save_file, full_screen, open_page])
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .invoke_handler(tauri::generate_handler![save_file, full_screen, open_page, buscar_version, actualizar])
         .run(tauri::generate_context!())
         .expect("no se pudo abrir Corkodex");
 }

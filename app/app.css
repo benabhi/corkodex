@@ -249,3 +249,4 @@ body.dibujando #toast{bottom:calc(var(--rep) + 82px)}body.dibujando:has(#pincele
 .fl .atras{flex:none;margin-left:auto;font:500 12px/20px 'Zilla Slab';opacity:.75;transition:opacity .12s}.fl .atras::before{content:"";display:inline-block;width:11px;height:11px;margin-right:4px;vertical-align:-1px;background:linear-gradient(to bottom left,#0000 4px,currentColor 4.5px)}
 .fi.estira{transition:width .13s,height .13s}.fi.edita>.rz{opacity:1}
 .fi>.rz::after{border-color:#9a7748;filter:none}
+.nueva ul{margin:0 0 12px;padding-left:20px;line-height:1.45}.nueva .baja{height:8px;border-radius:4px;background:#0006;overflow:hidden}.nueva .baja[hidden]{display:none}.nueva .baja i{display:block;height:100%;width:0;background:#e8a21c;transition:width .15s}
