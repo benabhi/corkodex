@@ -4,29 +4,41 @@ const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&
 const mk = (cls, html = '', tag = 'div') => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
 const mesa = $('#mesa'), W = $('#w'), LI = $('#li'), LG = $('#lg'), LT = $('#lt'), HS = $('#hilos'), fondo = $('#fondo'), NS = 'http://www.w3.org/2000/svg';
 const V = {x:0, y:0, s:1}, SMIN = .1, SMAX = 2, SEL = new Set(), FLIP = new Set(), EL = new Map(), TH = new Map();
-let MOV = null, ED = null, ITEMS = [], THREADS = [], CLIPS = new Map(), topZ = 1;
+let MOV = null, MT = null, ED = null, ITEMS = [], THREADS = [], CLIPS = new Map(), topZ = 1;
 const store = (k, v) => { try{ if (v === undefined) return JSON.parse(localStorage.getItem('corcho-' + k)); localStorage.setItem('corcho-' + k, JSON.stringify(v)); }catch(e){ return null; } };
 
 const dim = o => o.k === 'c' ? SZ[o.size] : o.k === 'n' ? [170, 170] : o.k === 'l' ? [o.w, 60] : [o.w, o.h];
 const pos = o => MOV && MOV.ids.has(o.id) ? [o.x + MOV.dx, o.y + MOV.dy] : [o.x, o.y];
 const placed = o => o && !o.del && (o.k === 'c' ? o.on : 'ngfl'.includes(o.k));
+/* bloqueado: no se mueve, no cambia de tamaño y no se tira; escribir se puede igual */
+const CANDADO = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.500" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>', quieto = o => !!(proj().fijo || o.fijo || o.clip && CLIPS.get(o.clip)?.some(p => p.fijo));
 const tilt = id => { let h = 0; for (let i = 0; i < id.length; i++) h = h * 31 + id.charCodeAt(i) | 0; return ((h >>> 0) % 140 - 70) / 100; };
-const sag = w => Math.min(46, w * .07), hangs = o => o.line && placed(S.get(o.line));
+/* las fotos y las notas quedan apenas torcidas, siempre igual para cada una */
+const giro = o => { const t = tilt(o.id); return o.k === 'n' ? t * 3 : o.k === 'f' && !o.file.type.endsWith('pdf') ? (t < 0 ? -1 : 1) * (.8 + Math.abs(t) * 3.2) : t; };
+const HANG = 26, sag = w => Math.min(54, w * .03), lineY = (l, cx) => { const t = Math.max(0, Math.min(1, (cx - l.x) / l.w)); return l.y + sag(l.w) * 4 * t * (1 - t); }, hangs = o => o.line && placed(S.get(o.line));
 const toWorld = (cx, cy) => [(cx - V.x) / V.s, (cy - V.y) / V.s];
 const shelfH = () => $('#rep').offsetHeight;
 const middle = () => toWorld(innerWidth / 2, (innerHeight - shelfH()) / 2);
 
 /* lista de lo que está en el corcho; se rehace solo cuando cambia algo */
+let COLG = new Set(); /* cordeles que tienen algo colgado */
+let ATADAS = new Set(); /* lo que tiene un hilo en su chinche principal: ahí nunca va cinta */
 function index(){
-  ITEMS = []; THREADS = []; CLIPS = new Map(); topZ = 1;
+  /* un hilo se ve si se ven sus dos puntas; una punta puede ser el cartelito clavado de otro hilo */
+  const hay = (o, n = 0) => o?.k === 't' ? n < 20 && !o.del && conPin(o) && hay(S.get(o.a), n + 1) && hay(S.get(o.b), n + 1) : placed(o);
+  ITEMS = []; THREADS = []; CLIPS = new Map(); ATADAS = new Set(); COLG = new Set(); topZ = 1;
   for (const o of S.values()){
-    if (o.del) continue; if (o.k === 't'){ if (placed(S.get(o.a)) && placed(S.get(o.b))) THREADS.push(o); continue; }
-    if (!placed(o)) continue; ITEMS.push(o); if (o.z > topZ) topZ = o.z; if (o.clip) (CLIPS.get(o.clip) || CLIPS.set(o.clip, []).get(o.clip)).push(o);
+    if (o.del) continue; if (o.k === 't'){ if (hay(S.get(o.a)) && hay(S.get(o.b))) { THREADS.push(o); if (!o.ap) ATADAS.add(o.a); if (!o.bp) ATADAS.add(o.b); } continue; }
+    if (!placed(o)) continue; ITEMS.push(o); if (o.line) COLG.add(o.line); if (o.z > topZ) topZ = o.z; if (o.clip) (CLIPS.get(o.clip) || CLIPS.set(o.clip, []).get(o.clip)).push(o);
   }
   for (const [k, l] of CLIPS){ if (l.length < 2) CLIPS.delete(k); else { l.sort((a, b) => a.cz - b.cz); l.z = Math.max(...l.map(o => o.z || 1)); } }
 }
 const rank = o => { const l = o.clip && CLIPS.get(o.clip); return l ? l.findIndex(x => x.id === o.id) : 0; };
-const anchor = o => { const [x, y] = pos(o); return [x + dim(o)[0] / 2, y + (o.k === 'n' ? 1 : o.k === 'g' ? 9 : -3)]; };
+/* fotos: qué parte se ve (crop, en fracciones de la foto entera), el marco de abajo y las chinches clavadas en la imagen */
+const TODA = {x:0, y:0, w:1, h:1}, esFoto = o => o.k === 'f' && o.file.type.startsWith('image'), pieH = o => o.file.type.endsWith('pdf') ? 28 : o.pol ? 42 : 9, conCinta = o => !ATADAS.has(o.id) && (o.k === 'n' ? o.hold !== 'chinche' : o.k === 'f' && o.hold === 'cinta'), lim01 = v => Math.max(0, Math.min(1, v));
+const enFoto = (o, p) => { const c = o.crop || TODA; return [lim01((p.x - c.x) / c.w), lim01((p.y - c.y) / c.h)]; };
+const conPin = t => Number.isFinite(t.px), conTag = t => !!t.label || conPin(t);
+const anchor = (o, pin) => { if (o.k === 't') return punto(o); const [x, y] = pos(o), p = pin && o.pins?.find(p => p.id === pin); if (p){ const [w, h] = dim(o), [a, b] = enFoto(o, p), r = giro(o) * Math.PI / 180, dx = 9 + a * (w - 18) - w / 2, dy = 9 + b * (h - 9 - pieH(o)); return [x + w / 2 + dx * Math.cos(r) - dy * Math.sin(r), y + dx * Math.sin(r) + dy * Math.cos(r)]; } return [x + dim(o)[0] / 2, y + (o.k === 'g' ? 9 : -3)]; };
 
 /* ---------- piezas ---------- */
 const CLIPSVG = '<svg width="26" height="70" viewBox="0 0 24 70" fill="none" stroke-linecap="round"><path d="M4 22V52a8 8 0 0 0 16 0V12a7 7 0 0 0-13 0V46a4.5 4.5 0 0 0 9 0V22" stroke="#6f757c" stroke-width="3.4"/><path d="M4 22V52a8 8 0 0 0 16 0V12a7 7 0 0 0-13 0V46a4.5 4.5 0 0 0 9 0V22" stroke="#e8edf2" stroke-width="1.5"/></svg>';
@@ -40,24 +52,27 @@ function markHtml(m, i){
   if (!window.DC_STK){ needStk(); return ''; } const a = DC_STK.a[m.v]; return a ? `<i class="mk j" ${at}rotate:${m.r || 0}deg"><svg width="58" height="58" viewBox="0 0 ${a[0]} ${a[1]}">${a[2]}</svg></i>` : '';
 }
 const cardVars = o => { const f = fit(FLIP.has(o.id) ? o.back : o.text, o.size, o.font, FLIP.has(o.id)); return `--c:${PAPER[o.paper] || PAPER.blanca};--ink:${INK[o.ink] || INK.negra};--ff:${fontOf(o.font)[2]};--l:${f.lh}px;--fs:${f.fs}px;`; };
+const BROCHE = '<svg class="broche" viewBox="0 0 17 58" aria-hidden="true"><rect x="2.500" y="3" width="14" height="55" rx="2.500" fill="#0005"/><path d="M1 2Q1 0 3 0H7.900V58H4.500Q2 58 2 54L1 30Z" fill="#ddb479"/><path d="M16 2Q16 0 14 0H9.100V58H12.500Q15 58 15 54L16 30Z" fill="#c2915a"/><path d="M3 2V54" stroke="#f2d5a2" stroke-width="1.200" opacity=".7"/><path d="M8.500 0V58" stroke="#5b3b19" stroke-width=".9"/><path d="M1.500 21H15.500M1.500 23.500H15.500M1.500 26H15.500" stroke="#83888d" stroke-width="1.700"/><path d="M1.500 20.500H15.500" stroke="#dfe3e6" stroke-width=".7"/></svg>';
 const gist = o => o.title || o.text.trim().slice(0, 70);
 function cardHtml(o, r){
   const b = FLIP.has(o.id), t = b ? o.back : o.text, top = r === 0;
   return `<div class="ru"></div><div class="ti${o.title ? '' : ' vacia'}" data-ph="Título" style="font-size:${fitTitle(o.title, o.size, o.font)}px">${esc(o.title)}</div><div class="tx${t ? '' : ' vacia'}" data-ph="${b ? 'Dorso' : 'Escribí…'}">${esc(t)}</div><div class="lejos">${esc(gist(o))}</div>`
-    + (b ? '' : o.mk.map(markHtml).join('')) + (!top ? '' : hangs(o) ? '<i class="broche"></i>' : `<button class="pin" tabindex="-1" aria-label="Chinche: arrastrá para atar un hilo" style="--p:${HILO[o.pc] || HILO.roja}"></button>`) + (top && o.clip && CLIPS.has(o.clip) ? `<button class="clip" tabindex="-1" title="Pasar a la siguiente de ${CLIPS.get(o.clip).length}" aria-label="Pasar a la ficha siguiente">${CLIPSVG}</button>` : '');
+    + (b ? '' : o.mk.map(markHtml).join('')) + (!top ? '' : hangs(o) ? BROCHE : `<button class="pin" tabindex="-1" aria-label="Chinche: arrastrá para atar un hilo" style="--p:${HILO[o.pc] || HILO.roja}"></button>`) + (top && o.clip && CLIPS.has(o.clip) ? `<button class="clip" tabindex="-1" title="Pasar a la siguiente de ${CLIPS.get(o.clip).length}" aria-label="Pasar a la ficha siguiente">${CLIPSVG}</button>` : '');
 }
+const sujeta = o => conCinta(o) ? '<i class="cinta"></i>' : `<button class="pin" tabindex="-1" aria-label="Chinche: arrastrá para atar un hilo" style="--p:${HILO[o.pc] || HILO.roja}"></button>`;
 function build(o, r){
   let e;
   if (o.k === 'c'){ e = mk('it fi', cardHtml(o, r)); e.style.cssText = cardVars(o); if (FLIP.has(o.id)) e.classList.add('dorso'); if (r) e.classList.add('debajo'); }
-  else if (o.k === 'n'){ const f = fitNote(o.text); e = mk('it nota', `<i class="cinta"></i><div class="tx" style="font-size:${f.fs}px;line-height:${f.lh}px">${esc(o.text)}</div>`); e.style.setProperty('--c', NOTA[o.color] || NOTA.amarilla); }
+  else if (o.k === 'n'){ const f = fitNote(o.text); e = mk('it nota', `${sujeta(o)}<div class="tx" style="font-size:${f.fs}px;line-height:${f.lh}px">${esc(o.text)}</div>`); e.style.setProperty('--c', NOTA[o.color] || NOTA.amarilla); }
   else if (o.k === 'g'){ e = mk('it carton', `<div class="nom">${esc(o.name)}</div>` + [[14, 14], [0, 14, 1], [14, 0, 0, 1], [0, 0, 1, 1]].map(([x, y, a, b]) => `<i class="esq" style="${a ? 'right' : 'left'}:8px;${b ? 'bottom' : 'top'}:8px"></i>`).join('') + '<button class="rz" tabindex="-1" aria-label="Cambiar tamaño"></button>'); e.dataset.m = o.mat || 'kraft'; }
-  else if (o.k === 'l'){ const s = sag(o.w) * 2, d = `M0 0Q${o.w / 2} ${s} ${o.w} 0`; e = mk('it cordel', `<svg width="1" height="1"><path d="${d}" transform="translate(2 6)" fill="none" stroke="#0005" stroke-width="4"/><path d="${d}" fill="none" stroke="#c9ae7c" stroke-width="4.5"/><path d="${d}" fill="none" stroke="#7d6238" stroke-width="4.5" stroke-dasharray="1.5 5" opacity=".7"/><path class="h" d="${d}" fill="none" stroke="#0000" stroke-width="26"/></svg><button class="clavo" tabindex="-1" data-e="a" style="left:0;top:0"></button><button class="clavo" tabindex="-1" data-e="b" style="left:${o.w}px;top:0"></button>${o.name ? `<div class="nom">${esc(o.name)}</div>` : ''}`); }
+  else if (o.k === 'l'){ const s = sag(o.w) * 2, d = `M0 0Q${o.w / 2} ${s} ${o.w} 0`; e = mk('it cordel', `<svg width="1" height="1"><path d="${d}" transform="translate(2 8)" fill="none" stroke="#0005" stroke-width="5"/><path d="${d}" fill="none" stroke="#6d5128" stroke-width="5.6"/><path d="${d}" fill="none" stroke="#c9a468" stroke-width="4"/><path d="${d}" fill="none" stroke="#f0d8a6" stroke-width="1.7" stroke-dasharray="3.4 4.6"/><path class="h" d="${d}" fill="none" stroke="#0000" stroke-width="26"/></svg><button class="clavo" tabindex="-1" data-e="a" style="left:0;top:0"></button><button class="clavo" tabindex="-1" data-e="b" style="left:${o.w}px;top:0"></button>${o.name ? `<div class="nom">${esc(o.name)}</div>` : ''}${COLG.has(o.id) ? '' : `<div class="hueco" style="left:${o.w / 2 - 150}px;top:${sag(o.w) + HANG}px;width:300px;height:180px">${BROCHE}<span>Colgá acá<br>la primera ficha</span></div>`}`); }
   else { const t = o.file.type; if (t.startsWith('audio')){ e = mk('it cinta-a', `<b>${esc(o.file.name || 'Audio')}</b><audio controls preload="none"></audio>`); blobUrl(o.file.id).then(u => e.querySelector('audio').src = u).catch(() => {}); }
-    else { const pdf = t.endsWith('pdf'); e = mk('it foto' + (pdf ? ' doc' : ''), `<img alt="${esc(o.file.name)}" draggable="false">${pdf ? `<div class="pie">${esc(o.file.name || 'PDF')}</div>` : ''}<button class="pin" tabindex="-1" aria-label="Chinche: arrastrá para atar un hilo" style="--p:${HILO[o.pc] || HILO.roja}"></button><button class="rz" tabindex="-1" aria-label="Cambiar tamaño"></button>`); (pdf ? thumb(o) : blobUrl(o.file.id)).then(u => u && (e.querySelector('img').src = u)).catch(() => {}); } }
+    else { const pdf = t.endsWith('pdf'), c = o.crop; e = mk('it foto' + (pdf ? ' doc' : o.pol ? ' marco' : ''), `<div class="im"><img alt="${esc(o.file.name)}" draggable="false"${c ? ` style="position:absolute;max-width:none;width:${100 / c.w}%;height:${100 / c.h}%;left:${-100 * c.x / c.w}%;top:${-100 * c.y / c.h}%"` : ''}></div>${pdf ? `<div class="pie">${esc(o.file.name || 'PDF')}</div>` : o.pol ? `<div class="pie pol">${esc(o.txt || '')}</div>` : ''}${sujeta(o)}${(o.pins || []).map(p => { const [a, b] = enFoto(o, p); return `<button class="pin" data-p="${esc(p.id)}" tabindex="-1" aria-label="Chinche en la foto: arrastrá para atar un hilo" style="--p:${HILO[p.c] || HILO.roja};left:${9 + a * (o.w - 18)}px;top:${9 + b * (o.h - 9 - pieH(o))}px"></button>`; }).join('')}<button class="rz" tabindex="-1" aria-label="Cambiar tamaño"></button>`); (pdf ? thumb(o) : blobUrl(o.file.id)).then(u => u && (e.querySelector('img').src = u)).catch(() => {}); } }
+  if (o.fijo && !r){ const c = mk('cand', CANDADO, 'button'); c.title = 'Desbloquear'; c.setAttribute('aria-label', c.title); c.tabIndex = -1; e.append(c); }
   const [w, h] = dim(o); e.dataset.id = o.id; e.style.width = w + 'px'; e.style.height = (o.k === 'l' ? 0 : h) + 'px'; return e;
 }
 function place(e, o, r){
-  const [x, y] = pos(o); let t = `translate(${x + r * 11}px,${y + r * 9}px)`; if ('cnf'.includes(o.k) && ED?.id !== o.id) t += ` rotate(${o.k === 'n' ? tilt(o.id) * 3 : hangs(o) ? tilt(o.id) / 2 : tilt(o.id) + r * 1.6}deg)`; e.style.transform = t; e.style.transformOrigin = '50% 0';
+  const [x, y] = pos(o); let t = `translate(${x + r * 11}px,${y + r * 9}px)`; if ('cnf'.includes(o.k) && ED?.id !== o.id) t += ` rotate(${hangs(o) ? tilt(o.id) / 2 : giro(o) + r * 1.6}deg)`; e.style.transform = t; e.style.transformOrigin = '50% 0';
   e.style.zIndex = o.k === 'g' ? Math.max(1, 1e6 - Math.round(o.w * o.h / 1000)) : o.k === 'l' ? 2e6 : (o.clip && CLIPS.get(o.clip)?.z || o.z || 1) * 4 - r;
 }
 
@@ -68,22 +83,41 @@ function sync(){
   const b = box(); seen = {b, s:V.s}; const keep = new Set();
   for (const o of ITEMS){
     const [x, y] = pos(o), [w, h] = dim(o); if (ED?.id !== o.id && (x > b[2] || y > b[3] || x + w < b[0] || y + h < b[1])) continue;
-    const r = rank(o); if (r > 2) continue; keep.add(o.id); const tag = r + (o.clip && CLIPS.has(o.clip) ? 'c' : '') + (hangs(o) ? 'l' : '') + (FLIP.has(o.id) ? 'd' : ''); let e = EL.get(o.id);
+    const r = rank(o); if (r > 2) continue; keep.add(o.id); const tag = r + (o.clip && CLIPS.has(o.clip) ? 'c' : '') + (hangs(o) ? 'l' : '') + (FLIP.has(o.id) ? 'd' : '') + (conCinta(o) ? 't' : '') + (COLG.has(o.id) ? 'h' : ''); let e = EL.get(o.id);
     if (e && ED?.id === o.id) e.o = o; else if (!e || e.o !== o || e.tag !== tag){ const n = build(o, r); e ? e.el.replaceWith(n) : (o.k === 'g' || o.k === 'l' ? LG : LI).append(n); if (e?.el.classList.contains('brilla')) n.classList.add('brilla'); EL.set(o.id, e = {el:n, o, tag, r}); }
     e.r = r; place(e.el, o, r); e.el.classList.toggle('sel', SEL.has(o.id));
   }
   for (const [id, e] of EL) if (!keep.has(id)){ e.el.remove(); EL.delete(id); }
   threads(b); $('#hola').hidden = ITEMS.length > 0;
 }
-function tpath(t){ const [x, y] = anchor(S.get(t.a)), [u, v] = anchor(S.get(t.b)), d = Math.hypot(u - x, v - y), k = (t.slack ?? .5) * (d * .22 + 34) * 2, mx = (x + u) / 2, my = (y + v) / 2 + k, sale = (o, x, y) => { const l = Math.hypot(mx - x, my - y) || 1, r = o.k === 'n' ? Math.min(34 * l / (Math.abs(mx - x) || 1), 10 * l / (Math.abs(my - y) || 1), l / 2) : o.k === 'g' || o.k === 'l' ? 0 : 9; return `${x + (mx - x) * r / l} ${y + (my - y) * r / l}`; }; /* sale de abajo de la cabeza de la chinche, o de la cinta en las notas */ return {d:`M${sale(S.get(t.a), x, y)}Q${mx} ${my} ${sale(S.get(t.b), u, v)}`, m:[(x + 2 * mx + u) / 4, (y + 2 * my + v) / 4], bb:[Math.min(x, u), Math.min(y, v), Math.max(x, u), Math.max(y, v) + k], a:Math.atan2(v - y, u - x) * 180 / Math.PI}; }
+/* el hilo cae en una curva de chinche a chinche; si su cartelito está clavado, son dos curvas que pasan por ahí */
+const vivo = t => MT?.id === t.id ? MT : t, enCurva = ([p, c, q], u) => [0, 1].map(i => (1 - u) ** 2 * p[i] + 2 * u * (1 - u) * c[i] + u * u * q[i]);
+function tramos(t){
+  const a = anchor(S.get(t.a), t.ap), b = anchor(S.get(t.b), t.bp), cae = (p, q, h) => [p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + (t.slack ?? .5) * (Math.hypot(q[0] - p[0], q[1] - p[1]) * .22 + h) * 2], q];
+  if (!conPin(t)) return [cae(a, b, 34)]; const d = MOV?.hil?.has(t.id), m = [t.px + (d ? MOV.dx : 0), t.py + (d ? MOV.dy : 0)]; return [cae(a, m, 12), cae(m, b, 12)];
+}
+function punto(o){ const t = vivo(o), l = tramos(t); return l[1] ? l[1][0] : enCurva(l[0], t.lp ?? .5); }
+function tpath(o){
+  const t = vivo(o), l = tramos(t), n = l.length - 1, xs = l.flat().map(p => p[0]), ys = l.flat().map(p => p[1]);
+  const borde = (o, p, c) => { const r = 'gl'.includes(o.k) ? 0 : 9, d = Math.hypot(c[0] - p[0], c[1] - p[1]) || 1; return `${p[0] + (c[0] - p[0]) * r / d} ${p[1] + (c[1] - p[1]) * r / d}`; }; /* sale de abajo de la cabeza de la chinche */
+  const m = n ? l[1][0] : enCurva(l[0], t.lp ?? .5); let f = '';
+  if (t.arrow){ const L = l[n], u = n || !conTag(t) ? .5 : (t.lp ?? .5) > .5 ? .25 : .75, [p, q, r] = [u, u - .04, u + .04].map(u => enCurva(L, u)); f = `translate(${p[0]} ${p[1]}) rotate(${Math.atan2(r[1] - q[1], r[0] - q[0]) * 180 / Math.PI + (t.arrow === 2 ? 180 : 0)})`; }
+  return {d:`M${borde(S.get(t.a), l[0][0], l[0][1])}` + (n ? `Q${l[0][1]} ${l[0][2]}` : '') + `Q${l[n][1]} ${borde(S.get(t.b), l[n][2], l[n][1])}`, m, f, bb:[Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]};
+}
+const FLECHA = 'M-23,-5.5L6,-5.5L6,-11L24,0L6,11L6,5.5L-23,5.5L-18,0Z', LAZO = 'M-1.5,6L-3.6,-18C-4.8,-27.5 4.8,-27.5 3.6,-18L1.5,6';
+function flecha(c){ const p = `<path d="${FLECHA}"`, h = 'd="M-9.5,0L3.5,0" fill="none"'; return `<g class="fle">${p} transform="translate(1 4)" fill="#0005"/>${p} fill="#ead7ab" stroke="#8d6d3f" stroke-width=".8" stroke-linejoin="round"/><path d="M-9.5,-3.6V3.6M3.5,-3.6V3.6" stroke="#4a351c" stroke-width="1.3" stroke-linecap="round"/><path ${h} stroke="${c}" stroke-width="3.6"/><path ${h} stroke="#fff" stroke-opacity=".35" stroke-width="1.4" stroke-dasharray="3 3"/></g>`; }
+function cartelito(t, c){
+  const pi = conPin(t), e = mk('tag' + (pi ? ' clavado' : ''), `<div style="--r:${pi ? 0 : tilt(t.id) * 3.4}deg">${pi ? '' : `<svg viewBox="-12 -30 24 40" aria-hidden="true">${['#0007', c].map((k, i) => `<path d="${LAZO}" fill="none" stroke-linecap="round" stroke="${k}" stroke-width="${i ? 1.9 : 2.9}"/>`).join('')}</svg>`}<span>${esc(t.label)}</span>${pi ? `<button class="pin" tabindex="-1" aria-label="Chinche: arrastrá para atar otro hilo" style="--p:${c}"></button>` : ''}</div>`);
+  e.dataset.id = t.id; return e;
+}
 function threads(b, only){
-  const keep = new Set();
+  const keep = new Set(), hil = MOV?.hil, toca = t => only.has(t.a) || only.has(t.b) || hil?.has(t.id) || hil?.has(t.a) || hil?.has(t.b);
   for (const t of THREADS){
-    if (only && !only.has(t.a) && !only.has(t.b)){ keep.add(t.id); continue; }
-    const p = tpath(t); if (p.bb[0] > b[2] || p.bb[1] > b[3] || p.bb[2] < b[0] || p.bb[3] < b[1]) continue; keep.add(t.id); let e = TH.get(t.id);
-    if (!e || e.o !== t){ const c = HILO[t.color] || HILO.roja, g = document.createElementNS(NS, 'g'); g.dataset.id = t.id; g.innerHTML = `<path transform="translate(3 7)" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="3.5"/><path fill="none" stroke="${c}" stroke-width="3.6"/><path fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.4" stroke-dasharray="3 3"/><path class="h"/>${t.arrow ? `<path class="fl" d="M-9 -8L10 0L-9 8z" fill="${c}" stroke="#0004"/>` : ''}`;
-      e?.g.remove(); e?.tag?.remove(); HS.append(g); e = {g, o:t, tag:null, d:''}; if (t.label || ED?.id === t.id){ e.tag = mk('tag', `<div style="--r:${tilt(t.id) * 3.4}deg"><svg viewBox="-12 -30 24 40" aria-hidden="true">${['#0007', c].map((k, i) => `<path d="M-1.5,6L-3.6,-18C-4.8,-27.5 4.8,-27.5 3.6,-18L1.5,6" fill="none" stroke-linecap="round" stroke="${k}" stroke-width="${i ? 1.9 : 2.9}"/>`).join('')}</svg><span>${esc(t.label)}</span></div>`); e.tag.dataset.id = t.id; e.tag.style.setProperty('--p', c); LT.append(e.tag); } TH.set(t.id, e); }
-    if (e.d !== p.d){ e.d = p.d; for (let i = 0; i < 4; i++) e.g.children[i].setAttribute('d', p.d); e.g.children[4]?.setAttribute('transform', `translate(${p.m[0]} ${p.m[1]}) rotate(${p.a})`); if (e.tag) e.tag.style.transform = `translate(${p.m[0]}px,${p.m[1] + 23}px) translateX(-50%)`; }
+    if (only && !toca(t)){ keep.add(t.id); continue; }
+    const p = tpath(t), k = p.d + p.m + p.f; if (p.bb[0] > b[2] || p.bb[1] > b[3] || p.bb[2] < b[0] || p.bb[3] < b[1]) continue; keep.add(t.id); let e = TH.get(t.id);
+    if (!e || e.o !== t){ const c = HILO[t.color] || HILO.roja, g = document.createElementNS(NS, 'g'); g.dataset.id = t.id; g.innerHTML = `<path transform="translate(3 7)" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="3.5"/><path fill="none" stroke="${c}" stroke-width="3.6"/><path fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.4" stroke-dasharray="3 3"/><path class="h"/>${t.arrow ? flecha(c) : ''}`;
+      e?.g.remove(); e?.tag?.remove(); HS.append(g); e = {g, o:t, tag:null, d:''}; if (conTag(t) || ED?.id === t.id) LT.append(e.tag = cartelito(t, c)); TH.set(t.id, e); }
+    if (e.d !== k){ e.d = k; for (let i = 0; i < 4; i++) e.g.children[i].setAttribute('d', p.d); e.g.children[4]?.setAttribute('transform', p.f); if (e.tag) e.tag.style.transform = `translate(${p.m[0]}px,${p.m[1] + (conPin(t) ? -6 : 23)}px) translateX(-50%)`; }
     e.g.classList.toggle('sel', SEL.has(t.id));
   }
   for (const [id, e] of TH) if (!keep.has(id)){ e.g.remove(); e.tag?.remove(); TH.delete(id); }
@@ -94,7 +128,7 @@ function steps(){ const q = 1.3 ** Math.round(Math.log(V.s) / Math.log(1.3)); if
 function stale(){ if (!seen) return true; const m = 40 / V.s, [a, b] = toWorld(0, 0), [c, d] = toWorld(innerWidth, innerHeight), n = seen.b; return a - m < n[0] || b - m < n[1] || c + m > n[2] || d + m > n[3] || V.s > seen.s * 1.8; }
 function view(force){
   W.style.transform = `translate(${V.x}px,${V.y}px) scale(${V.s})`; fondo.style.transform = `translate(${V.x % 400}px,${V.y % 400}px)`; if (force || !raf || V.s === seen?.s) steps(); else if (V.s < .5 !== mesa.classList.contains('far')) steps();
-  if (force || stale()) sync(); W.style.willChange = 'transform'; clearTimeout(calm); calm = setTimeout(() => { steps(); sync(); W.style.willChange = 'auto'; store('vista', V); }, 160); window.onView?.();
+  if (force || stale()) sync(); W.style.willChange = 'transform'; clearTimeout(calm); calm = setTimeout(() => { steps(); sync(); W.style.willChange = 'auto'; store('vista', V); }, 160); miniSoon();
 }
 let raf = 0; const viewSoon = () => { raf ||= requestAnimationFrame(() => { view(); raf = 0; }); };
 function zoomAt(cx, cy, k){ const s = Math.max(SMIN, Math.min(SMAX, V.s * k)), [x, y] = toWorld(cx, cy); V.s = s; V.x = cx - x * s; V.y = cy - y * s; viewSoon(); }
@@ -109,5 +143,21 @@ function seeAll(){
   if (!ITEMS.length) return; let a = 1/0, b = 1/0, c = -1/0, d = -1/0; for (const o of ITEMS){ const [w, h] = dim(o); a = Math.min(a, o.x); b = Math.min(b, o.y); c = Math.max(c, o.x + w); d = Math.max(d, o.y + h); }
   const H = innerHeight - shelfH() - 90, s = Math.max(SMIN, Math.min(1, (innerWidth - 60) / (c - a), (H - 20) / (d - b))); flyTo(innerWidth / 2 - (a + c) / 2 * s, 75 + H / 2 - (b + d) / 2 * s, s);
 }
-window.repaint = () => { pend.clear(); index(); for (const id of SEL) if (!placed(S.get(id)) && S.get(id)?.k !== 't') SEL.delete(id); sync(); window.onChange?.(); };
+window.repaint = () => { pend.clear(); index(); for (const id of SEL) if (!placed(S.get(id)) && S.get(id)?.k !== 't') SEL.delete(id); sync(); miniSoon(); window.onChange?.(); };
 addEventListener('resize', () => view(true));
+
+/* ---------- minimapa: aparece solo cuando hay cosas fuera de la vista ---------- */
+const MINI = $('#mini'), MW = 190, MH = 122; let miniQ = 0, miniK = null; const miniSoon = () => { miniQ ||= requestAnimationFrame(() => { miniQ = 0; mini(); }); };
+function mini(){
+  if (innerWidth <= 760 || !ITEMS.length){ MINI.hidden = true; return; }
+  const v = [...toWorld(0, 0), ...toWorld(innerWidth, innerHeight - shelfH())]; let a = 1/0, b = 1/0, c = -1/0, d = -1/0; for (const o of ITEMS){ const [w, h] = dim(o); if (o.x < a) a = o.x; if (o.y < b) b = o.y; if (o.x + w > c) c = o.x + w; if (o.y + h > d) d = o.y + h; }
+  if (!miniK?.on && a >= v[0] && b >= v[1] && c <= v[2] && d <= v[3]){ MINI.hidden = true; return; }
+  /* mientras se arrastra adentro la escala no cambia, para que no se escape de abajo del dedo */
+  const k = miniK?.on ? miniK : (() => { const x0 = Math.min(a, v[0]) - 60, y0 = Math.min(b, v[1]) - 60, x1 = Math.max(c, v[2]) + 60, y1 = Math.max(d, v[3]) + 60, k = Math.min(MW / (x1 - x0), MH / (y1 - y0)); return {k, x:x0 - (MW / k - (x1 - x0)) / 2, y:y0 - (MH / k - (y1 - y0)) / 2}; })(); miniK = k;
+  const p = Math.min(2, devicePixelRatio || 1), g = MINI.getContext('2d'); if (MINI.width !== MW * p){ MINI.width = MW * p; MINI.height = MH * p; } g.setTransform(p, 0, 0, p, 0, 0); g.clearRect(0, 0, MW, MH);
+  const caja = (o, col) => { const [w, h] = dim(o), [x, y] = pos(o); g.fillStyle = col; g.fillRect((x - k.x) * k.k, (y - k.y) * k.k, Math.max(2, w * k.k), Math.max(o.k === 'l' ? 1 : 2, (o.k === 'l' ? 0 : h) * k.k)); };
+  for (const o of ITEMS) if (o.k === 'g') caja(o, o.mat === 'negro' ? '#4a4440' : o.mat === 'blanco' ? '#d8d0bd' : '#b08a55'); for (const o of ITEMS) if (o.k !== 'g') caja(o, o.k === 'c' ? PAPER[o.paper] || PAPER.blanca : o.k === 'n' ? NOTA[o.color] || NOTA.amarilla : o.k === 'l' ? '#d9b777' : '#8fb0c4');
+  g.strokeStyle = '#ffcf7a'; g.lineWidth = 1.5; g.fillStyle = '#ffffff1f'; const r = [Math.max(1, (v[0] - k.x) * k.k), Math.max(1, (v[1] - k.y) * k.k), Math.min(MW - 1, (v[2] - k.x) * k.k), Math.min(MH - 1, (v[3] - k.y) * k.k)]; g.fillRect(r[0], r[1], r[2] - r[0], r[3] - r[1]); g.strokeRect(r[0], r[1], r[2] - r[0], r[3] - r[1]); MINI.hidden = false;
+}
+const miniGo = e => { const r = MINI.getBoundingClientRect(), x = (e.clientX - r.left - 5) / miniK.k + miniK.x, y = (e.clientY - r.top - 5) / miniK.k + miniK.y; stopFly(); V.x = innerWidth / 2 - x * V.s; V.y = (innerHeight - shelfH()) / 2 - y * V.s; viewSoon(); };
+MINI.onpointerdown = e => { if (e.button || !miniK) return; e.preventDefault(); endEdit(); MINI.setPointerCapture(e.pointerId); miniK = {...miniK, on:1}; miniGo(e); }; MINI.onpointermove = e => { if (miniK?.on) miniGo(e); }; MINI.onpointerup = MINI.onpointercancel = () => { if (miniK) miniK.on = 0; miniSoon(); };
