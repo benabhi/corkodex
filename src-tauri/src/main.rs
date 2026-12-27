@@ -1,0 +1,83 @@
+// En Windows, sin esto se abre una consola detrás de la ventana.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+use tauri::ipc::{InvokeBody, Request};
+use tauri::Manager;
+use tauri_plugin_dialog::DialogExt;
+
+/// Deshace encodeURIComponent: los encabezados solo admiten ASCII, así que el nombre viaja codificado.
+fn percent_decode(v: &str) -> Option<String> {
+    let mut out = Vec::with_capacity(v.len());
+    let mut it = v.bytes();
+    while let Some(b) = it.next() {
+        if b == b'%' {
+            let hi = (it.next()? as char).to_digit(16)?;
+            let lo = (it.next()? as char).to_digit(16)?;
+            out.push((hi * 16 + lo) as u8);
+        } else {
+            out.push(b);
+        }
+    }
+    String::from_utf8(out).ok()
+}
+
+/// Guarda un archivo (la copia del corcho, una foto) donde elija la persona.
+/// La ruta sale siempre del diálogo del sistema, nunca de la interfaz. Devuelve false si se cancela.
+#[tauri::command]
+async fn save_file(app: tauri::AppHandle, window: tauri::Window, request: Request<'_>) -> Result<bool, String> {
+    let InvokeBody::Raw(bytes) = request.body() else {
+        return Err("Falta el archivo".into());
+    };
+    let name: String = request
+        .headers()
+        .get("x-name")
+        .and_then(|v| v.to_str().ok())
+        .and_then(percent_decode)
+        .unwrap_or_default()
+        .chars()
+        .map(|c| if c.is_alphanumeric() || " -_.()".contains(c) { c } else { '_' })
+        .take(120)
+        .collect();
+    let name = if name.trim().is_empty() { "corcho.zip".to_string() } else { name };
+    let ext = name.rsplit_once('.').map(|(_, e)| e.to_string()).unwrap_or_default();
+    let mut dialog = app.dialog().file().set_parent(&window).set_title("Guardar").set_file_name(&name);
+    if !ext.is_empty() {
+        dialog = dialog.add_filter(if ext == "zip" { "Corcho de Corkodex" } else { "Archivo" }, &[ext.as_str()]);
+    }
+    let Some(path) = dialog.blocking_save_file() else {
+        return Ok(false);
+    };
+    let mut path = path.into_path().map_err(|e| e.to_string())?;
+    if path.extension().is_none() && !ext.is_empty() {
+        path.set_extension(&ext);
+    }
+    std::fs::write(&path, bytes).map_err(|e| e.to_string())?;
+    Ok(true)
+}
+
+fn main() {
+    tauri::Builder::default()
+        // una sola ventana: si ya está abierta, la trae al frente
+        .plugin(tauri_plugin_single_instance::init(|app, _, _| {
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.unminimize();
+                let _ = w.set_focus();
+            }
+        }))
+        .plugin(tauri_plugin_window_state::Builder::default().build())
+        .plugin(tauri_plugin_dialog::init())
+        .invoke_handler(tauri::generate_handler![save_file])
+        .run(tauri::generate_context!())
+        .expect("no se pudo abrir Corkodex");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::percent_decode;
+
+    #[test]
+    fn nombres_con_acentos() {
+        assert_eq!(percent_decode("Mi%20coraz%C3%B3n.zip").as_deref(), Some("Mi corazón.zip"));
+        assert_eq!(percent_decode("%4"), None);
+    }
+}

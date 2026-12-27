@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Corkodex</title>
+<meta name="claude:search" content="Corkodex: una pizarra de corcho infinita para pensar con fichas de cartulina en tres tamaños. Se escribe directo sobre cada ficha, se unen con hilos y chinches, se juntan con clips y se guardan en ficheros de madera. Tiene notas adhesivas, cartones, cordeles, fotos y PDF, un buscador y tres temas de corcho y madera.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="icon" href="img/icono.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="mesa" tabindex="-1" aria-label="Pizarra de corcho">
+  <div id="fondo"></div>
+  <div id="w">
+    <div id="lg"></div>
+    <svg id="hilos" aria-hidden="true"></svg>
+    <div id="li"></div>
+    <div id="lt"></div>
+  </div>
+  <div id="hola" hidden><b>Doble clic para escribir una ficha</b><span>También podés arrastrarla desde la repisa. ¿Venís de DevilCards? Tocá el cartel de arriba y elegí «Abrir…».</span></div>
+  <svg id="aire" aria-hidden="true"></svg>
+  <i id="lazo" hidden></i>
+</main>
+<button id="placa" aria-haspopup="menu"></button>
+<label id="busca" class="wood"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg><input id="q" type="search" placeholder="Buscar…" autocomplete="off" aria-label="Buscar en el corcho y los ficheros"><kbd>Ctrl F</kbd></label>
+<div id="res" class="wood" hidden></div>
+<section id="caj" hidden aria-label="Fichero abierto"></section>
+<div id="marcas" class="wood" hidden></div>
+<nav id="rep" class="wood" aria-label="Repisa"><div id="obj"></div><div id="cajs"></div></nav>
+<div id="toast" class="wood" role="status" hidden></div>
+<input id="fin" type="file" hidden multiple>
+<div id="med" aria-hidden="true"></div>
+<script src="datos.js"></script>
+<script src="vista.js"></script>
+<script src="manos.js"></script>
+<script src="muebles.js"></script>
+</body>
+</html>

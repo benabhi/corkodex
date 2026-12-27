@@ -1,0 +1,79 @@
+<p align="center"><img src="app/img/icono.png" width="112" alt="Ícono de Corkodex"></p>
+<h1 align="center">Corkodex</h1>
+<p align="center">Una pizarra de corcho infinita para pensar con fichas de papel, hilos, chinches y ficheros.<br>Simple, analógica y sin distracciones.</p>
+
+![El corcho](docs/corcho.jpg)
+
+## Descargar
+
+**[Bajar para Windows](https://github.com/benabhi/corkodex/releases/latest)**: abrí el archivo que termina en `setup.exe`.
+
+El instalador todavía no está firmado. Si Windows muestra «Windows protegió su PC», tocá «Más información» y después «Ejecutar de todas formas».
+
+## La idea
+
+Hay una sola pantalla: el corcho. Todo pasa ahí, sin vistas ni pestañas. Los límites son los del papel: una ficha tiene el tamaño que tiene, y ese límite ayuda a resumir.
+
+- **Fichas en tres tamaños**, como las de verdad: 7,5 × 12,5, 10 × 15 y 12,5 × 20 cm. Se escribe directo sobre la ficha. La letra se achica sola, pero nunca por debajo de lo que se lee bien. Cuando una ficha se llena, podés seguir en otra unida con un hilo.
+- **Hilos y chinches.** Arrastrá desde la chinche hasta otra ficha para unirlas. Si soltás en el corcho vacío, nace una ficha ya atada.
+- **Clips, cartones y cordeles** para juntar, agrupar y poner en orden.
+- **Notas adhesivas, fotos, PDF y audios.**
+- **Marcas**: banderitas, sellos, lápiz y adhesivos.
+- **Tres temas** de corcho y madera.
+
+### Escribir
+
+![Escribir en una ficha](docs/escribir.jpg)
+
+### Ficheros
+
+Cada ficha vive en un fichero. Está adentro o está en el corcho, nunca en los dos lados: cuando la sacás, una ficha naranja marca su lugar.
+
+![Un fichero abierto sobre el corcho](docs/fichero.jpg)
+
+### Un solo buscador
+
+Busca en el corcho, en los ficheros y adentro de los PDF. No hace falta escribir los acentos.
+
+![El buscador](docs/buscador.jpg)
+
+### Temas
+
+| Miel y roble | Noche y ébano |
+|---|---|
+| ![Miel y roble](docs/tema-roble.jpg) | ![Noche y ébano](docs/tema-noche.jpg) |
+
+## Tus datos
+
+Todo queda en tu computadora. **Guardar una copia** (`Ctrl S`) arma un solo archivo `.zip` con el corcho, sus ficheros y sus fotos, y **Abrir…** lo vuelve a cargar. También abre los respaldos de DevilCards, sin modificarlos.
+
+## Atajos
+
+| | |
+|---|---|
+| Doble clic | Ficha nueva ahí mismo |
+| Arrastrar la chinche | Atar un hilo |
+| Rueda | Acercar y alejar |
+| Mayús y arrastrar | Elegir varias cosas |
+| Clic derecho | Menú |
+| `N` · `0` · `G` | Ficha nueva · ver todo · abrir el fichero |
+| `Ctrl F` · `Ctrl S` | Buscar · guardar una copia |
+| `Ctrl Z` · `Ctrl Y` | Deshacer · rehacer |
+
+## Para desarrollar
+
+La app es HTML, CSS y JavaScript sin compilar, en `app/`. La versión de Windows la envuelve con [Tauri](https://tauri.app), en `src-tauri/`.
+
+```sh
+npx serve app                      # abrirla en el navegador
+npx @tauri-apps/cli@2 build        # armar el instalador (en Windows)
+npm i --no-save playwright && npx playwright install chromium
+node test/corcho.js                # probar todo
+node test/fotos.js                 # rehacer las imágenes de este README
+```
+
+Al subir una etiqueta `vX.Y.Z`, GitHub compila el instalador, lo instala y lo prueba en Windows, y publica la versión con las notas de `docs/notas/X.Y.Z.md`.
+
+## Créditos
+
+La mayoría de los adhesivos son de [Twemoji](https://github.com/jdecked/twemoji), © Twitter, Inc. y colaboradores, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Los PDF se leen con [PDF.js](https://mozilla.github.io/pdf.js/) (Apache 2.0). Las letras son de Google Fonts, con licencias abiertas.

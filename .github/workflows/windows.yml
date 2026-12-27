@@ -1,0 +1,62 @@
+# Compila el instalador de Corkodex para Windows, lo prueba en un Windows real y, si hay una etiqueta vX.Y.Z, lo publica.
+name: Windows
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  instalador:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Pruebas de Rust
+        run: cargo test --manifest-path src-tauri/Cargo.toml --release
+
+      - name: Compilar el instalador
+        run: npx -y @tauri-apps/cli@2 build
+
+      - name: Instalar y probar la app
+        shell: pwsh
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          $exe = Get-ChildItem src-tauri/target/release/bundle/nsis/*-setup.exe
+          Start-Process $exe.FullName -ArgumentList '/S' -Wait
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222'
+          Start-Process "$env:LOCALAPPDATA/Corkodex/corkodex.exe"
+          node test/windows.js
+
+      - name: Preparar los archivos
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force salida | Out-Null
+          Copy-Item src-tauri/target/release/bundle/nsis/*-setup.exe salida/ -ErrorAction SilentlyContinue
+          Copy-Item test/salida/* salida/ -ErrorAction SilentlyContinue
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: corkodex-windows
+          path: salida
+
+      - name: Publicar
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" salida/*-setup.exe --title "Corkodex $V" --notes-file "docs/notas/$V.md"
