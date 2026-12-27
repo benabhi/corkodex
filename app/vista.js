@@ -96,16 +96,22 @@ function sync(){
 }
 /* el hilo cae en una curva de chinche a chinche; si su cartelito está clavado, son dos curvas que pasan por ahí */
 const vivo = t => MT?.id === t.id ? MT : t, enCurva = ([p, c, q], u) => [0, 1].map(i => (1 - u) ** 2 * p[i] + 2 * u * (1 - u) * c[i] + u * u * q[i]);
+/* el cartelito pesa: vence el hilo donde cuelga, más cuanto más flojo está */
+function pesa([a, c, b], u, k){
+  const m = enCurva([a, c, b], u); m[1] += 5 + k * 4 * u * (1 - u) * Math.min(70, Math.hypot(b[0] - a[0], b[1] - a[1]) * .14);
+  const tira = (p, q) => [0, 1].map(i => q[i] + ((p[i] + m[i]) / 2 - q[i]) * .55), en = (p, q) => [0, 1].map(i => p[i] + (q[i] - p[i]) * u);
+  return [[a, tira(a, en(a, c)), m], [m, tira(b, en(c, b)), b]];
+}
 function tramos(t){
   const a = (t.suelta === 'a' ? t.en : anchor(S.get(t.a), t.ap)), b = (t.suelta === 'b' ? t.en : anchor(S.get(t.b), t.bp)), cae = (p, q, h) => [p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + (t.slack ?? .5) * (Math.hypot(q[0] - p[0], q[1] - p[1]) * .22 + h) * 2], q];
-  if (!conPin(t)) return [cae(a, b, 34)]; const d = MOV?.hil?.has(t.id), m = [t.px + (d ? MOV.dx : 0), t.py + (d ? MOV.dy : 0)]; return [cae(a, m, 12), cae(m, b, 12)];
+  if (!conPin(t)){ const l = cae(a, b, 34); return conTag(t) ? pesa(l, t.lp ?? .5, t.slack ?? .5) : [l]; } const d = MOV?.hil?.has(t.id), m = [t.px + (d ? MOV.dx : 0), t.py + (d ? MOV.dy : 0)]; return [cae(a, m, 12), cae(m, b, 12)];
 }
 function punto(o){ const t = vivo(o), l = tramos(t); return l[1] ? l[1][0] : enCurva(l[0], t.lp ?? .5); }
 function tpath(o){
   const t = vivo(o), l = tramos(t), n = l.length - 1, xs = l.flat().map(p => p[0]), ys = l.flat().map(p => p[1]);
   const borde = (o, p, c) => { const r = 'gl'.includes(o.k) ? 0 : 9, d = Math.hypot(c[0] - p[0], c[1] - p[1]) || 1; return `${p[0] + (c[0] - p[0]) * r / d} ${p[1] + (c[1] - p[1]) * r / d}`; }; /* sale de abajo de la cabeza de la chinche */
   const m = n ? l[1][0] : enCurva(l[0], t.lp ?? .5); let f = '';
-  if (t.arrow){ const L = l[n], u = n || !conTag(t) ? .5 : (t.lp ?? .5) > .5 ? .25 : .75, [p, q, r] = [u, u - .04, u + .04].map(u => enCurva(L, u)); f = `translate(${p[0]} ${p[1]}) rotate(${Math.atan2(r[1] - q[1], r[0] - q[0]) * 180 / Math.PI + (t.arrow === 2 ? 180 : 0)})`; }
+  if (t.arrow){ const L = n && !conPin(t) && (t.lp ?? .5) > .5 ? l[0] : l[n], u = .5, [p, q, r] = [u, u - .04, u + .04].map(u => enCurva(L, u)); f = `translate(${p[0]} ${p[1]}) rotate(${Math.atan2(r[1] - q[1], r[0] - q[0]) * 180 / Math.PI + (t.arrow === 2 ? 180 : 0)})`; }
   return {d:`M${borde(S.get(t.a), l[0][0], l[0][1])}` + (n ? `Q${l[0][1]} ${l[0][2]}` : '') + `Q${l[n][1]} ${borde(S.get(t.b), l[n][2], l[n][1])}`, m, f, bb:[Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]};
 }
 const FLECHA = 'M-23,-5.5L6,-5.5L6,-11L24,0L6,11L6,5.5L-23,5.5L-18,0Z', LAZO = 'M-1.5,6L-3.6,-18C-4.8,-27.5 4.8,-27.5 3.6,-18L1.5,6';

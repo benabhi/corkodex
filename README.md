@@ -21,6 +21,8 @@ Hay una sola pantalla: el corcho. Todo pasa ahí, sin vistas ni pestañas. Los l
 - **Clips, cartones y cordeles** para juntar, agrupar y poner en orden.
 - **Notas adhesivas, fotos, PDF y audios.** En las fotos se escribe en el marco, se recorta tirando de los bordes, sin perder el original, y se clavan chinches en un punto de la imagen.
 - **Mapa** abajo a la izquierda, con la cantidad de fichas, fotos y documentos.
+- **Dibujar encima** de cartones y fotos: lápiz, líneas, flechas, formas, texto y resaltador. Doble clic en una foto la
+  abre en grande, con zoom, para dibujarla o recortarla.
 - **Block de notas** (`A`) para lo que todavía no es una ficha. Lo que elijas ahí se hace ficha con un botón.
 - **Bloquear** una cosa o todo el corcho, para leer sin mover nada.
 - **Marcas**: banderitas, sellos, lápiz y adhesivos.

@@ -179,7 +179,7 @@ mesa.addEventListener('pointermove', e => {
   g.cx = e.clientX; g.cy = e.clientY;
   if (g.on === 'pan'){ V.x = g.v0.x + dx; V.y = g.v0.y + dy; viewSoon(); }
   else if (g.on === 'cartel'){ /* sin chinche se desliza por el hilo; con chinche va adonde lo lleves */
-    const [x, y] = toWorld(g.cx, g.cy), p = [x - g.dp[0], y - g.dp[1]], t = S.get(g.id); if (conPin(t)) MT = {...t, px:p[0], py:p[1]}; else { const l = tramos(t)[0]; let u = .5, m = 1/0; for (let i = 6; i <= 94; i++){ const [a, b] = enCurva(l, i / 100), d = Math.hypot(a - p[0], b - p[1]); if (d < m){ m = d; u = i / 100; } } MT = {...t, lp:u}; } threads(box()); }
+    const [x, y] = toWorld(g.cx, g.cy), p = [x - g.dp[0], y - g.dp[1]], t = S.get(g.id); if (conPin(t)) MT = {...t, px:p[0], py:p[1]}; else { let u = .5, m = 1/0; for (let i = 6; i <= 94; i++){ const [a, b] = tramos({...t, lp:i / 100})[1][0], d = Math.hypot(a - p[0], b - p[1]); if (d < m){ m = d; u = i / 100; } } MT = {...t, lp:u}; } threads(box()); }
   else if (g.on === 'punta'){ const t = S.get(g.id), to = destino(g.cx, g.cy, new Set([g.id])); MT = {...t, suelta:g.lado, en:toWorld(g.cx, g.cy)}; blanco(to && to !== (g.lado === 'a' ? t.b : t.a) ? to : ''); threads(box()); }
   else if (g.on === 'mover') g.raf ||= requestAnimationFrame(() => { g.raf = 0; if (G1 === g && MOV) stepMove(g); });
   else if (g.on === 'lazo'){ const l = $('#lazo'); l.hidden = false; l.style.cssText = `left:${Math.min(g.x, g.cx)}px;top:${Math.min(g.y, g.cy)}px;width:${Math.abs(dx)}px;height:${Math.abs(dy)}px`; }
