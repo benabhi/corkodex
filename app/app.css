@@ -21,7 +21,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{
 :focus-visible{outline:2px solid #2f62c4;outline-offset:2px}
 .wood{background:linear-gradient(#ffffff0d,#0002),var(--mad) 0 0/420px;color:var(--on);box-shadow:inset 0 1px 0 #ffffff38,0 0 0 1px #1a0d0680,0 8px 20px var(--sombra)}
 
-#mesa{position:fixed;inset:0;overflow:hidden;touch-action:none;outline:0;cursor:grab}
+#mesa{position:fixed;inset:0;overflow:hidden;overflow:clip;touch-action:none;outline:0;cursor:grab}
 #mesa.mueve{cursor:grabbing}#mesa.hilando,#mesa.hilando *{cursor:crosshair!important}
 #fondo{position:absolute;left:-600px;top:-600px;width:calc(100% + 1200px);height:calc(100% + 1200px);background:var(--cork) 0 0/400px;will-change:transform}
 #w{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
@@ -149,3 +149,6 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{
 #caj .lista{isolation:isolate}#q::-webkit-search-cancel-button{display:none}
 #salir{position:fixed;right:14px;top:14px;z-index:20;width:40px;height:40px;border:0;border-radius:50%;background:#1a0d06a0;color:#f3e6cf;display:grid;place-items:center;opacity:.35;cursor:pointer}#salir[hidden]{display:none}#salir:hover,#salir:focus-visible{opacity:1}
 body.solo #cab,body.solo:not(:has(#caj:not([hidden]))) #rep,body.solo #busca:not(:focus-within){opacity:0;pointer-events:none}body.solo:has(#busca:focus-within) #salir{display:none}
+#alto{position:fixed;inset:0;z-index:60;pointer-events:none;transition:scale .16s cubic-bezier(.2,.8,.3,1)}#alto>div{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}#alto *{pointer-events:none}#alto.entra{scale:.6}
+/* el lugar que el cajón le hace adelante a la ficha que está por entrar */
+#caj .lista{transition:translate .17s cubic-bezier(.2,.8,.3,1)}#caj.recibe .lista{translate:0 -58px}#caj .cae{position:absolute;left:31px;right:31px;bottom:122px;height:62px;border-radius:3px 3px 0 0;background:linear-gradient(#0000 37px,#c8261b9e 37px 38.6px,#0000 38.6px),var(--c,#fff);box-shadow:0 -4px 14px #000a;color:#24211e;font:500 17px/40px 'Zilla Slab';text-align:center;transform:translateY(100%);opacity:0;transition:transform .17s cubic-bezier(.2,.8,.3,1),opacity .12s;pointer-events:none}#caj.recibe .cae{transform:none;opacity:1}#caj.recibe .nada{opacity:0}#caj.recibe .lados{filter:brightness(1.35) drop-shadow(0 0 1px #000)}

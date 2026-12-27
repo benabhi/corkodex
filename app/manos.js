@@ -122,10 +122,22 @@ mesa.addEventListener('pointerdown', e => {
 });
 /* sin esto, en pantallas táctiles el corcho le roba el foco a la ficha recién abierta */
 mesa.addEventListener('mousedown', e => { if (!e.target.closest('textarea,input,audio') || ED?.t0 && performance.now() - ED.t0 < 350 && e.sourceCapabilities?.firesTouchEvents) e.preventDefault(); });
-function cancelG(){ const g = G1; if (!g) return; clearTimeout(g.long); cancelAnimationFrame(g.raf); G1 = null; mesa.classList.remove('mueve'); $('#lazo').hidden = true; $('#aire').innerHTML = ''; lightDrawer(''); g.ghost?.remove(); if (MOV){ const ids = MOV.ids; MOV = null; for (const i of ids) EL.get(i)?.el.classList.remove('alza'); sync(); } if (g.on === 'medida' || g.on === 'clavo') { EL.delete(g.id) && g.t.closest('.it')?.remove(); sync(); } }
-function startMove(g){ const ids = SEL.has(g.id) ? [...SEL].filter(i => S.get(i)?.k !== 't') : [g.id]; if (!SEL.has(g.id)) SEL.clear(); MOV = {ids:carry(ids), dx:0, dy:0}; g.ids = ids; for (const i of MOV.ids) if (CARGA.includes(S.get(i).k) && MOV.ids.size < 60) EL.get(i)?.el.classList.add('alza'); }
+function cancelG(){ const g = G1; if (!g) return; soltar(g); clearTimeout(g.long); cancelAnimationFrame(g.raf); G1 = null; mesa.classList.remove('mueve'); $('#lazo').hidden = true; $('#aire').innerHTML = ''; lightDrawer(''); g.ghost?.remove(); if (MOV){ const ids = MOV.ids; MOV = null; for (const i of ids) EL.get(i)?.el.classList.remove('alza'); sync(); } if (g.on === 'medida' || g.on === 'clavo') { EL.delete(g.id) && g.t.closest('.it')?.remove(); sync(); } }
+/* lo que llevás en la mano va por encima de todo, también del cajón abierto; sobre un fichero se achica y el cajón le hace lugar */
+const ALTO = $('#alto');
+function enMano(g){
+  const box = ALTO.firstChild; ALTO.className = mesa.classList.contains('far') ? 'far' : ''; box.style.cssText = W.style.cssText; g.mano = [];
+  for (const i of MOV.ids){ const e = EL.get(i)?.el; if (!e?.classList.contains('alza')) continue; const c = e.cloneNode(true); c.removeAttribute('data-id'); box.append(c); e.style.visibility = 'hidden'; g.mano.push([i, c]); }
+}
+function llevar(g){
+  if (!g.mano) return; ALTO.firstChild.style.transform = W.style.transform; for (const [i, c] of g.mano){ const e = EL.get(i)?.el; if (e){ c.style.transform = e.style.transform; e.style.visibility = 'hidden'; } }
+  ALTO.style.transformOrigin = `${g.cx}px ${g.cy}px`; ALTO.classList.toggle('entra', !!g.box); recibir(g.box && g.box === $('#caj').dataset.b ? [...MOV.ids].map(i => S.get(i)).filter(o => o.k === 'c') : []);
+}
+function soltar(g){ if (!g.mano) return; for (const [i] of g.mano) EL.get(i)?.el.style.removeProperty('visibility'); g.mano = null; ALTO.className = ''; ALTO.firstChild.innerHTML = ''; recibir([]); }
+function recibir(l){ const c = $('#caj'); c.classList.toggle('recibe', !!l.length); const e = c.querySelector('.cae'); if (e && l.length){ e.style.setProperty('--c', PAPER[l[0].paper]); e.textContent = l.length > 1 ? `Soltá para guardar ${l.length} fichas` : 'Soltá para guardarla acá'; } }
+function startMove(g){ const ids = SEL.has(g.id) ? [...SEL].filter(i => S.get(i)?.k !== 't') : [g.id]; if (!SEL.has(g.id)) SEL.clear(); MOV = {ids:carry(ids), dx:0, dy:0}; g.ids = ids; for (const i of MOV.ids) if (CARGA.includes(S.get(i).k) && MOV.ids.size < 60) EL.get(i)?.el.classList.add('alza'); enMano(g); }
 function stepMove(g){ const [x, y] = toWorld(g.cx, g.cy); MOV.dx = x - g.w[0]; MOV.dy = y - g.w[1]; for (const i of MOV.ids){ const e = EL.get(i); if (e) place(e.el, e.o, e.r); } threads(box(), MOV.ids);
-  g.box = g.ids.some(i => S.get(i)?.k === 'c') ? drawerAt(g.cx, g.cy) : ''; lightDrawer(g.box); const el = document.elementFromPoint(g.cx, g.cy); let vx = 0, vy = 0; if (!el?.closest('#rep,#caj')){ if (g.cx < 28) vx = 11; if (g.cx > innerWidth - 28) vx = -11; if (g.cy < 20) vy = 11; } if (vx || vy){ V.x += vx; V.y += vy; view(); g.raf ||= requestAnimationFrame(() => { g.raf = 0; if (G1 === g && MOV) stepMove(g); }); } }
+  g.box = g.ids.some(i => S.get(i)?.k === 'c') ? drawerAt(g.cx, g.cy) : ''; lightDrawer(g.box); llevar(g); const el = document.elementFromPoint(g.cx, g.cy); let vx = 0, vy = 0; if (!el?.closest('#rep,#caj')){ if (g.cx < 28) vx = 11; if (g.cx > innerWidth - 28) vx = -11; if (g.cy < 20) vy = 11; } if (vx || vy){ V.x += vx; V.y += vy; view(); g.raf ||= requestAnimationFrame(() => { g.raf = 0; if (G1 === g && MOV) stepMove(g); }); } }
 mesa.addEventListener('pointermove', e => {
   if (HIL?.a) airLine(HIL.a, e.clientX, e.clientY); lastXY = [e.clientX, e.clientY]; if (!PT.has(e.pointerId)) return; PT.set(e.pointerId, [e.clientX, e.clientY]); const g = G1; if (!g) return;
   if (g.k === 'pinch'){ if (PT.size < 2) return; const [a, b] = [...PT.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; V.x += m[0] - g.m[0]; V.y += m[1] - g.m[1]; zoomAt(m[0], m[1], d / Math.max(20, g.d)); g.d = d; g.m = m; return; }
