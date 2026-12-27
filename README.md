@@ -70,7 +70,8 @@ Es opcional. En el menú del logo, **Sincronizar con GitHub…** guarda el corch
 | Doble clic | Ficha nueva ahí mismo |
 | Arrastrar la chinche | Atar un hilo |
 | Rueda | Acercar y alejar |
-| Mayús y arrastrar | Elegir varias cosas |
+| Mayús y arrastrar en el corcho | Elegir varias cosas |
+| Mayús mientras movés algo | Alinearlo con lo que tiene cerca, con líneas guía |
 | Clic derecho | Menú |
 | `N` · `0` · `G` | Ficha nueva · ver todo · abrir el fichero |
 | `F11` · `Esc` | Pantalla completa, solo el corcho · salir |
