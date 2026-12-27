@@ -221,6 +221,7 @@ function tap(g, e){
   const id = g.id, o = S.get(id), dbl = lastTap && e.timeStamp - lastTap.t < 380 && lastTap.id === id && Math.hypot(lastTap.x - g.x, lastTap.y - g.y) < 14; lastTap = dbl ? null : {t:e.timeStamp, id, x:g.x, y:g.y}; if (g.on === 'pan' && e.button === 1) return; if (g.on === 'cand') return act(() => juntas(id).forEach(i => up(i, {fijo:0})));
   if (HIL) return hiloTap(id, pinAt(g.x, g.y, id)); if (o?.k === 't' && g.t.closest('.fle') && !g.shift && !proj().fijo){ lastTap = null; return act(() => up(id, {arrow:o.arrow % 3 + 1})); } if (g.on === 'hilo') return hilo(id, g.pin); if (o?.pol && g.t.closest('.pie') && !g.shift) return edit(id); if (g.on === 'clip') return clipNext(o.clip); if (o?.k === 'c' && !g.shift && rank(o)) return clipTo(id); if (performance.now() - pasada < 420) return;
   if (id && g.shift){ SEL.has(id) ? SEL.delete(id) : SEL.add(id); return sync(); }
+  if (dbl && id && !o.fijo && (o.k === 'g' || o.k === 'f')){ const i = trazoEn(id, g.x, g.y); if (i >= 0 && (o.k === 'g' || o.ink[i].k === 't')) return dibujar(id, null, i); }
   if (!id || (o.k === 'g' && dbl && !g.t.closest('.nom'))){ if (SEL.size) select([]); if (dbl){ const c = make('c', ...toWorld(g.x, g.y), store('tam') || 2); edit(c, undefined, undefined, true); } return; }
   if (o.k === 'c' || o.k === 'n') return edit(id, g.x, g.y); if (dbl){ if (o.k === 'f') return seeFile(o); return edit(id); } if (o.k === 'g' && g.t.closest('.nom') && g.was) return edit(id); select([id]);
 }
