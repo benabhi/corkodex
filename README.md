@@ -57,6 +57,7 @@ Todo queda en tu computadora. **Guardar una copia** (`Ctrl S`) arma un solo arch
 | Mayús y arrastrar | Elegir varias cosas |
 | Clic derecho | Menú |
 | `N` · `0` · `G` | Ficha nueva · ver todo · abrir el fichero |
+| `F11` · `Esc` | Pantalla completa, solo el corcho · salir |
 | `Ctrl F` · `Ctrl S` | Buscar · guardar una copia |
 | `Ctrl Z` · `Ctrl Y` | Deshacer · rehacer |
 

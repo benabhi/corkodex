@@ -4,6 +4,7 @@
 use tauri::ipc::{InvokeBody, Request};
 use tauri::Manager;
 use tauri_plugin_dialog::DialogExt;
+use tauri_plugin_window_state::StateFlags;
 
 /// Deshace encodeURIComponent: los encabezados solo admiten ASCII, así que el nombre viaja codificado.
 fn percent_decode(v: &str) -> Option<String> {
@@ -55,6 +56,12 @@ async fn save_file(app: tauri::AppHandle, window: tauri::Window, request: Reques
     Ok(true)
 }
 
+/// Pantalla completa de verdad: la ventana entera, sin barra de título.
+#[tauri::command]
+fn full_screen(window: tauri::Window, on: bool) -> Result<(), String> {
+    window.set_fullscreen(on).map_err(|e| e.to_string())
+}
+
 fn main() {
     tauri::Builder::default()
         // una sola ventana: si ya está abierta, la trae al frente
@@ -64,9 +71,14 @@ fn main() {
                 let _ = w.set_focus();
             }
         }))
-        .plugin(tauri_plugin_window_state::Builder::default().build())
+        // recuerda tamaño y lugar, pero nunca vuelve a abrir en pantalla completa
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_state_flags(StateFlags::all() & !StateFlags::FULLSCREEN)
+                .build(),
+        )
         .plugin(tauri_plugin_dialog::init())
-        .invoke_handler(tauri::generate_handler![save_file])
+        .invoke_handler(tauri::generate_handler![save_file, full_screen])
         .run(tauri::generate_context!())
         .expect("no se pudo abrir Corkodex");
 }
