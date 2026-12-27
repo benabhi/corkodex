@@ -1,11 +1,11 @@
 {
-  "version": "0.1.3",
-  "notes": "La barra tiene íconos nuevos y el corcho se entiende mejor de lejos.\n\n**Si ya tenés la 0.1.2:** la app te avisa al abrir. Tocá «Actualizar» y listo.\n\n**Para instalarla por primera vez en Windows:** bajá `Corkodex_0.1.3_x64-setup.exe` y abrilo. Como el instalador todavía no está firmado para Windows, puede aparecer «Windows protegió su PC»: tocá «Más información» y después «Ejecutar de todas formas».\n\n- Íconos nuevos en la barra de abajo.\n- De muy lejos, las fichas y las notas muestran garabatos según cuánto texto tienen.\n- Las fotos que quedan muy chicas se ven como un papel con su nombre.\n- De lejos, las notas ya no cortan el último renglón.\n",
-  "pub_date": "2026-12-27T21:52:16Z",
+  "version": "0.1.4",
+  "notes": "El corcho ahora tiene peso, sonido y una papelera de verdad.\n\n**Si ya tenés la 0.1.2 o una posterior:** la app te avisa al abrir. Tocá «Actualizar» y listo.\n\n**Para instalarla por primera vez en Windows:** bajá `Corkodex_0.1.4_x64-setup.exe` y abrilo. Como el instalador todavía no está firmado para Windows, puede aparecer «Windows protegió su PC»: tocá «Más información» y después «Ejecutar de todas formas».\n\n- Papelera en la barra: arrastrás algo hasta ahí y se hace un bollo. Con un clic ves lo que tiraste.\n- Lo que está clavado o colgado se balancea al soltarlo, y la ficha gira para mostrar el dorso.\n- Sonidos suaves, con máquina de escribir y lápiz. Vienen apagados: se prenden en el menú.\n- Los hilos se atan a cualquier esquina del cartón o a las chinches que pongas adentro.\n- De lejos, los nombres de las fotos entran enteros y las fichas se leen mejor.\n- Queda un solo tema, el oscuro.\n",
+  "pub_date": "2026-12-27T22:13:40Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUK0tsa3IydzNuT2pTNVhhQUxrQ1NJR2JFWDAxdnJZUXMvdHh4N2Rkd2wvTGg0dnhwaWtDNnpIOXFkS3ZSeXRsaXZnVnZpd1IwK1dDblkrUXVwdzJyWVBEZWZQQWZjSGdFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDA4MzM2CWZpbGU6aW5zdGFsYWRvci5leGUKZmw4c1p5SnE3TDYwaCswSXFEZWx1amxXeDl2dFlET1krWHRSanBmMC8rclY4Sk51MTZpTk9CdU1aVDRBUlZyVXZkcnF5TDA4V0dxaHJTRE1kVzhXQmc9PQo=",
-      "url": "https://github.com/benabhi/corkodex/releases/download/v0.1.3/Corkodex_0.1.3_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUK0tsa3IydzNuT2pRaktBQ3VMWlBQNDdRd1oyRkNzVzFRaW5sNE5yV1RxaVc4NGx4NTExZU1WdGhicmRjemNrUEo1ekx2dGpxV24vRWpSZzBSdTY5N2pTQUdKMUEzVkFJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDA5NjE5CWZpbGU6aW5zdGFsYWRvci5leGUKeXppcEpDUlZNaFVDdWtNOXlRVTFDc2hqT0tRQ2ZhVnd3VjJ6dVNKOW1Bakg4a0hVcU81MG5rM0lteWJWSVIzbFJaSVRVUkVVSUQwT2EzOXVqZnh6RGc9PQo=",
+      "url": "https://github.com/benabhi/corkodex/releases/download/v0.1.4/Corkodex_0.1.4_x64-setup.exe"
     }
   }
 }
