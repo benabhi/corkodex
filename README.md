@@ -25,7 +25,7 @@ Hay una sola pantalla: el corcho. Todo pasa ahí, sin vistas ni pestañas. Los l
   comentario que se lee al pasar el mouse.
 - **Leer PDF** con zoom, resaltar, comentar y hacer una ficha con lo que elegiste, unida al documento.
 - **Dibujar encima** de cartones y fotos: lápiz, líneas, flechas, formas, texto y resaltador. Doble clic en una foto la
-  abre en grande, con zoom, para dibujarla o recortarla.
+  abre en grande, con zoom, para dibujarla o recortarla. Con el cursor elegís lo dibujado para moverlo, girarlo o cambiarle el tamaño, y con la chinche marcás un punto para atarle hilos.
 - **Block de notas** (`A`) para lo que todavía no es una ficha. Lo que elijas ahí se hace ficha con un botón.
 - **Bloquear** una cosa o todo el corcho, para leer sin mover nada.
 - **Marcas**: banderitas, sellos, lápiz y adhesivos.
@@ -55,7 +55,7 @@ Busca en el corcho, en los ficheros y adentro de los PDF. No hace falta escribir
 
 ## Tus datos
 
-Todo queda en tu computadora. **Guardar una copia** (`Ctrl S`) arma un solo archivo `.zip` con el corcho, sus ficheros y sus fotos, y **Abrir…** lo vuelve a cargar. También abre los respaldos de DevilCards, sin modificarlos.
+Todo queda en tu computadora. **Guardar una copia** arma un solo archivo `.zip` con el corcho, sus ficheros y sus fotos, y **Abrir…** lo vuelve a cargar. También abre los respaldos de DevilCards, sin modificarlos.
 
 ### El mismo corcho en la web y en Windows
 
@@ -72,7 +72,7 @@ Es opcional. En el menú del logo, **Sincronizar con GitHub…** guarda el corch
 | Clic derecho | Menú |
 | `N` · `0` · `G` | Ficha nueva · ver todo · abrir el fichero |
 | `F11` · `Esc` | Pantalla completa, solo el corcho · salir |
-| `Ctrl F` · `Ctrl S` | Buscar · guardar una copia |
+| `Ctrl F` · `Ctrl S` | Buscar · guardar ya |
 | `Ctrl Z` · `Ctrl Y` | Deshacer · rehacer |
 
 ## Para desarrollar

@@ -4,9 +4,15 @@
 let quieto_ = 0, guardando = false;
 function estado(){
   if (G.st === 'busy'){ guardando = true; clearTimeout(quieto_); quieto_ = 0; } else if (guardando && !quieto_) quieto_ = setTimeout(() => { guardando = false; quieto_ = 0; estado(); }, 500);
-  const g = nube?.estado(), [luz, t, d] = G.st === 'err' || (!G.idb && !G.db && window.ready) ? ['mal', 'No se está guardando', 'El navegador no deja guardar en este equipo. Bajá una copia con Ctrl+S para no perder nada.']
+  const g = nube?.estado(), [luz, t, d] = G.st === 'err' || (!G.idb && !G.db && window.ready) ? ['mal', 'No se está guardando', 'El navegador no deja guardar en este equipo. Bajá una copia desde este menú para no perder nada.']
     : g && g[0] === 'mal' ? g : guardando ? ['va', 'Guardando…', ''] : g || (G.db ? ['ok', 'Guardado en tu cuenta', ''] : ['ok', 'Guardado en este equipo', nube ? 'GitHub no está conectado. Es opcional: está en este menú.' : '']);
   const s = $('#logo small'); if (s.textContent !== t) s.textContent = t; s.className = luz; s.title = d || '';
+}
+async function guardarYa(){
+  if (document.querySelector('.tletra')) document.querySelector('.tletra').blur(); for (let i = 0; i < 40 && (G.busy || G.dirty.size); i++){ if (!G.busy) await flush(); else await new Promise(r => setTimeout(r, 50)); if (G.st === 'err') break; }
+  if (G.st === 'err' || !G.idb && !G.db) return say('No se pudo guardar en este equipo. Bajá una copia para no perder nada.', 'Guardar copia', saveCopy, 12000);
+  if (nube?.E.cfg){ if (nube.E.pending()) await nube.E.sync(); const [luz, t] = nube.estado() || ['ok', 'Guardado']; return say(luz === 'ok' ? t : 'Guardado en este equipo. ' + t); }
+  say('Guardado');
 }
 const nube = (() => {
   if (window.claude) return null;
