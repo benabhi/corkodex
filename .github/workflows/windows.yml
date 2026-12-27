@@ -42,11 +42,16 @@ jobs:
           # primero la 0.1.0 publicada, abierta una vez; la nueva se instala encima y no tiene que tocar los datos
           Invoke-WebRequest https://github.com/benabhi/corkodex/releases/download/v0.1.0/Corkodex_0.1.0_x64-setup.exe -OutFile "$env:RUNNER_TEMP/vieja.exe"
           Start-Process "$env:RUNNER_TEMP/vieja.exe" -ArgumentList '/S' -Wait
-          Start-Process "$env:LOCALAPPDATA/Corkodex/corkodex.exe"; Start-Sleep 12
-          Get-Process corkodex | Stop-Process -Force; Start-Sleep 3
           $id = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).identifier
           $datos = "$env:LOCALAPPDATA/$id/EBWebView/Default/IndexedDB"
-          if (-not (Test-Path $datos)) { Write-Host "No aparecen los datos de la 0.1.0 en $datos"; exit 1 }
+          Start-Process "$env:LOCALAPPDATA/Corkodex/corkodex.exe"
+          foreach ($i in 1..45) { Start-Sleep 1; if (Test-Path $datos) { break } }
+          Start-Sleep 3; Get-Process corkodex -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 3
+          if (-not (Test-Path $datos)) {
+            Write-Host "No aparecen los datos de la 0.1.0 en $datos"
+            Get-ChildItem "$env:LOCALAPPDATA/Corkodex", "$env:LOCALAPPDATA/$id", "$env:LOCALAPPDATA/$id/EBWebView/Default" -ErrorAction SilentlyContinue | ForEach-Object FullName
+            exit 1
+          }
           Set-Content "$datos/marca.txt" 'sigue'
           Start-Process $exe.FullName -ArgumentList '/S' -Wait
           if (-not (Test-Path "$datos/marca.txt")) { Write-Host 'La actualización borró los datos'; exit 1 }
