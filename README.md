@@ -8,7 +8,7 @@
 
 **[Abrirla en el navegador](https://benabhi.github.io/corkodex/)**: es la misma app y no hay que instalar nada. Tus fichas quedan guardadas en ese navegador.
 
-**[Bajar para Windows](https://github.com/benabhi/corkodex/releases/latest)**: abrí el archivo que termina en `setup.exe`.
+**[Bajar para Windows](https://github.com/benabhi/corkodex/releases/latest)**: abrí el archivo que termina en `setup.exe`. Desde la 0.1.2, la app avisa cuando hay una versión nueva y se actualiza con un botón.
 
 El instalador todavía no está firmado. Si Windows muestra «Windows protegió su PC», tocá «Más información» y después «Ejecutar de todas formas».
 
@@ -88,7 +88,7 @@ node test/nube.js                  # probar la sincronización con un GitHub de 
 node test/fotos.js                 # rehacer las imágenes de este README
 ```
 
-Al subir una etiqueta `vX.Y.Z`, GitHub compila el instalador, lo instala y lo prueba en Windows, y publica la versión con las notas de `docs/notas/X.Y.Z.md`.
+Al subir a `main` una versión nueva en `src-tauri/`, GitHub compila el instalador, lo prueba en Windows y lo publica con las notas de `docs/notas/X.Y.Z.md`. Después, `herramientas/anunciar.sh X.Y.Z` lo firma y lo anuncia en `docs/windows.json`, que es lo que miran las apps instaladas.
 
 ## Créditos
 
