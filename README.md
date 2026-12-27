@@ -6,6 +6,8 @@
 
 ## Descargar
 
+**[Abrirla en el navegador](https://benabhi.github.io/corkodex/)**: es la misma app y no hay que instalar nada. Tus fichas quedan guardadas en ese navegador.
+
 **[Bajar para Windows](https://github.com/benabhi/corkodex/releases/latest)**: abrí el archivo que termina en `setup.exe`.
 
 El instalador todavía no está firmado. Si Windows muestra «Windows protegió su PC», tocá «Más información» y después «Ejecutar de todas formas».

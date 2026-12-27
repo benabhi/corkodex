@@ -1,4 +1,4 @@
-# Publica la carpeta app/ tal cual en GitHub Pages. No hace nada mientras Pages esté apagado en el repo.
+# Publica la carpeta app/ tal cual en https://benabhi.github.io/corkodex/. No hace nada mientras Pages esté apagado en el repo.
 name: Web
 
 on:
