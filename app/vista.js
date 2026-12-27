@@ -36,6 +36,7 @@ function index(){
 const rank = o => { const l = o.clip && CLIPS.get(o.clip); return l ? l.findIndex(x => x.id === o.id) : 0; };
 /* fotos: qué parte se ve (crop, en fracciones de la foto entera), el marco de abajo y las chinches clavadas en la imagen */
 const TODA = {x:0, y:0, w:1, h:1}, esFoto = o => o.k === 'f' && o.file.type.startsWith('image'), pieH = o => o.file.type.endsWith('pdf') ? 28 : o.pol ? 42 : 9, conCinta = o => !ATADAS.has(o.id) && (o.k === 'n' ? o.hold !== 'chinche' : o.k === 'f' && o.hold === 'cinta'), lim01 = v => Math.max(0, Math.min(1, v));
+const corte = c => `position:absolute;max-width:none;width:${100 / c.w}%;height:${100 / c.h}%;left:${-100 * c.x / c.w}%;top:${-100 * c.y / c.h}%`;
 const enFoto = (o, p) => { const c = o.crop || TODA; return [lim01((p.x - c.x) / c.w), lim01((p.y - c.y) / c.h)]; };
 const conPin = t => Number.isFinite(t.px), conTag = t => !!t.label || conPin(t);
 const anchor = (o, pin) => { if (o.k === 't') return punto(o); const [x, y] = pos(o), p = pin && o.pins?.find(p => p.id === pin); if (p){ const [w, h] = dim(o), [a, b] = enFoto(o, p), r = giro(o) * Math.PI / 180, dx = 9 + a * (w - 18) - w / 2, dy = 9 + b * (h - 9 - pieH(o)); return [x + w / 2 + dx * Math.cos(r) - dy * Math.sin(r), y + dx * Math.sin(r) + dy * Math.cos(r)]; } return [x + dim(o)[0] / 2, y + (o.k === 'g' ? 9 : -3)]; };
@@ -59,7 +60,10 @@ function cardHtml(o, r){
   return `<div class="ru"></div><div class="ti${o.title ? '' : ' vacia'}" data-ph="Título" style="font-size:${fitTitle(o.title, o.size, o.font)}px">${esc(o.title)}</div><div class="tx${t ? '' : ' vacia'}" data-ph="${b ? 'Dorso' : 'Escribí…'}">${esc(t)}</div><div class="lejos">${esc(gist(o))}</div>`
     + (b ? '' : o.mk.map(markHtml).join('')) + (!top ? '' : hangs(o) ? BROCHE : `<button class="pin" tabindex="-1" aria-label="Chinche: arrastrá para atar un hilo" style="--p:${HILO[o.pc] || HILO.roja}"></button>`) + (top && o.clip && CLIPS.has(o.clip) ? `<button class="clip" tabindex="-1" title="Pasar a la siguiente de ${CLIPS.get(o.clip).length}" aria-label="Pasar a la ficha siguiente">${CLIPSVG}</button>` : '');
 }
-const sujeta = o => conCinta(o) ? '<i class="cinta"></i>' : `<button class="pin" tabindex="-1" aria-label="Chinche: arrastrá para atar un hilo" style="--p:${HILO[o.pc] || HILO.roja}"></button>`;
+/* cada foto lleva sus cintas a su manera, siempre la misma: dos esquinas cruzadas, las dos de arriba o una sola al medio */
+const azar = (id, n) => { let h = 7; for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return ((h ^ h >>> 13) >>> 0) % n; };
+const cintas = o => { const t = ['', ' papel', ' kraft'][azar(o.id + 't', 3)], r = tilt(o.id + 'c') * 9; return [['ci', 'cd'], ['cs', 'cb'], ['ci', 'cs'], ['cm']][azar(o.id, 4)].map((c, i) => `<i class="cinta ${c}${t}" style="--g:${(i ? -r : r).toFixed(1)}deg"></i>`).join(''); };
+const sujeta = o => conCinta(o) ? o.k === 'f' && esFoto(o) ? cintas(o) : `<i class="cinta" style="rotate:${(tilt(o.id) * 2.5).toFixed(1)}deg"></i>` : `<button class="pin" tabindex="-1" aria-label="Chinche: arrastrá para atar un hilo" style="--p:${HILO[o.pc] || HILO.roja}"></button>`;
 function build(o, r){
   let e;
   if (o.k === 'c'){ e = mk('it fi', cardHtml(o, r)); e.style.cssText = cardVars(o); if (FLIP.has(o.id)) e.classList.add('dorso'); if (r) e.classList.add('debajo'); }
@@ -67,7 +71,7 @@ function build(o, r){
   else if (o.k === 'g'){ e = mk('it carton', `<div class="nom">${esc(o.name)}</div>` + [[14, 14], [0, 14, 1], [14, 0, 0, 1], [0, 0, 1, 1]].map(([x, y, a, b]) => `<i class="esq" style="${a ? 'right' : 'left'}:8px;${b ? 'bottom' : 'top'}:8px"></i>`).join('') + '<button class="rz" tabindex="-1" aria-label="Cambiar tamaño"></button>'); e.dataset.m = o.mat || 'kraft'; }
   else if (o.k === 'l'){ const s = sag(o.w) * 2, d = `M0 0Q${o.w / 2} ${s} ${o.w} 0`; e = mk('it cordel', `<svg width="1" height="1"><path d="${d}" transform="translate(2 8)" fill="none" stroke="#0005" stroke-width="5"/><path d="${d}" fill="none" stroke="#6d5128" stroke-width="5.6"/><path d="${d}" fill="none" stroke="#c9a468" stroke-width="4"/><path d="${d}" fill="none" stroke="#f0d8a6" stroke-width="1.7" stroke-dasharray="3.4 4.6"/><path class="h" d="${d}" fill="none" stroke="#0000" stroke-width="26"/></svg><button class="clavo" tabindex="-1" data-e="a" style="left:0;top:0"></button><button class="clavo" tabindex="-1" data-e="b" style="left:${o.w}px;top:0"></button>${o.name ? `<div class="nom">${esc(o.name)}</div>` : ''}${COLG.has(o.id) ? '' : `<div class="hueco" style="left:${o.w / 2 - 150}px;top:${sag(o.w) + HANG}px;width:300px;height:180px">${BROCHE}<span>Colgá acá<br>la primera ficha</span></div>`}`); }
   else { const t = o.file.type; if (t.startsWith('audio')){ e = mk('it cinta-a', `<b>${esc(o.file.name || 'Audio')}</b><audio controls preload="none"></audio>`); blobUrl(o.file.id).then(u => e.querySelector('audio').src = u).catch(() => {}); }
-    else { const pdf = t.endsWith('pdf'), c = o.crop; e = mk('it foto' + (pdf ? ' doc' : o.pol ? ' marco' : ''), `<div class="im"><img alt="${esc(o.file.name)}" draggable="false"${c ? ` style="position:absolute;max-width:none;width:${100 / c.w}%;height:${100 / c.h}%;left:${-100 * c.x / c.w}%;top:${-100 * c.y / c.h}%"` : ''}></div>${pdf ? `<div class="pie">${esc(o.file.name || 'PDF')}</div>` : o.pol ? `<div class="pie pol">${esc(o.txt || '')}</div>` : ''}${sujeta(o)}${(o.pins || []).map(p => { const [a, b] = enFoto(o, p); return `<button class="pin" data-p="${esc(p.id)}" tabindex="-1" aria-label="Chinche en la foto: arrastrá para atar un hilo" style="--p:${HILO[p.c] || HILO.roja};left:${9 + a * (o.w - 18)}px;top:${9 + b * (o.h - 9 - pieH(o))}px"></button>`; }).join('')}<button class="rz" tabindex="-1" aria-label="Cambiar tamaño"></button>`); (pdf ? thumb(o) : blobUrl(o.file.id)).then(u => u && (e.querySelector('img').src = u)).catch(() => {}); } }
+    else { const pdf = t.endsWith('pdf'), c = o.crop; e = mk('it foto' + (pdf ? ' doc' : o.pol ? ' marco' : ''), `<div class="im"><img alt="${esc(o.file.name)}" draggable="false"${c ? ` style="${corte(c)}"` : ''}></div>${pdf ? `<div class="pie">${esc(o.file.name || 'PDF')}</div>` : o.pol ? `<div class="pie pol">${esc(o.txt || '')}</div>` : ''}${sujeta(o)}${(o.pins || []).map(p => { const [a, b] = enFoto(o, p); return `<button class="pin" data-p="${esc(p.id)}" tabindex="-1" aria-label="Chinche en la foto: arrastrá para atar un hilo" style="--p:${HILO[p.c] || HILO.roja};left:${9 + a * (o.w - 18)}px;top:${9 + b * (o.h - 9 - pieH(o))}px"></button>`; }).join('')}${esFoto(o) && !o.fijo ? ['n', 'e', 's', 'w'].map(k => `<i class="borde" data-g="${k}"${k === 's' ? ` style="bottom:${pieH(o)}px"` : ''}></i>`).join('') : ''}<button class="rz" tabindex="-1" aria-label="Cambiar tamaño"></button>`); (pdf ? thumb(o) : blobUrl(o.file.id)).then(u => u && (e.querySelector('img').src = u)).catch(() => {}); } }
   if (o.fijo && !r){ const c = mk('cand', CANDADO, 'button'); c.title = 'Desbloquear'; c.setAttribute('aria-label', c.title); c.tabIndex = -1; e.append(c); }
   const [w, h] = dim(o); e.dataset.id = o.id; e.style.width = w + 'px'; e.style.height = (o.k === 'l' ? 0 : h) + 'px'; return e;
 }
@@ -93,7 +97,7 @@ function sync(){
 /* el hilo cae en una curva de chinche a chinche; si su cartelito está clavado, son dos curvas que pasan por ahí */
 const vivo = t => MT?.id === t.id ? MT : t, enCurva = ([p, c, q], u) => [0, 1].map(i => (1 - u) ** 2 * p[i] + 2 * u * (1 - u) * c[i] + u * u * q[i]);
 function tramos(t){
-  const a = anchor(S.get(t.a), t.ap), b = anchor(S.get(t.b), t.bp), cae = (p, q, h) => [p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + (t.slack ?? .5) * (Math.hypot(q[0] - p[0], q[1] - p[1]) * .22 + h) * 2], q];
+  const a = (t.suelta === 'a' ? t.en : anchor(S.get(t.a), t.ap)), b = (t.suelta === 'b' ? t.en : anchor(S.get(t.b), t.bp)), cae = (p, q, h) => [p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + (t.slack ?? .5) * (Math.hypot(q[0] - p[0], q[1] - p[1]) * .22 + h) * 2], q];
   if (!conPin(t)) return [cae(a, b, 34)]; const d = MOV?.hil?.has(t.id), m = [t.px + (d ? MOV.dx : 0), t.py + (d ? MOV.dy : 0)]; return [cae(a, m, 12), cae(m, b, 12)];
 }
 function punto(o){ const t = vivo(o), l = tramos(t); return l[1] ? l[1][0] : enCurva(l[0], t.lp ?? .5); }
@@ -146,18 +150,20 @@ function seeAll(){
 window.repaint = () => { pend.clear(); index(); for (const id of SEL) if (!placed(S.get(id)) && S.get(id)?.k !== 't') SEL.delete(id); sync(); miniSoon(); window.onChange?.(); };
 addEventListener('resize', () => view(true));
 
-/* ---------- minimapa: aparece solo cuando hay cosas fuera de la vista ---------- */
-const MINI = $('#mini'), MW = 190, MH = 122; let miniQ = 0, miniK = null; const miniSoon = () => { miniQ ||= requestAnimationFrame(() => { miniQ = 0; mini(); }); };
+/* ---------- mapa: fijo debajo del buscador, o plegado en su solapa (se asoma al pasar el mouse) ---------- */
+const MAPA = $('#mapa'), MINI = $('#mini'), MW = 280, MH = 170; let miniQ = 0, miniK = null; const miniSoon = () => { miniQ ||= requestAnimationFrame(() => { miniQ = 0; mini(); }); };
 function mini(){
-  if (innerWidth <= 760 || !ITEMS.length){ MINI.hidden = true; return; }
+  if (innerWidth <= 760 || !ITEMS.length){ MAPA.hidden = true; return; }
   const v = [...toWorld(0, 0), ...toWorld(innerWidth, innerHeight - shelfH())]; let a = 1/0, b = 1/0, c = -1/0, d = -1/0; for (const o of ITEMS){ const [w, h] = dim(o); if (o.x < a) a = o.x; if (o.y < b) b = o.y; if (o.x + w > c) c = o.x + w; if (o.y + h > d) d = o.y + h; }
-  if (!miniK?.on && a >= v[0] && b >= v[1] && c <= v[2] && d <= v[3]){ MINI.hidden = true; return; }
   /* mientras se arrastra adentro la escala no cambia, para que no se escape de abajo del dedo */
   const k = miniK?.on ? miniK : (() => { const x0 = Math.min(a, v[0]) - 60, y0 = Math.min(b, v[1]) - 60, x1 = Math.max(c, v[2]) + 60, y1 = Math.max(d, v[3]) + 60, k = Math.min(MW / (x1 - x0), MH / (y1 - y0)); return {k, x:x0 - (MW / k - (x1 - x0)) / 2, y:y0 - (MH / k - (y1 - y0)) / 2}; })(); miniK = k;
   const p = Math.min(2, devicePixelRatio || 1), g = MINI.getContext('2d'); if (MINI.width !== MW * p){ MINI.width = MW * p; MINI.height = MH * p; } g.setTransform(p, 0, 0, p, 0, 0); g.clearRect(0, 0, MW, MH);
   const caja = (o, col) => { const [w, h] = dim(o), [x, y] = pos(o); g.fillStyle = col; g.fillRect((x - k.x) * k.k, (y - k.y) * k.k, Math.max(2, w * k.k), Math.max(o.k === 'l' ? 1 : 2, (o.k === 'l' ? 0 : h) * k.k)); };
   for (const o of ITEMS) if (o.k === 'g') caja(o, o.mat === 'negro' ? '#4a4440' : o.mat === 'blanco' ? '#d8d0bd' : '#b08a55'); for (const o of ITEMS) if (o.k !== 'g') caja(o, o.k === 'c' ? PAPER[o.paper] || PAPER.blanca : o.k === 'n' ? NOTA[o.color] || NOTA.amarilla : o.k === 'l' ? '#d9b777' : '#8fb0c4');
-  g.strokeStyle = '#ffcf7a'; g.lineWidth = 1.5; g.fillStyle = '#ffffff1f'; const r = [Math.max(1, (v[0] - k.x) * k.k), Math.max(1, (v[1] - k.y) * k.k), Math.min(MW - 1, (v[2] - k.x) * k.k), Math.min(MH - 1, (v[3] - k.y) * k.k)]; g.fillRect(r[0], r[1], r[2] - r[0], r[3] - r[1]); g.strokeRect(r[0], r[1], r[2] - r[0], r[3] - r[1]); MINI.hidden = false;
+  g.strokeStyle = '#ffcf7a'; g.lineWidth = 1.5; g.fillStyle = '#ffffff1f'; const r = [Math.max(1, (v[0] - k.x) * k.k), Math.max(1, (v[1] - k.y) * k.k), Math.min(MW - 1, (v[2] - k.x) * k.k), Math.min(MH - 1, (v[3] - k.y) * k.k)]; g.fillRect(r[0], r[1], r[2] - r[0], r[3] - r[1]); g.strokeRect(r[0], r[1], r[2] - r[0], r[3] - r[1]); MAPA.hidden = false;
 }
+const mapaFijo = x => { MAPA.classList.toggle('fijo', x); MAPA.lastChild.title = x ? 'Plegar el mapa' : 'Dejar fijo el mapa'; MAPA.lastChild.setAttribute('aria-expanded', x); store('mapa', x ? 1 : 0); };
+MAPA.lastChild.onclick = () => { const x = !MAPA.classList.contains('fijo'); MAPA.classList.toggle('cerrado', !x); mapaFijo(x); }; MAPA.onpointerleave = () => MAPA.classList.remove('cerrado');
 const miniGo = e => { const r = MINI.getBoundingClientRect(), x = (e.clientX - r.left - 5) / miniK.k + miniK.x, y = (e.clientY - r.top - 5) / miniK.k + miniK.y; stopFly(); V.x = innerWidth / 2 - x * V.s; V.y = (innerHeight - shelfH()) / 2 - y * V.s; viewSoon(); };
+mapaFijo(store('mapa') !== 0);
 MINI.onpointerdown = e => { if (e.button || !miniK) return; e.preventDefault(); endEdit(); MINI.setPointerCapture(e.pointerId); miniK = {...miniK, on:1}; miniGo(e); }; MINI.onpointermove = e => { if (miniK?.on) miniGo(e); }; MINI.onpointerup = MINI.onpointercancel = () => { if (miniK) miniK.on = 0; miniSoon(); };
