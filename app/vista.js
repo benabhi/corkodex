@@ -59,10 +59,11 @@ const formaPdf = o => { if (!o.file.type.endsWith('pdf')) return ''; const n = +
 const CLIPSVG = '<svg width="26" height="70" viewBox="0 0 24 70" fill="none" stroke-linecap="round"><path d="M4 22V52a8 8 0 0 0 16 0V12a7 7 0 0 0-13 0V46a4.5 4.5 0 0 0 9 0V22" stroke="#6f757c" stroke-width="3.4"/><path d="M4 22V52a8 8 0 0 0 16 0V12a7 7 0 0 0-13 0V46a4.5 4.5 0 0 0 9 0V22" stroke="#e8edf2" stroke-width="1.5"/></svg>';
 const LAPIZ = {tilde:'<path d="M6 32L22 50 56 10"/>', cruz:'<path d="M10 10L52 52M52 9L11 53"/>', circulo:'<path d="M34 7C14 6 4 20 6 34s18 25 34 20 22-28 10-38S24 6 16 12"/>'};
 let stk = null; const needStk = () => stk ||= new Promise(r => { const s = document.createElement('script'); s.src = 'lib/adhesivos.js'; s.onload = () => { for (const [id, e] of EL) if (e.o.mk?.some(m => m.k === 'j')) e.o = {}; sync(); r(); }; s.onerror = r; document.head.append(s); });
+const FECHADO = /^\d{1,2} [A-Z]{3} \d{4}$/, NUMERADO = /^N\.º (\d+)$/;
 function markHtml(m, i){
   const at = `data-m="${i}" style="left:${(m.x * 100).toFixed(1)}%;top:${(m.y * 100).toFixed(1)}%;`;
   if (m.k === 'f') return `<i class="mk f" ${at}--c:${BAND[m.c] || BAND.roja}"></i>`;
-  if (m.k === 's') return `<i class="mk s" ${at}--c:${TINTA[m.c] || TINTA.roja};rotate:${m.r || -5}deg">${esc(m.v)}</i>`;
+  if (m.k === 's') return `<i class="mk s${FECHADO.test(m.v) ? ' fecha' : NUMERADO.test(m.v) ? ' num' : ''}" ${at}--c:${TINTA[m.c] || TINTA.roja};rotate:${m.r || -5}deg">${esc(m.v)}</i>`;
   if (m.k === 'h') return LAPIZ[m.v] ? `<i class="mk h" ${at}">${`<svg width="52" height="52" viewBox="0 0 62 62" fill="none" stroke="#c22f24" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity=".85">${LAPIZ[m.v]}</svg>`}</i>` : '';
   if (!window.DC_STK){ needStk(); return ''; } const a = DC_STK.a[m.v]; return a ? `<i class="mk j" ${at}rotate:${m.r || 0}deg"><svg width="58" height="58" viewBox="0 0 ${a[0]} ${a[1]}">${a[2]}</svg></i>` : '';
 }
@@ -141,12 +142,17 @@ function tramos(t){
   if (!conPin(t)){ const l = cae(a, b, 34); return conTag(t) ? pesa(l, t.lp ?? .5) : [l]; } const d = MOV?.hil?.has(t.id), m = [t.px + (d ? MOV.dx : 0), t.py + (d ? MOV.dy : 0)]; return [cae(a, m, 12), cae(m, b, 12)];
 }
 function punto(o){ const t = vivo(o), l = tramos(t); return l[1] ? l[1][0] : enCurva(l[0], t.lp ?? .5); }
-/* la vuelta alrededor de la chinche y dos pelitos de hilo que sobran */
-const nudo = ([x, y], r, g, s) => { const p = (a, k) => `${(x + Math.cos(g + a * s) * k).toFixed(1)} ${(y + Math.sin(g + a * s) * k).toFixed(1)}`, cae = (a, k, y1) => { const [u, v] = p(a, k).split(' '); return `${u} ${(+v + y1).toFixed(1)}`; }; return `M${p(0, r)}A${r} ${r} 0 1 ${s > 0 ? 1 : 0} ${p(5.6, r)}M${p(.1, r)}Q${p(.65, r + 5)} ${cae(.95, r + 9, 5)}M${p(.1, r)}Q${p(-.4, r + 4)} ${cae(-.62, r + 6, 6)}`; };
+/* la vuelta alrededor de la chinche y los pelitos que sobran: de uno a tres, cada nudo con los suyos. Salen siempre igual para el mismo hilo, así no bailan al moverlo */
+const dado = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822519); h ^= h >>> 13; return (h >>> 0) / 4294967296; }; };
+function nudo([x, y], r, g, semilla){
+  const q = dado(semilla), s = q() < .5 ? -1 : 1, p = (a, k, cae = 0) => `${(x + Math.cos(a) * k).toFixed(1)} ${(y + Math.sin(a) * k + cae).toFixed(1)}`; let d = `M${p(g, r)}A${r} ${r} 0 1 ${s > 0 ? 1 : 0} ${p(g + 5.6 * s, r)}`;
+  const n = 1 + Math.floor(q() * 2.7); let a = g + s * (.35 + q() * .5); for (let i = 0; i < n; i++){ const l = 5 + q() * 9, rulo = (q() - .5) * 1.3; d += `M${p(g + .1 * s, r)}Q${p(a + rulo, r + l * .55)} ${p(a, r + l, 1 + q() * 5)}`; a += (i % 2 ? 1 : -1) * s * (.7 + q() * .7); }
+  return d;
+}
 function tpath(o){
   const t = vivo(o), l = tramos(t), n = l.length - 1, xs = l.flat().map(p => p[0]), ys = l.flat().map(p => p[1]);
   /* el hilo da una vuelta a la chinche: r es el radio de cada cabeza */
-  const nudos = [], borde = (l, p, c) => { const o = S.get(t[l]), pin = t[l + 'p'], r = o.k === 'l' ? 12.5 : o.k === 'g' && !o.pins?.some(q => q.id === pin) ? deHilo(o) ? 11.5 : 7 : 10, d = Math.hypot(c[0] - p[0], c[1] - p[1]) || 1, x = p[0] + (c[0] - p[0]) * r / d, y = p[1] + (c[1] - p[1]) * r / d; if (t.suelta !== l) nudos.push(nudo(p, r, Math.atan2(c[1] - p[1], c[0] - p[0]), tilt(t.id + l) < 0 ? -1 : 1)); return `${x} ${y}`; };
+  const nudos = [], borde = (l, p, c) => { const o = S.get(t[l]), pin = t[l + 'p'], r = o.k === 'l' ? 12.5 : o.k === 'g' && !o.pins?.some(q => q.id === pin) ? deHilo(o) ? 11.5 : 7 : 10, d = Math.hypot(c[0] - p[0], c[1] - p[1]) || 1, x = p[0] + (c[0] - p[0]) * r / d, y = p[1] + (c[1] - p[1]) * r / d; if (t.suelta !== l) nudos.push(nudo(p, r, Math.atan2(c[1] - p[1], c[0] - p[0]), t.id + l)); return `${x} ${y}`; };
   const m = n ? l[1][0] : enCurva(l[0], t.lp ?? .5); let f = '';
   if (t.arrow){ /* fp: por dónde del hilo va la flecha; si no se movió, en el tramo más largo */ const fp = t.fp ?? (!n ? .5 : !conPin(t) && (t.lp ?? .5) > .5 ? .25 : .75), i = Math.min(n, Math.floor(fp * (n + 1))), L = l[i], u = fp * (n + 1) - i, [p, q, r] = [u, u - .04, u + .04].map(u => enCurva(L, u)); f = `translate(${p[0]} ${p[1]}) rotate(${Math.atan2(r[1] - q[1], r[0] - q[0]) * 180 / Math.PI + (t.arrow === 2 ? 180 : 0)})`; }
   const d = `M${borde('a', l[0][0], l[0][1])}` + (n ? `Q${l[0][1]} ${l[0][2]}` : '') + `Q${l[n][1]} ${borde('b', l[n][2], l[n][1])}`; return {d, m, f, n:nudos.join(''), bb:[Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]};

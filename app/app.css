@@ -283,3 +283,4 @@ body.dibujando #toast{bottom:calc(var(--rep) + 82px)}body.dibujando:has(#pincele
 .dl{position:absolute;left:10px;bottom:-15px;white-space:nowrap;font:13px/1 'Zilla Slab',serif;color:#3a3026;background:#f6f0df;padding:5px 8px 4px;border-radius:1px;box-shadow:0 1px 0 #0005,0 2px 3px #0006;rotate:-1deg;pointer-events:none}.dl b{color:#b3261e;letter-spacing:.06em}.far .dl{display:none}
 .tinta .gar{display:none;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.8}.it:not(.dibuja)>.tinta .gar.va,.it:not(.dibuja) .im .tinta .gar.va{display:inline}.it:not(.dibuja) .tinta text:has(+.gar.va){visibility:hidden}
 .foto.doc .pie{line-height:22px}
+.mk.s.fecha{border-width:2px 0;border-radius:0;padding:5px 6px 2px}.mk.s.num{border-style:double;border-width:5px;border-radius:20px;padding:4px 11px 1px}#marcas .sel .mk.fecha{border-width:2px 0}#marcas .sel .mk.num{border-width:4px;padding:3px 9px 0}
