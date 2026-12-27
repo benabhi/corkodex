@@ -250,3 +250,6 @@ body.dibujando #toast{bottom:calc(var(--rep) + 82px)}body.dibujando:has(#pincele
 .fi.estira{transition:width .13s,height .13s}.fi.edita>.rz{opacity:1}
 .fi>.rz::after{border-color:#9a7748;filter:none}
 .nueva ul{margin:0 0 12px;padding-left:20px;line-height:1.45}.nueva .baja{height:8px;border-radius:4px;background:#0006;overflow:hidden}.nueva .baja[hidden]{display:none}.nueva .baja i{display:block;height:100%;width:0;background:#e8a21c;transition:width .15s}
+.gene{display:none;position:absolute;inset:0;place-items:center;text-align:center;padding:0 5%;font:700 calc(17px / var(--s,1))/1 Caveat,cursive;color:#2b2a5c;overflow:hidden;overflow-wrap:break-word;pointer-events:none}
+.foto.chiquita .gene{display:grid}.foto.chiquita .im>*{opacity:.22}.foto.chiquita .pie{visibility:hidden}.foto.chiquita.doc .im>*{opacity:.12}
+.gene.muda::after{content:"";width:calc(24px / var(--s,1));height:calc(19px / var(--s,1));max-width:80%;max-height:80%;opacity:.75;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 19'%3E%3Crect x='1' y='1' width='22' height='17' rx='2' fill='%23f7f4ec' stroke='%234a3b2c' stroke-width='1.6'/%3E%3Ccircle cx='7' cy='6.5' r='2' fill='%234a3b2c'/%3E%3Cpath d='M3 16l6-6 4 4 3-3 5 5z' fill='%234a3b2c'/%3E%3C/svg%3E") center/contain no-repeat}
