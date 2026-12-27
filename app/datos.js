@@ -1,5 +1,5 @@
 /* Datos: qué hay en el corcho y en los ficheros, dónde se guarda, el archivo del proyecto y lo que se trae de DevilCards.
-   Cada cosa es un objeto suelto {id, k, updated, …}. k: c ficha, b fichero, n nota, g cartón, f foto/PDF/audio, l cordel, t hilo, s separador, h hoja del block, p proyecto.
+   Cada cosa es un objeto suelto {id, k, updated, …}. k: c ficha, b fichero, n nota, g cartón, f foto/PDF/audio, l cordel, t hilo, s separador, h hoja del block, e adhesivo propio, p proyecto.
    Los objetos no se modifican: put() guarda uno nuevo, así el dibujo compara por referencia. */
 'use strict';
 const APP = 'Corkodex';
@@ -105,7 +105,7 @@ async function unzip(b){
 /* lo que viene de un archivo no es de fiar: solo números finitos, textos cortos y claves simples */
 function clean(o, d = 0){ if (typeof o === 'number') return Number.isFinite(o) ? o : 0; if (typeof o === 'string') return o.slice(0, 4e5); if (typeof o === 'boolean' || o == null) return o; if (d > 6) return null; if (Array.isArray(o)) return o.slice(0, 5e4).map(x => clean(x, d + 1)); const r = {}; for (const k of Object.keys(o)) if (/^\w{1,24}$/.test(k) && k !== '__proto__') r[k] = clean(o[k], d + 1); return r; }
 const okId = s => typeof s === 'string' && /^[\w.-]{1,80}$/.test(s);
-const OKK = {c:1, b:1, n:1, g:1, f:1, l:1, t:1, p:1, s:1, h:1};
+const OKK = {c:1, b:1, n:1, g:1, f:1, l:1, t:1, p:1, s:1, h:1, e:1};
 
 const MESES = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'], fechaDe = t => { const [a, m, d] = t.split('-').map(Number); return `${d} ${MESES[m - 1] || 'ENE'} ${a}`; };
 const EXT = {'image/jpeg':'jpg', 'image/png':'png', 'image/webp':'webp', 'image/gif':'gif', 'application/pdf':'pdf', 'audio/mpeg':'mp3', 'audio/mp4':'m4a', 'audio/ogg':'ogg', 'audio/wav':'wav', 'audio/webm':'weba'};
@@ -124,6 +124,8 @@ async function readFile(f){
   throw bad;
 }
 const N = (v, d = 0) => Number.isFinite(+v) ? Math.max(-1e6, Math.min(1e6, +v)) : d, T = (v, n) => String(v ?? '').slice(0, n), has = (t, v, d) => Object.hasOwn(t, v) ? v : d;
+/* un adhesivo propio es una imagen chica que viaja adentro del proyecto */
+const esAdhesivo = v => typeof v === 'string' && v.length < 140000 && /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(v);
 function fixItem(o){
   const b = {...o, updated:N(o.updated) || now(), created:Number.isFinite(o.created) ? o.created : now()}; b.updated = Number.isFinite(o.updated) ? o.updated : now(); if (o.del) b.del = +o.del || now(); else delete b.del;
   if ('x' in o) b.x = N(o.x); if ('y' in o) b.y = N(o.y); if ('w' in o) b.w = Math.max(60, N(o.w, 200)); if ('h' in o) b.h = Math.max(40, N(o.h, 200)); b.z = N(o.z);
@@ -131,6 +133,7 @@ function fixItem(o){
   if (o.k === 'n') Object.assign(b, {text:T(o.text, 2000), ...(o.mt?.length && {mt:limpiarMarcas(o.mt, T(o.text, 2000))}), color:has(NOTA, o.color, 'amarilla'), hold:o.hold === 'chinche' ? 'chinche' : '', pc:has(HILO, o.pc, 'roja')}); if (o.k === 'n') for (const [k, a] of [['w', 120], ['h', 100]]) o[k] ? b[k] = Math.max(a, Math.min(600, rnd(N(o[k], 170)))) : delete b[k]; if (o.k === 'b') b.name = T(o.name, 40) || 'Fichero'; if (o.k === 'g' || o.k === 'l' || o.k === 'p') b.name = T(o.name, 60);
   if (o.k === 't') Object.assign(b, {color:has(HILO, o.color, 'roja'), slack:Math.max(0, Math.min(1, N(o.slack, .5))), label:T(o.label, 80), arrow:o.arrow ? 1 : 0, a:String(o.a), b:String(o.b)});
   if (o.k === 's') Object.assign(b, {name:T(o.name, 40) || 'Separador', box:okId(o.box) ? o.box : GEN, sto:+o.sto || b.created});
+  if (o.k === 'e') Object.assign(b, {name:T(o.name, 60), img:esAdhesivo(o.img) ? o.img : '', ...(o.fuera && {fuera:1})});
   if (o.k === 'h') Object.assign(b, {text:T(o.text, 4000), ord:N(o.ord)});
   if ('ink' in o) o.k === 'g' || o.k === 'f' ? b.ink = limpiarTinta(o.ink) : delete b.ink;
   if (o.fijo) b.fijo = 1; else delete b.fijo;

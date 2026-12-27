@@ -65,6 +65,7 @@ function markHtml(m, i){
   if (m.k === 'f') return `<i class="mk f" ${at}--c:${BAND[m.c] || BAND.roja}"></i>`;
   if (m.k === 's') return `<i class="mk s${FECHADO.test(m.v) ? ' fecha' : NUMERADO.test(m.v) ? ' num' : ''}" ${at}--c:${TINTA[m.c] || TINTA.roja};rotate:${m.r || -5}deg">${esc(m.v)}</i>`;
   if (m.k === 'h') return LAPIZ[m.v] ? `<i class="mk h" ${at}">${`<svg width="52" height="52" viewBox="0 0 62 62" fill="none" stroke="#c22f24" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity=".85">${LAPIZ[m.v]}</svg>`}</i>` : '';
+  if (m.v[0] === '@'){ const o = S.get(m.v.slice(1)); return o?.k === 'e' && esAdhesivo(o.img) ? `<i class="mk j propio" ${at}rotate:${m.r || 0}deg"><img src="${o.img}" alt="${esc(o.name)}" draggable="false"></i>` : ''; }
   if (!window.DC_STK){ needStk(); return ''; } const a = DC_STK.a[m.v]; return a ? `<i class="mk j" ${at}rotate:${m.r || 0}deg"><svg width="58" height="58" viewBox="0 0 ${a[0]} ${a[1]}">${a[2]}</svg></i>` : '';
 }
 const cardVars = o => { const f = fit(FLIP.has(o.id) ? o.back : o.text, o.size, o.font, FLIP.has(o.id)); return `--c:${PAPER[o.paper] || PAPER.blanca};--ink:${INK[o.ink] || INK.negra};--ff:${fontOf(o.font)[2]};--l:${f.lh}px;--fs:${f.fs}px;`; };

@@ -30,7 +30,7 @@ Hay una sola pantalla: el corcho. Todo pasa ahí, sin vistas ni pestañas. Los l
 - **Papelera** en la repisa: arrastrás algo hasta ahí y se hace un bollo. Con un clic ves lo que tiraste y lo recuperás.
 - **Peso y sonidos**: lo que cuelga se balancea al soltarlo, la ficha gira para mostrar el dorso y, si prendés los sonidos en el menú, escribir suena a máquina o a lápiz.
 - **Bloquear** una cosa o todo el corcho, para leer sin mover nada.
-- **Marcas**: banderitas, sellos, lápiz y adhesivos.
+- **Marcas**: banderitas, sellos (con fechador y numerador), lápiz y adhesivos, incluidos los que sumes vos.
 
 ### Escribir
 
