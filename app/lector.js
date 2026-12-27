@@ -44,7 +44,7 @@ async function verPdf(o, corta){
 }
 /* un tramo del documento, hecho ficha y unido a él con un hilo; si no entra en una, sigue en otra */
 function citar(id, t, p){
-  const o = S.get(id); if (!o) return; const font = fontOf(lastC.font)[0], nom = (o.file.name || 'PDF').replace(/\.pdf$/i, ''); let s = store('tam') || 2; while (s < 3 && !fit(t, s, font).ok) s++; let n = nom; const tit = () => `${n === nom ? n : n.trim() + '…'}, pág. ${p}`; while (n && !titleOk(tit(), s, font)) n = n.slice(0, -1);
+  const o = S.get(id); if (!o) return; const font = fontOf(lastC.font)[0], nom = (o.file.name || 'PDF').replace(/\.pdf$/i, ''); let s = 2; while (s < 3 && !fit(t, s, font).ok) s++; let n = nom; const tit = () => `${n === nom ? n : n.trim() + '…'}, pág. ${p}`; while (n && !titleOk(tit(), s, font)) n = n.slice(0, -1);
   const ps = cut(t, s, font), ya = THREADS.filter(h => h.a === id).length; act(() => { let de = id; ps.forEach((x, i) => { const c = newCard(o.x + o.w + 90 + i * (SZ[s][0] + 70), o.y + ya * 44, s, {title:i ? '' : tit(), text:x}); put({id:uid('t'), k:'t', a:de, b:c.id, color:colorDe(o), slack:.4, label:'', arrow:0, created:now()}); de = c.id; }); });
   say(ps.length > 1 ? `Hechas ${ps.length} fichas, unidas al documento` : 'Ficha hecha, unida al documento', 'Deshacer', undo);
 }

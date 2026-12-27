@@ -216,5 +216,5 @@ function fitNote(text, w = 170, h = 170){ for (let k = 25;; k--){ const lh = Mat
 let cvs = null; const TIT = new Map();
 /* el título va en un renglón: se achica un poco y, si no entra, no se puede seguir escribiendo */
 function titleW(t, font, fs){ cvs ||= document.createElement('canvas').getContext('2d'); const [, , ff, s] = fontOf(font); cvs.font = `700 ${fs * s}px ${ff}`; return cvs.measureText(t).width; }
-function fitTitle(t, size, font){ const key = size + font + t; if (TIT.has(key)) return TIT.get(key); const w = SZ[size][0] - 30; let fs = 17; while (fs > 12 && titleW(t, font, fs) > w) fs--; const r = Math.round(fs * fontOf(font)[3] * 10) / 10; if (TIT.size > 6000) TIT.clear(); TIT.set(key, r); return r; }
+function fitTitle(t, size, font, punta){ const key = size + font + (punta ? 1 : 0) + t; if (TIT.has(key)) return TIT.get(key); const w = SZ[size][0] - (punta ? 42 : 30); let fs = 17; while (fs > (punta ? 11 : 12) && titleW(t, font, fs) > w) fs--; const r = Math.round(fs * fontOf(font)[3] * 10) / 10; if (TIT.size > 6000) TIT.clear(); TIT.set(key, r); return r; }
 const titleOk = (t, size, font) => titleW(t, font, 12) <= SZ[size][0] - 30;

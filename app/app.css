@@ -241,3 +241,11 @@ body.dibujando #hilos *,body.dibujando .tag{pointer-events:none!important}/* un 
 .sepa{border-radius:4px;background:linear-gradient(#0000 0 22px,var(--c) 22px)}.sepa b{position:absolute;left:12px;top:0;height:23px;max-width:110px;padding:0 12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:6px 6px 0 0;background:var(--c);font:600 14px/24px 'Zilla Slab';color:#2b2118}
 .hojab{box-sizing:border-box;padding:10px 12px 0 26px;overflow:hidden;white-space:pre-wrap;font:20px/24px Caveat;color:#1f2b63;background:linear-gradient(90deg,#0000 18px,#d4574a88 18px 20px,#0000 20px),repeating-linear-gradient(#0000 0 22px,#4a7ac044 22px 24px),#f4eed9;box-shadow:0 2px 6px #0008}
 body.dibujando #toast{bottom:calc(var(--rep) + 82px)}body.dibujando:has(#pinceles.alto) #toast{bottom:82px}
+/* algo escrito al dorso: la punta de la ficha está doblada; tocarla la da vuelta */
+.fi.conback{background:linear-gradient(225deg,#0000 17.5px,var(--c) 18px)}
+.oreja{position:absolute;right:0;top:0;width:34px;height:34px;padding:0;border:0;background:none;cursor:pointer;z-index:2;filter:drop-shadow(-1px 2px 1.5px #0006)}
+.oreja::after{content:"";position:absolute;right:0;top:0;width:25px;height:25px;clip-path:polygon(0 0,100% 100%,0 100%);border-radius:0 0 0 3px;background:linear-gradient(to bottom left,#0003 50%,#0000 72%),color-mix(in srgb,var(--c) 84%,#5a4020);transition:scale .13s;transform-origin:0 100%}
+.oreja:hover::after{scale:1.18}.fi.dorso .oreja::after{display:none}
+.fl .atras{flex:none;margin-left:auto;font:500 12px/20px 'Zilla Slab';opacity:.75;transition:opacity .12s}.fl .atras::before{content:"";display:inline-block;width:11px;height:11px;margin-right:4px;vertical-align:-1px;background:linear-gradient(to bottom left,#0000 4px,currentColor 4.5px)}
+.fi.estira{transition:width .13s,height .13s}.fi.edita>.rz{opacity:1}
+.fi>.rz::after{border-color:#9a7748;filter:none}

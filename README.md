@@ -16,7 +16,7 @@ El instalador todavía no está firmado. Si Windows muestra «Windows protegió 
 
 Hay una sola pantalla: el corcho. Todo pasa ahí, sin vistas ni pestañas. Los límites son los del papel: una ficha tiene el tamaño que tiene, y ese límite ayuda a resumir.
 
-- **Fichas en tres tamaños**, como las de verdad: 7,5 × 12,5, 10 × 15 y 12,5 × 20 cm. Se escribe directo sobre la ficha. La letra se achica sola, pero nunca por debajo de lo que se lee bien. Cuando una ficha se llena, podés seguir en otra unida con un hilo.
+- **Una ficha que se estira**: nace mediana y, tirando de la esquina, pasa a chica o grande, las medidas de las de verdad (7,5 × 12,5, 10 × 15 y 12,5 × 20 cm). Si tiene algo escrito al dorso, se ve la punta doblada; tocándola se da vuelta. Se escribe directo sobre la ficha. La letra se achica sola, pero nunca por debajo de lo que se lee bien. Cuando una ficha se llena, podés seguir en otra unida con un hilo.
 - **Hilos y chinches.** Arrastrá desde la chinche hasta otra ficha para unirlas. Si soltás en el corcho vacío, nace una ficha ya atada. Cada hilo puede llevar flecha y un cartelito, que se desliza o se clava con su propia chinche para atarle otros hilos. Para llevar un hilo a otra chinche, tomalo cerca de la punta y arrastralo.
 - **Clips, cartones y cordeles** para juntar, agrupar y poner en orden.
 - **Notas adhesivas, fotos, PDF y audios.** En las fotos se escribe en el marco, se recorta tirando de los bordes, sin perder el original, y se clavan chinches en un punto de la imagen.
