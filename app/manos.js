@@ -2,7 +2,7 @@
 'use strict';
 const onCork = () => ITEMS.filter(o => o.k === 'c'), CARGA = 'cnf', rnd = Math.round;
 const at = (cx, cy) => document.elementsFromPoint(cx, cy), idAt = (cx, cy, skip) => { for (const e of at(cx, cy)){ const i = e.closest?.('.it'); if (i && !skip?.has(i.dataset.id) && S.get(i.dataset.id)?.k !== 'l'){ const f = CLIPS.get(S.get(i.dataset.id)?.clip)?.[0].id || i.dataset.id; if (!skip?.has(f)) return f; } if (e === mesa) return ''; } return null; };
-const overMesa = (cx, cy) => { const e = document.elementFromPoint(cx, cy); return !!e && mesa.contains(e); };
+const overMesa = (cx, cy) => { const e = document.elementFromPoint(cx, cy); return !!e && (mesa.contains(e) || !!e.closest('#mapa')); };
 const selItems = () => [...SEL].map(live).filter(o => o && o.k !== 't');
 function select(ids){ SEL.clear(); for (const i of ids) SEL.add(i); sync(); }
 

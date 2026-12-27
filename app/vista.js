@@ -151,7 +151,7 @@ function seeAll(){
 window.repaint = () => { pend.clear(); index(); for (const id of SEL) if (!placed(S.get(id)) && S.get(id)?.k !== 't') SEL.delete(id); sync(); miniSoon(); window.onChange?.(); };
 addEventListener('resize', () => view(true));
 
-/* ---------- mapa: fijo debajo del buscador, o plegado en su solapa (se asoma al pasar el mouse) ---------- */
+/* ---------- mapa: fijo abajo a la izquierda, o plegado en su solapa (se asoma al pasar el mouse) ---------- */
 const MAPA = $('#mapa'), MINI = $('#mini'), MW = 280, MH = 170; let miniQ = 0, miniK = null; const miniSoon = () => { miniQ ||= requestAnimationFrame(() => { miniQ = 0; mini(); }); };
 function mini(){
   if (innerWidth <= 760 || !ITEMS.length){ MAPA.hidden = true; return; }
@@ -164,7 +164,7 @@ function mini(){
   g.strokeStyle = '#ffcf7a'; g.lineWidth = 1.5; g.fillStyle = '#ffffff1f'; const r = [Math.max(1, (v[0] - k.x) * k.k), Math.max(1, (v[1] - k.y) * k.k), Math.min(MW - 1, (v[2] - k.x) * k.k), Math.min(MH - 1, (v[3] - k.y) * k.k)]; g.fillRect(r[0], r[1], r[2] - r[0], r[3] - r[1]); g.strokeRect(r[0], r[1], r[2] - r[0], r[3] - r[1]); MAPA.hidden = false;
 }
 const mapaFijo = x => { MAPA.classList.toggle('fijo', x); MAPA.lastChild.title = x ? 'Plegar el mapa' : 'Dejar fijo el mapa'; MAPA.lastChild.setAttribute('aria-expanded', x); store('mapa', x ? 1 : 0); };
-MAPA.lastChild.onclick = () => { const x = !MAPA.classList.contains('fijo'); MAPA.classList.toggle('cerrado', !x); mapaFijo(x); if (DR.b) rows(true); }; MAPA.onpointerleave = () => MAPA.classList.remove('cerrado');
+MAPA.lastChild.onclick = () => { const x = !MAPA.classList.contains('fijo'); MAPA.classList.toggle('cerrado', !x); mapaFijo(x); }; MAPA.onpointerleave = () => MAPA.classList.remove('cerrado');
 const miniGo = e => { const r = MINI.getBoundingClientRect(), x = (e.clientX - r.left - 5) / miniK.k + miniK.x, y = (e.clientY - r.top - 5) / miniK.k + miniK.y; stopFly(); V.x = innerWidth / 2 - x * V.s; V.y = (innerHeight - shelfH()) / 2 - y * V.s; viewSoon(); };
 mapaFijo(store('mapa') !== 0);
 MINI.onpointerdown = e => { if (e.button || !miniK) return; e.preventDefault(); endEdit(); MINI.setPointerCapture(e.pointerId); miniK = {...miniK, on:1}; miniGo(e); }; MINI.onpointermove = e => { if (miniK?.on) miniGo(e); }; MINI.onpointerup = MINI.onpointercancel = () => { if (miniK) miniK.on = 0; miniSoon(); };
