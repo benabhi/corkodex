@@ -22,9 +22,9 @@ window.nubeGitHub = host => {
 'use strict';
 const API = host.api || 'https://api.github.com';
 const QUIET = 10e3, GAP = 30e3, MAXWAIT = 60e3, POLL = 60e3, NET = 30e3, MAXFILE = 40 * 1048576;
-const FILES = {c:'fichas', b:'ficheros', s:'separadores', n:'notas', g:'cartones', f:'fotos', l:'cordeles', t:'hilos', p:'corcho'};
+const FILES = {c:'fichas', b:'ficheros', s:'separadores', n:'notas', g:'cartones', f:'fotos', l:'cordeles', t:'hilos', h:'block', p:'corcho'};
 const KIND = Object.fromEntries(Object.entries(FILES).map(([k, v]) => [v, k]));
-const LABEL = {c:['ficha','fichas'], b:['fichero','ficheros'], s:['separador','separadores'], n:['nota','notas'], g:['cartón','cartones'], f:['foto o documento','fotos y documentos'], l:['cordel','cordeles'], t:['hilo','hilos']};
+const LABEL = {c:['ficha','fichas'], b:['fichero','ficheros'], s:['separador','separadores'], n:['nota','notas'], g:['cartón','cartones'], f:['foto o documento','fotos y documentos'], l:['cordel','cordeles'], t:['hilo','hilos'], h:['hoja del block','hojas del block']};
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
 /* ---------- copia de trabajo ---------- */
@@ -78,7 +78,8 @@ function merge(w, r, b){
 const same2 = (a, b) => a === b || JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
 /* escribieron las dos sobre la misma ficha: gana la más nueva y el otro texto queda en una ficha al lado */
 function keepLoser(key, w, r, b, won, touched){
-  if (kindOf(key) !== 'c') return; const lost = (+w.updated || 0) >= (+r.updated || 0) ? r : w, t = lost.text || ''; if (!t.trim() || t === won.text || t === (b?.text || '')) return;
+  const h = kindOf(key) === 'h'; if (kindOf(key) !== 'c' && !h) return; const lost = (+w.updated || 0) >= (+r.updated || 0) ? r : w, t = lost.text || ''; if (!t.trim() || t === won.text || t === (b?.text || '')) return;
+  if (h){ const id = 'h-' + Math.random().toString(36).slice(2, 12); touched.set('h:' + id, {...lost, id, ord:(+won.ord || 0) + .5, updated:Date.now()}); return; }
   const id = 'c-' + Math.random().toString(36).slice(2, 12), o = {...lost, id, x:(+won.x || 0) + 40, y:(+won.y || 0) + 40, z:(+won.z || 0) + 1, on:won.on, clip:'', line:'', updated:Date.now()}; delete o.fijo; touched.set('c:' + id, o);
 }
 async function pull(){

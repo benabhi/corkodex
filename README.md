@@ -20,7 +20,8 @@ Hay una sola pantalla: el corcho. Todo pasa ahí, sin vistas ni pestañas. Los l
 - **Hilos y chinches.** Arrastrá desde la chinche hasta otra ficha para unirlas. Si soltás en el corcho vacío, nace una ficha ya atada. Cada hilo puede llevar flecha y un cartelito, que se desliza o se clava con su propia chinche para atarle otros hilos. Para llevar un hilo a otra chinche, tomalo cerca de la punta y arrastralo.
 - **Clips, cartones y cordeles** para juntar, agrupar y poner en orden.
 - **Notas adhesivas, fotos, PDF y audios.** En las fotos se escribe en el marco, se recorta tirando de los bordes, sin perder el original, y se clavan chinches en un punto de la imagen.
-- **Minimapa**, que aparece solo cuando hay cosas fuera de la vista.
+- **Mapa** abajo a la izquierda, con la cantidad de fichas, fotos y documentos.
+- **Block de notas** (`A`) para lo que todavía no es una ficha. Lo que elijas ahí se hace ficha con un botón.
 - **Bloquear** una cosa o todo el corcho, para leer sin mover nada.
 - **Marcas**: banderitas, sellos, lápiz y adhesivos.
 - **Tres temas** de corcho y madera.

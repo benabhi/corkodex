@@ -1,5 +1,5 @@
 /* Datos: qué hay en el corcho y en los ficheros, dónde se guarda, el archivo del proyecto y lo que se trae de DevilCards.
-   Cada cosa es un objeto suelto {id, k, updated, …}. k: c ficha, b fichero, n nota, g cartón, f foto/PDF/audio, l cordel, t hilo, p proyecto.
+   Cada cosa es un objeto suelto {id, k, updated, …}. k: c ficha, b fichero, n nota, g cartón, f foto/PDF/audio, l cordel, t hilo, s separador, h hoja del block, p proyecto.
    Los objetos no se modifican: put() guarda uno nuevo, así el dibujo compara por referencia. */
 'use strict';
 const APP = 'Corkodex';
@@ -105,7 +105,7 @@ async function unzip(b){
 /* lo que viene de un archivo no es de fiar: solo números finitos, textos cortos y claves simples */
 function clean(o, d = 0){ if (typeof o === 'number') return Number.isFinite(o) ? o : 0; if (typeof o === 'string') return o.slice(0, 4e5); if (typeof o === 'boolean' || o == null) return o; if (d > 6) return null; if (Array.isArray(o)) return o.slice(0, 5e4).map(x => clean(x, d + 1)); const r = {}; for (const k of Object.keys(o)) if (/^\w{1,24}$/.test(k) && k !== '__proto__') r[k] = clean(o[k], d + 1); return r; }
 const okId = s => typeof s === 'string' && /^[\w.-]{1,80}$/.test(s);
-const OKK = {c:1, b:1, n:1, g:1, f:1, l:1, t:1, p:1, s:1};
+const OKK = {c:1, b:1, n:1, g:1, f:1, l:1, t:1, p:1, s:1, h:1};
 
 const EXT = {'image/jpeg':'jpg', 'image/png':'png', 'image/webp':'webp', 'image/gif':'gif', 'application/pdf':'pdf', 'audio/mpeg':'mp3', 'audio/mp4':'m4a', 'audio/ogg':'ogg', 'audio/wav':'wav', 'audio/webm':'weba'};
 async function exportFile(say){
@@ -130,6 +130,7 @@ function fixItem(o){
   if (o.k === 'n') Object.assign(b, {text:T(o.text, 300), color:has(NOTA, o.color, 'amarilla'), hold:o.hold === 'chinche' ? 'chinche' : '', pc:has(HILO, o.pc, 'roja')}); if (o.k === 'b') b.name = T(o.name, 40) || 'Fichero'; if (o.k === 'g' || o.k === 'l' || o.k === 'p') b.name = T(o.name, 60);
   if (o.k === 't') Object.assign(b, {color:has(HILO, o.color, 'roja'), slack:Math.max(0, Math.min(1, N(o.slack, .5))), label:T(o.label, 80), arrow:o.arrow ? 1 : 0, a:String(o.a), b:String(o.b)});
   if (o.k === 's') Object.assign(b, {name:T(o.name, 40) || 'Separador', box:okId(o.box) ? o.box : GEN, sto:+o.sto || b.created});
+  if (o.k === 'h') Object.assign(b, {text:T(o.text, 4000), ord:N(o.ord)});
   if (o.fijo) b.fijo = 1; else delete b.fijo;
   if (o.k === 't'){ b.arrow = o.arrow === 2 ? 2 : o.arrow ? 1 : 0; if ('lp' in o) b.lp = Math.max(.06, Math.min(.94, N(o.lp, .5))); if (Number.isFinite(o.px) && Number.isFinite(o.py)){ b.px = N(o.px); b.py = N(o.py); } else { delete b.px; delete b.py; } }
   if (o.k === 't') for (const k of ['ap', 'bp']) o[k] ? b[k] = T(o[k], 40) : delete b[k];
@@ -174,7 +175,7 @@ function fromDevil(d){
   const ids = new Map(out.map(o => [o.id, o])), clavo = (e, id) => { const p = String(e).split('@')[1]; return p && ids.get(id).pins?.some(q => q.id === p) ? p : ''; }, end = e => { const s = String(e).split('@')[0]; if (s.includes('~')) return ''; return ['c-', 'n-', 'g-'].map(p => norm(p + s)).find(x => ids.has(x)) || ''; };
   for (const t of L('threads')){ const a = end(t.a), b = end(t.b); if (!a || !b || a === b){ no('Hilos a pilas o a carteles'); continue; } out.push({id:norm('t-' + t.id), k:'t', a, b, ap:clavo(t.a, a), bp:clavo(t.b, b), color:t.color, slack:N(t.slack, .5), label:T((t.labels || []).map(l => l.v).filter(Boolean).join(' · ') || t.label, 80), arrow:t.arrow, ...((t.labels || []).length === 1 && Number.isFinite(t.labels[0].lp) ? {lp:t.labels[0].lp} : {}), created:now()}); info.hilos++; }
   for (const c of L('trash')) if (!c.tk){ const o = mkCard(c); out.push({...o, id:o.id + '-x', del:c.trashed || now()}); }
-  for (const p of L('pads')) for (const [i, g] of (p.pages || []).entries()) if (g?.text?.trim()) cut(g.text.trim(), 3, 'olivetti').forEach((t, j) => out.push({id:uid('c'), k:'c', title:`Anotador, hoja ${i + 1}${j ? ` (${j + 1})` : ''}`, text:t, size:3, box:box('~anotador', 'Anotador'), on:0, x:0, y:0, created:now()}));
+  for (const p of L('pads')) for (const [i, g] of (p.pages || []).entries()) if (g?.text?.trim()) out.push({id:norm(`h-${p.id}-${g.id || i}`), k:'h', text:g.text, ord:out.length, created:now()});
   if (L('hist').length) no('Versiones anteriores'); out.forEach(o => { delete o._cl; delete o._reg; });
   out.push({id:'p', k:'p', name:'Mi corcho', tema:proj().tema}); return {items:out, info};
 }
