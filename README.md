@@ -27,6 +27,8 @@ Hay una sola pantalla: el corcho. Todo pasa ahí, sin vistas ni pestañas. Los l
 - **Dibujar encima** de cartones y fotos: lápiz, líneas, flechas, formas, texto y resaltador. Doble clic en una foto la
   abre en grande, con zoom, para dibujarla o recortarla. Con el cursor elegís lo dibujado para moverlo, girarlo o cambiarle el tamaño, y con la chinche marcás un punto para atarle hilos.
 - **Block de notas** (`A`) para lo que todavía no es una ficha. Lo que elijas ahí se hace ficha con un botón.
+- **Papelera** en la repisa: arrastrás algo hasta ahí y se hace un bollo. Con un clic ves lo que tiraste y lo recuperás.
+- **Peso y sonidos**: lo que cuelga se balancea al soltarlo, la ficha gira para mostrar el dorso y, si prendés los sonidos en el menú, escribir suena a máquina o a lápiz.
 - **Bloquear** una cosa o todo el corcho, para leer sin mover nada.
 - **Marcas**: banderitas, sellos, lápiz y adhesivos.
 

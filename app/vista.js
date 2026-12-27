@@ -99,7 +99,7 @@ function build(o, r){
   const [w, h] = dim(o); e.dataset.id = o.id; e.style.width = w + 'px'; e.style.height = (o.k === 'l' ? 0 : h) + 'px'; return e;
 }
 function place(e, o, r){
-  const [x, y] = pos(o); let t = `translate(${x + r * 11}px,${y + r * 9}px)`; if ('cnf'.includes(o.k) && ED?.id !== o.id) t += ` rotate(${hangs(o) ? tilt(o.id) / 2 : giro(o) + r * 1.6}deg)`; e.style.transform = t; e.style.transformOrigin = '50% 0';
+  const [x, y] = pos(o); let t = `translate(${x + r * 11}px,${y + r * 9}px)`; if ('cnf'.includes(o.k) && ED?.id !== o.id) t += ` rotate(calc(${hangs(o) ? tilt(o.id) / 2 : giro(o) + r * 1.6}deg${o.k === 'c' ? ' * var(--rec,1)' : ''})) scale(var(--al,1))`; e.style.transform = t; e.style.transformOrigin = '50% 0';
   e.style.zIndex = o.k === 'g' ? Math.max(1, 1e6 - Math.round(o.w * o.h / 1000)) : o.k === 'l' ? 2e6 : (o.clip && CLIPS.get(o.clip)?.z || o.z || 1) * 4 - r;
 }
 

@@ -1,0 +1,86 @@
+/* Peso y sonido: lo que está clavado o colgado se balancea un instante al soltarlo.
+   Es solo dibujo: no cambia nada de lo guardado y se corta apenas se vuelve a tocar. */
+'use strict';
+const QUIETO = matchMedia('(prefers-reduced-motion:reduce)'), VAIVEN = new Map();
+/* un péndulo que se apaga: g grados de arranque, ms de duración */
+function pendulo(e, base, g, ms, espera = 0){
+  VAIVEN.get(e)?.cancel(); const F = []; for (let i = 0; i <= 28; i++){ const t = i / 28; F.push({transform:`${base} rotate(${(g * Math.sin(t * Math.PI * 5) * Math.exp(-3.4 * t) * (1 - t)).toFixed(3)}deg)`}); }
+  const a = e.animate(F, {duration:ms, delay:espera}); VAIVEN.set(e, a); a.onfinish = a.oncancel = () => { if (VAIVEN.get(e) === a) VAIVEN.delete(e); };
+}
+const cuelga = o => o && 'cnf'.includes(o.k) && !conCinta(o) && ED?.id !== o.id;
+/* v: velocidad de la mano al soltar, en píxeles por milisegundo; hacia ese lado sigue de largo el papel */
+function mecer(ids, v = 0){
+  if (QUIETO.matches || V.s < LEJOS || ids.length > 24) return; const f = Math.min(1, Math.abs(v) / 1.6), g = (v > 0 ? -1 : 1) * (1.5 + 4 * f), ya = new Set(ids), sogas = new Set();
+  for (const id of ids){ const o = S.get(id), e = EL.get(id)?.el; if (!e || !cuelga(o)) continue; clavar(e); pendulo(e, e.style.transform, g * Math.min(1, 300 / dim(o)[0]), 1150); if (o.line) sogas.add(o.line); }
+  /* lo demás que cuelga del mismo cordel acusa el tirón, menos cuanto más lejos está */
+  for (const l of sogas){ const x = Math.min(...ids.map(i => S.get(i)).filter(o => o?.line === l).map(o => o.x)); for (const o of ITEMS) if (o.line === l && !ya.has(o.id) && EL.has(o.id)){ const d = Math.abs(o.x - x), e = EL.get(o.id).el; pendulo(e, e.style.transform, -g * .5 / (1 + d / 700), 950, Math.min(240, d / 5)); } }
+  for (const t of THREADS) if (ya.has(t.a) || ya.has(t.b) || ya.has(t.id)) mecerCartel(t.id, g * 2);
+}
+function mecerCartel(id, g = 8){ const e = TH.get(id)?.tag?.firstElementChild; if (!e || QUIETO.matches || V.s < LEJOS || e.querySelector('input')) return; pendulo(e, `rotate(${e.style.getPropertyValue('--r') || '0deg'})`, g, 1300); }
+/* al agarrar algo que todavía se mueve, se queda quieto en la mano */
+const frenar = id => { VAIVEN.get(EL.get(id)?.el)?.cancel(); VAIVEN.get(TH.get(id)?.tag?.firstElementChild)?.cancel(); };
+
+/* la chinche baja y se hunde */
+const clavar = e => e.querySelector(':scope>.pin:not([data-p])')?.animate([{translate:'5px -16px', scale:1.3, easing:'ease-in'}, {translate:'0 1.5px', scale:.9, offset:.6}, {translate:'0 0', scale:1}], 230);
+/* una copia que solo se ve: no recibe toques ni cuenta como cosa del corcho */
+function copia(e){ const g = e.cloneNode(true); g.classList.add('pasa'); g.removeAttribute('data-id'); g.classList.remove('sel', 'alza'); LI.append(g); return g; }
+const anima = () => !QUIETO.matches && V.s >= LEJOS;
+/* la ficha da vuelta como una cartulina: se va de canto y vuelve del otro lado */
+function girar(id, cambia){
+  const e = EL.get(id)?.el, g = e && anima() && copia(e), a = e?.style.transform; cambia(); if (!g) return; const n = EL.get(id)?.el; if (!n) return g.remove(); g.querySelectorAll('.pin,.broche,.clip').forEach(x => x.remove());
+  g.style.zIndex = +n.style.zIndex + 1; const p = r => ` perspective(1100px) rotateY(${r}deg)`; const m = g.animate([{transform:a + p(0)}, {transform:a + p(90)}], {duration:140, easing:'ease-in', fill:'forwards'}); m.onfinish = m.oncancel = () => g.remove();
+  n.animate([{transform:n.style.transform + p(-90)}, {transform:n.style.transform + p(0)}], {duration:190, delay:140, easing:'ease-out', fill:'backwards'});
+}
+/* lo que se tira se hace un bollo y cae */
+function arrugar(l, en){
+  if (en) return embocar(l, en); if (!anima()) return suena('bollo'); l.filter(o => 'cnf'.includes(o.k) && EL.has(o.id)).slice(0, 8).forEach((o, i) => {
+    const e = EL.get(o.id).el, g = copia(e), [w, h] = dim(o), [x, y] = pos(o), d = Math.max(54, Math.min(w, h) * .42), b = mk('bollo'), t = i * 45, s = i % 2 ? -1 : 1; g.style.transformOrigin = '50% 50%';
+    const base = `translate(${x}px,${y}px)`; b.style.cssText = `width:${d}px;height:${d}px;left:${x + (w - d) / 2}px;top:${y + (h - d) / 2}px;--c:${papel(o)}`; g.style.zIndex = b.style.zIndex = 2147483000; LI.append(b);
+    const m = g.animate([{transform:base, borderRadius:'2px', opacity:1}, {transform:base + ` rotate(${9 * s}deg) scale(.7,.62)`, borderRadius:'30%', opacity:1, offset:.55}, {transform:base + ` rotate(${34 * s}deg) scale(${(d / w).toFixed(3)},${(d / h).toFixed(3)})`, borderRadius:'50%', opacity:0}], {duration:210, delay:t, easing:'ease-in', fill:'both'}); m.onfinish = m.oncancel = () => g.remove();
+    const c = b.animate([{transform:'scale(1.25)', opacity:0}, {transform:'none', opacity:1, offset:.18, easing:'cubic-bezier(.5,0,.9,.5)'}, {transform:`translate(${40 * s}px,${Math.round(420 / V.s)}px) rotate(${250 * s}deg)`, opacity:1, offset:.92}, {transform:`translate(${42 * s}px,${Math.round(470 / V.s)}px) rotate(${270 * s}deg)`, opacity:0}], {duration:620, delay:t + 130, fill:'both'}); c.onfinish = c.oncancel = () => b.remove();
+  }); suena('bollo');
+}
+const papel = o => o.k === 'c' ? PAPER[o.paper] || PAPER.blanca : o.k === 'n' ? NOTA[o.color] || '#f3df74' : o.k === 'g' ? '#c39a68' : '#f1ece0';
+/* soltado sobre la papelera: el bollo salta de la mano, entra y el canasto se sacude */
+function embocar(l, [x, y]){
+  suena('bollo'); const T = $('#tacho'), r = T.getBoundingClientRect(); if (QUIETO.matches) return; const X = r.left + r.width / 2, Y = r.top + 6;
+  l.filter(o => 'cnfg'.includes(o.k)).slice(0, 6).forEach((o, i) => { const b = mk('bollo'); b.style.cssText = `position:fixed;z-index:61;left:${x - 21}px;top:${y - 21}px;width:42px;height:42px;--c:${papel(o)}`; document.body.append(b); const dx = X - x, dy = Y - y;
+    const a = b.animate([{transform:'scale(1.7)', opacity:.3, easing:'ease-out'}, {transform:`translate(${dx * .6}px,${Math.min(0, dy) - 46}px) rotate(90deg)`, opacity:1, offset:.45, easing:'ease-in'}, {transform:`translate(${dx}px,${dy + 4}px) rotate(200deg) scale(.55)`, opacity:1, offset:.88}, {transform:`translate(${dx}px,${dy + 20}px) rotate(220deg) scale(.45)`, opacity:0}], {duration:430, delay:i * 60, fill:'both'}); a.onfinish = a.oncancel = () => b.remove(); });
+  pendulo(T.firstElementChild, '', 5, 620, 370);
+}
+/* el sello pega y la ficha acusa el golpe; las demás marcas solo se apoyan */
+function sellar(id, k){
+  const e = EL.get(id)?.el, m = e?.querySelectorAll('.mk'), u = m?.[m.length - 1]; suena(k === 's' ? 'sello' : 'papel'); if (!u || !anima()) return; if (k !== 's') return u.animate([{scale:1.18}, {scale:1}], {duration:150, easing:'ease-out'});
+  u.animate([{scale:1.9, opacity:0, easing:'ease-in'}, {scale:.93, opacity:1, offset:.45}, {scale:1, opacity:.78}], 260); if (cuelga(S.get(id))) pendulo(e, e.style.transform, 1.3, 520, 110);
+}
+
+/* ---------- sonidos: se arman en el momento, sin archivos; vienen apagados ---------- */
+let AU = null, RUIDO = null, SONIDOS = !!store('sonidos');
+function golpe(c, en, f, vol, dura){ const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(f, en); o.frequency.exponentialRampToValueAtTime(f * .55, en + dura); g.gain.setValueAtTime(0, en); g.gain.linearRampToValueAtTime(vol, en + .002); g.gain.exponentialRampToValueAtTime(.0001, en + dura); o.connect(g).connect(c.destination); o.start(en); o.stop(en + dura + .02); }
+function roce(c, en, f0, f1, q, vol, dura, sube = .3){
+  if (!RUIDO || RUIDO.sampleRate !== c.sampleRate){ RUIDO = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = RUIDO.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+  const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = RUIDO; s.loop = true; b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(f0, en); b.frequency.exponentialRampToValueAtTime(f1, en + dura);
+  g.gain.setValueAtTime(0, en); g.gain.linearRampToValueAtTime(vol, en + dura * sube); g.gain.exponentialRampToValueAtTime(.0001, en + dura); s.connect(b).connect(g).connect(c.destination); s.start(en, Math.random() * .8); s.stop(en + dura + .02);
+}
+const SON = {
+  chinche:(c, t) => { roce(c, t, 2600, 1500, 1.2, .1, .03, .05); golpe(c, t + .004, 210, .16, .07); },
+  papel:(c, t) => { roce(c, t, 1900, 4200, .8, .07, .16); roce(c, t + .11, 3800, 2100, .9, .05, .15, .2); },
+  cajon:(c, t) => { roce(c, t, 260, 420, 1.1, .2, .3, .5); golpe(c, t + .28, 125, .17, .12); roce(c, t + .28, 700, 400, 1, .06, .05, .05); },
+  bollo:(c, t) => { for (let i = 0; i < 6; i++) roce(c, t + i * .034 + Math.random() * .015, 1500 + Math.random() * 2600, 1200 + Math.random() * 1500, 1.6, .05 + Math.random() * .06, .03 + Math.random() * .03, .1); golpe(c, t + .62, 170, .06, .06); },
+  sello:(c, t) => { golpe(c, t + .1, 130, .26, .11); roce(c, t + .1, 1100, 500, 1, .1, .05, .05); roce(c, t + .22, 1500, 2300, 1.5, .02, .07, .3); },
+  /* la máquina: el tipo contra el papel y, atrás, la palanca; cada tecla un poco distinta */
+  tecla:(c, t) => { const v = .85 + Math.random() * .3; roce(c, t, 3300 * v, 1700 * v, 1.6, .13, .028, .05); golpe(c, t + .002, 330 * v, .08, .035); roce(c, t + .045, 1500 * v, 1100, 2, .025, .025, .1); },
+  espacio:(c, t) => { roce(c, t, 900, 500, 1.2, .1, .045, .05); golpe(c, t + .002, 150, .13, .06); },
+  borra:(c, t) => { roce(c, t, 1500, 900, 1.4, .07, .035, .1); },
+  renglon:(c, t) => { for (const [f, v] of [[2090, .045], [4180, .018]]){ const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + .55); o.connect(g).connect(c.destination); o.start(t); o.stop(t + .57); } roce(c, t + .06, 700, 1300, 1.3, .07, .2, .5); },
+  lapiz:(c, t) => { const v = .8 + Math.random() * .4; roce(c, t, 2700 * v, 3600 * v, 1.1, .035, .06 + Math.random() * .04, .4); },
+  cierra:(c, t) => { roce(c, t, 400, 240, 1.1, .17, .2, .4); golpe(c, t + .18, 105, .22, .14); }
+};
+function suena(k){ if (!SONIDOS) return; try{ AU ||= new AudioContext(); if (AU.state === 'suspended') AU.resume(); SON[k](AU, AU.currentTime + .005); }catch(e){ console.warn(e); } }
+function sonidos(){ SONIDOS = !SONIDOS; store('sonidos', SONIDOS ? 1 : 0); suena('chinche'); say(SONIDOS ? 'Sonidos prendidos' : 'Sonidos apagados'); }
+/* al escribir: a máquina suenan las letras de máquina; las notas y las letras a mano, a lápiz */
+let ultima = 0; document.addEventListener('input', e => {
+  if (!SONIDOS || !ED || !e.target.closest('.edita') || !/^(insertText|insertLineBreak|insertCompositionText|deleteContent)/.test(e.inputType || '')) return; const t = performance.now(); if (t - ultima < 28) return; ultima = t; const o = S.get(ED.id);
+  if (o.k !== 'c' || !['remington', 'olivetti'].includes(fontOf(o.font)[0])) return suena('lapiz');
+  suena(e.inputType.startsWith('delete') ? 'borra' : e.inputType === 'insertLineBreak' ? 'renglon' : e.data === ' ' ? 'espacio' : 'tecla');
+}, true);
