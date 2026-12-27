@@ -1,0 +1,34 @@
+# Publica la carpeta app/ tal cual en GitHub Pages. No hace nada mientras Pages esté apagado en el repo.
+name: Web
+
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/web.yml']
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: web
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+      - id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" >/dev/null 2>&1; then echo "on=1" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.pages.outputs.on
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: app
+      - if: steps.pages.outputs.on
+        uses: actions/deploy-pages@v4
