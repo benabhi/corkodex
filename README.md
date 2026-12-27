@@ -17,16 +17,14 @@ El instalador todavía no está firmado. Si Windows muestra «Windows protegió 
 Hay una sola pantalla: el corcho. Todo pasa ahí, sin vistas ni pestañas. Los límites son los del papel: una ficha tiene el tamaño que tiene, y ese límite ayuda a resumir.
 
 - **Una ficha que se estira**: nace mediana y, tirando de la esquina, pasa a chica o grande, las medidas de las de verdad (7,5 × 12,5, 10 × 15 y 12,5 × 20 cm). Si tiene algo escrito al dorso, se ve la punta doblada; tocándola se da vuelta. Se escribe directo sobre la ficha. La letra se achica sola, pero nunca por debajo de lo que se lee bien. Cuando una ficha se llena, podés seguir en otra unida con un hilo.
-- **Hilos y chinches.** Arrastrá desde la chinche hasta otra ficha para unirlas. Si soltás en el corcho vacío, nace una ficha ya atada. Cada hilo puede llevar flecha y un cartelito, que se desliza o se clava con su propia chinche para atarle otros hilos. Para llevar un hilo a otra chinche, tomalo cerca de la punta y arrastralo.
+- **Hilos y chinches.** Arrastrá desde la chinche hasta otra ficha para unirlas. Si soltás en el corcho vacío, nace una ficha ya atada. Cada hilo puede llevar flecha y un cartelito, que se desliza o se clava con su propia chinche para atarle otros hilos. Para llevar un hilo a otra chinche, tomalo cerca de la punta y arrastralo: un aro marca dónde se va a atar.
 - **Clips, cartones y cordeles** para juntar, agrupar y poner en orden. Para grupos grandes, un **recuadro de hilo** entre cuatro chinches, con cartones adentro.
-- **Notas adhesivas, fotos y PDF.** En las fotos se escribe en el marco, se recorta tirando de los bordes, sin perder el original, y se clavan chinches en un punto de la imagen, cada una con su nombre en un papelito si querés.
+- **Notas adhesivas, fotos y PDF.** En las fotos se escribe en el marco, se recorta tirando de los bordes, sin perder el original, y se clavan chinches en un punto de la imagen. Cada chinche puede tener su nombre en un papelito.
 - **Casetes.** Con la grabadora grabás tu voz o subís un audio, y queda en un casete clavado en el corcho. Se le escribe la etiqueta y se escucha ahí mismo. Con una chinche cuelga torcido; con dos queda derecho.
 - **Mapa** abajo a la izquierda, con la cantidad de fichas, fotos, documentos y casetes.
-- **Resaltar y dar formato.** Elegí un texto y aparece una barrita: negrita, cursiva, subrayado, cuatro resaltadores y un
-  comentario que se lee al pasar el mouse.
+- **Resaltar y dar formato.** Elegí un texto y aparece una barrita: negrita, cursiva, subrayado, cuatro resaltadores y un comentario que se lee al pasar el mouse.
 - **Leer PDF** con zoom, resaltar, comentar y hacer una ficha con lo que elegiste, unida al documento.
-- **Dibujar encima** de cartones y fotos: lápiz, líneas, flechas, formas, texto y resaltador. Doble clic en una foto la
-  abre en grande, con zoom, para dibujarla o recortarla. Con el cursor elegís lo dibujado para moverlo, girarlo o cambiarle el tamaño, y con la chinche marcás un punto para atarle hilos.
+- **Dibujar encima** de cartones y fotos: lápiz, líneas, flechas, formas, texto y resaltador. Doble clic en una foto la abre en grande, con zoom, para dibujarla o recortarla. Con el cursor elegís lo dibujado para moverlo, girarlo o cambiarle el tamaño, y con la chinche marcás un punto para atarle hilos.
 - **Block de notas** (`A`) para lo que todavía no es una ficha. Lo que elijas ahí se hace ficha con un botón.
 - **Papelera** en la repisa: arrastrás algo hasta ahí y se hace un bollo. Con un clic ves lo que tiraste y lo recuperás.
 - **Peso y sonidos**: lo que cuelga se balancea al soltarlo, la ficha gira para mostrar el dorso y, si prendés los sonidos en el menú, escribir suena a máquina o a lápiz.
@@ -37,6 +35,18 @@ Hay una sola pantalla: el corcho. Todo pasa ahí, sin vistas ni pestañas. Los l
 
 ![Escribir en una ficha](docs/escribir.jpg)
 
+### Fotos, chinches y dibujo
+
+Se dibuja directo sobre fotos y cartones. Las chinches marcan un punto, llevan su nombre y de ahí sale un hilo hacia cualquier ficha.
+
+![Un mapa con chinches, dibujos e hilos](docs/dibujar.jpg)
+
+### Marcas
+
+Banderitas, sellos, lápiz y más de trescientos adhesivos. Se arrastran hasta la ficha.
+
+![La caja de marcas](docs/marcas.jpg)
+
 ### Ficheros
 
 Una ficha está en el corcho o guardada en un fichero, nunca en los dos lados. Arrastrala al cajón para guardarla y afuera para sacarla; al pasar el mouse se levanta para que la ojees. Adentro las ordenás arrastrándolas, y las dividís con separadores de pestaña.
@@ -45,7 +55,7 @@ Una ficha está en el corcho o guardada en un fichero, nunca en los dos lados. A
 
 ### Un solo buscador
 
-Busca en el corcho, en los ficheros y adentro de los PDF. No hace falta escribir los acentos.
+Busca en el corcho, en los ficheros, en el block, en los nombres de las chinches y adentro de los PDF. No hace falta escribir los acentos.
 
 ![El buscador](docs/buscador.jpg)
 
