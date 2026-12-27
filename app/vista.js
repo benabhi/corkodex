@@ -75,7 +75,7 @@ function sync(){
   for (const [id, e] of EL) if (!keep.has(id)){ e.el.remove(); EL.delete(id); }
   threads(b); $('#hola').hidden = ITEMS.length > 0;
 }
-function tpath(t){ const [x, y] = anchor(S.get(t.a)), [u, v] = anchor(S.get(t.b)), d = Math.hypot(u - x, v - y), k = (t.slack ?? .5) * (d * .22 + 34) * 2, mx = (x + u) / 2, my = (y + v) / 2 + k; return {d:`M${x} ${y}Q${mx} ${my} ${u} ${v}`, m:[(x + 2 * mx + u) / 4, (y + 2 * my + v) / 4], bb:[Math.min(x, u), Math.min(y, v), Math.max(x, u), Math.max(y, v) + k], a:Math.atan2(v - y, u - x) * 180 / Math.PI}; }
+function tpath(t){ const [x, y] = anchor(S.get(t.a)), [u, v] = anchor(S.get(t.b)), d = Math.hypot(u - x, v - y), k = (t.slack ?? .5) * (d * .22 + 34) * 2, mx = (x + u) / 2, my = (y + v) / 2 + k, sale = (o, x, y) => { const l = Math.hypot(mx - x, my - y) || 1, r = o.k === 'n' ? Math.min(34 * l / (Math.abs(mx - x) || 1), 10 * l / (Math.abs(my - y) || 1), l / 2) : o.k === 'g' || o.k === 'l' ? 0 : 9; return `${x + (mx - x) * r / l} ${y + (my - y) * r / l}`; }; /* sale de abajo de la cabeza de la chinche, o de la cinta en las notas */ return {d:`M${sale(S.get(t.a), x, y)}Q${mx} ${my} ${sale(S.get(t.b), u, v)}`, m:[(x + 2 * mx + u) / 4, (y + 2 * my + v) / 4], bb:[Math.min(x, u), Math.min(y, v), Math.max(x, u), Math.max(y, v) + k], a:Math.atan2(v - y, u - x) * 180 / Math.PI}; }
 function threads(b, only){
   const keep = new Set();
   for (const t of THREADS){
