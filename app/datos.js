@@ -27,7 +27,7 @@ async function openStore(){
     (await idbTx('meta', 'readonly', s => s.get('dirty')) || []).forEach(id => G.dirty.add(id)); G.synced = await idbTx('meta', 'readonly', s => s.get('synced'));
   }catch(e){ console.warn('sin IndexedDB', e); G.idb = null; }
 }
-const touched = id => { G.dirty.add(id); window.onTouch?.(id); G.st !== 'local' && setSt('busy'); clearTimeout(G.t); G.t = setTimeout(flush, 250); };
+const touched = id => { G.dirty.add(id); window.onTouch?.(id); if (G.st !== 'err') setSt('busy'); clearTimeout(G.t); G.t = setTimeout(flush, 250); };
 let pend = new Set();
 async function flush(){
   clearTimeout(G.t); if (G.busy){ G.t = setTimeout(flush, 300); return; } G.busy = true;
@@ -40,9 +40,9 @@ async function flush(){
       await Promise.all([run(), run(), run(), run()]);
       if (G.idb) await idbTx('meta', 'readwrite', m => m.put([...G.dirty], 'dirty'));
       setSt(bad ? 'off' : 'ok'); if (bad) G.t = setTimeout(flush, 8000);
-    } else { for (const id of ids) G.dirty.delete(id); }
+    } else if (G.idb){ for (const id of ids) G.dirty.delete(id); setSt('ok'); } else setSt('err');
   }catch(e){ console.warn(e); if (!G.db) setSt('err'); }
-  G.busy = false; if (G.dirty.size && G.st !== 'off') G.t = setTimeout(flush, 250);
+  G.busy = false; if (G.dirty.size && G.st !== 'off' && (G.idb || G.db)) G.t = setTimeout(flush, G.st === 'err' ? 3000 : 250);
 }
 function setSt(s){ G.st = s; window.onSaved?.(s); }
 async function connect(changed){

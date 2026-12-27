@@ -1,5 +1,13 @@
 /* Corkodex y GitHub: lo que la sincronización lee y guarda en este equipo, y la ventana para conectarla.
    La clave y lo último que se sabe de GitHub van en una base aparte: no salen en las copias. */
+/* el renglón debajo del nombre: dice siempre dónde está guardado el corcho, con una luz. "Guardando…" se sostiene un momento para no parpadear al escribir */
+let quieto_ = 0, guardando = false;
+function estado(){
+  if (G.st === 'busy'){ guardando = true; clearTimeout(quieto_); quieto_ = 0; } else if (guardando && !quieto_) quieto_ = setTimeout(() => { guardando = false; quieto_ = 0; estado(); }, 500);
+  const g = nube?.estado(), [luz, t, d] = G.st === 'err' || (!G.idb && !G.db && window.ready) ? ['mal', 'No se está guardando', 'El navegador no deja guardar en este equipo. Bajá una copia con Ctrl+S para no perder nada.']
+    : g && g[0] === 'mal' ? g : guardando ? ['va', 'Guardando…', ''] : g || (G.db ? ['ok', 'Guardado en tu cuenta', ''] : ['ok', 'Guardado en este equipo', nube ? 'GitHub no está conectado. Es opcional: está en este menú.' : '']);
+  const s = $('#logo small'); if (s.textContent !== t) s.textContent = t; s.className = luz; s.title = d || '';
+}
 const nube = (() => {
   if (window.claude) return null;
   let db = null, mine = false, ready_ = null; const FS = new Map(), KS = new Map(); /* archivos: id → {sha, up}; de qué tipo era cada cosa, para cuando se borra */
@@ -22,8 +30,9 @@ const nube = (() => {
     changed(){ FIT.clear(); repaint(); }, state(){ pintar(); }, active:() => mine
   };
   const E = nubeGitHub(host);
-  const TX = () => { const n = E.pending(); return {ok:'Todo en GitHub', wait:n === 1 ? '1 cambio por subir' : `${n} cambios por subir`, push:'Subiendo…', off:'Sin conexión', bad:'Revisar GitHub'}[E.state]; };
-  const pintar = () => { const s = $('#logo small'); s.textContent = E.cfg && TX() || APP; s.classList.toggle('mal', !!E.cfg && E.state === 'bad'); s.title = E.cfg ? E.detail || '' : ''; const n = $('#ghAhora'); if (n) n.textContent = E.detail || TX() || ''; };
+  const TX = () => { const n = E.pending(); return {ok:'Guardado en GitHub', wait:n === 1 ? '1 cambio por subir' : `${n} cambios por subir`, push:'Subiendo a GitHub…', off:'Sin conexión a GitHub', bad:'Revisar GitHub'}[E.state]; };
+  const LUZ = {ok:'ok', wait:'va', push:'va', off:'va', bad:'mal'};
+  const pintar = () => { estado(); const n = $('#ghAhora'); if (n) n.textContent = E.detail || TX() || ''; };
   /* cada cambio de acá pasa por este aviso; sincroniza una sola pestaña */
   window.onTouch = id => { if (!mine) return; const o = S.get(id), k = o?.k || KS.get(id); if (!k) return; KS.set(id, k); E.local([[k + ':' + id, o || null]]); if (o?.k === 'f' && o.file.id.startsWith('local-') && !FS.get(o.file.id)?.up) E.addFile(o.file.id); };
   const arrancar = async () => { await abrir(); await E.load(); mine = true; pintar(); E.go(); };
@@ -54,5 +63,5 @@ const nube = (() => {
   }
   /* abrir otro corcho con este conectado lo reemplazaría en GitHub: primero se desconecta */
   async function soltar(){ if (!E.cfg) return true; if (!await confirm_('Este corcho está en GitHub', 'Para pasar a otro, primero se desconecta. En GitHub queda como está, y podés volver a conectarlo cuando quieras.', [['Cancelar', ''], ['Desconectar y seguir', 'si', 1]])) return false; if (E.pending()) await E.sync(); if (E.pending() && !await confirm_('Hay cambios sin subir', 'No pude llegar a GitHub. Si seguís, esos cambios quedan solo en este equipo, en «Volver al anterior».', [['Cancelar', ''], ['Seguir igual', 'si', 1]])) return false; await E.disconnect(); return true; }
-  return {E, ventana, soltar, arrancar:async () => { await turno; await arrancar(); }, archivo:async (id, type) => { const b = E.cfg && await E.getFile(id).catch(() => null); if (!b) return null; const f = new Blob([b], {type}); if (G.idb) await idbTx('blob', 'readwrite', s => s.put(f, id)); await host.setFile(id, {up:true}); return f; }};
+  return {E, ventana, estado:() => E.cfg && TX() ? [LUZ[E.state], TX(), E.detail || (E.state === 'ok' ? 'Conectado a ' + E.cfg.repo : 'Lo tuyo ya está guardado en este equipo.')] : null, soltar, arrancar:async () => { await turno; await arrancar(); }, archivo:async (id, type) => { const b = E.cfg && await E.getFile(id).catch(() => null); if (!b) return null; const f = new Blob([b], {type}); if (G.idb) await idbTx('blob', 'readwrite', s => s.put(f, id)); await host.setFile(id, {up:true}); return f; }};
 })();
