@@ -54,10 +54,16 @@ function markHtml(m, i){
 }
 const cardVars = o => { const f = fit(FLIP.has(o.id) ? o.back : o.text, o.size, o.font, FLIP.has(o.id)); return `--c:${PAPER[o.paper] || PAPER.blanca};--ink:${INK[o.ink] || INK.negra};--ff:${fontOf(o.font)[2]};--l:${f.lh}px;--fs:${f.fs}px;`; };
 const BROCHE = '<svg class="broche" viewBox="0 0 17 58" aria-hidden="true"><rect x="2.500" y="3" width="14" height="55" rx="2.500" fill="#0005"/><path d="M1 2Q1 0 3 0H7.900V58H4.500Q2 58 2 54L1 30Z" fill="#ddb479"/><path d="M16 2Q16 0 14 0H9.100V58H12.500Q15 58 15 54L16 30Z" fill="#c2915a"/><path d="M3 2V54" stroke="#f2d5a2" stroke-width="1.200" opacity=".7"/><path d="M8.500 0V58" stroke="#5b3b19" stroke-width=".9"/><path d="M1.500 21H15.500M1.500 23.500H15.500M1.500 26H15.500" stroke="#83888d" stroke-width="1.700"/><path d="M1.500 20.500H15.500" stroke="#dfe3e6" stroke-width=".7"/></svg>';
+/* el texto con sus marcas */
+function rico(t, l){
+  if (!l?.length) return esc(t); const c = [...new Set([0, t.length, ...l.flatMap(m => [Math.min(m.a, t.length), Math.min(m.b, t.length)])])].sort((a, b) => a - b); let r = '';
+  for (let i = 0; i < c.length - 1; i++){ const a = c[i], b = c[i + 1], q = l.filter(m => m.a <= a && m.b >= b); if (!q.length){ r += esc(t.slice(a, b)); continue; } const h = q.find(m => m.t === 'r'); r += `<span class="m ${q.map(m => 'm' + m.t).join(' ')}${h?.v && h.b === b ? ' fin' : ''}"${h ? ` style="--m:${RESALTA[h.c] || RESALTA.amarillo}"${h.v ? ` data-v="${esc(h.v)}"` : ''}` : ''}>${esc(t.slice(a, b))}</span>`; }
+  return r;
+}
 const gist = o => o.title || o.text.trim().slice(0, 70);
 function cardHtml(o, r){
   const b = FLIP.has(o.id), t = b ? o.back : o.text, top = r === 0;
-  return `<div class="ru"></div><div class="ti${o.title ? '' : ' vacia'}" data-ph="Título" style="font-size:${fitTitle(o.title, o.size, o.font)}px">${esc(o.title)}</div><div class="tx${t ? '' : ' vacia'}" data-ph="${b ? 'Dorso' : 'Escribí…'}">${esc(t)}</div><div class="lejos">${esc(gist(o))}</div>`
+  return `<div class="ru"></div><div class="ti${o.title ? '' : ' vacia'}" data-ph="Título" style="font-size:${fitTitle(o.title, o.size, o.font)}px">${esc(o.title)}</div><div class="tx${t ? '' : ' vacia'}" data-ph="${b ? 'Dorso' : 'Escribí…'}">${rico(t, b ? o.mb : o.mt)}</div><div class="lejos">${esc(gist(o))}</div>`
     + (b ? '' : o.mk.map(markHtml).join('')) + (!top ? '' : hangs(o) ? BROCHE : `<button class="pin" tabindex="-1" aria-label="Chinche: arrastrá para atar un hilo" style="--p:${HILO[o.pc] || HILO.roja}"></button>`) + (top && o.clip && CLIPS.has(o.clip) ? `<button class="clip" tabindex="-1" title="Pasar a la siguiente de ${CLIPS.get(o.clip).length}" aria-label="Pasar a la ficha siguiente">${CLIPSVG}</button>` : '');
 }
 /* cada foto lleva sus cintas a su manera, siempre la misma: dos esquinas cruzadas, las dos de arriba o una sola al medio */
@@ -67,7 +73,7 @@ const sujeta = o => conCinta(o) ? o.k === 'f' && esFoto(o) ? cintas(o) : `<i cla
 function build(o, r){
   let e;
   if (o.k === 'c'){ e = mk('it fi', cardHtml(o, r)); e.style.cssText = cardVars(o); if (FLIP.has(o.id)) e.classList.add('dorso'); if (r) e.classList.add('debajo'); }
-  else if (o.k === 'n'){ const f = fitNote(o.text); e = mk('it nota', `${sujeta(o)}<div class="tx" style="font-size:${f.fs}px;line-height:${f.lh}px">${esc(o.text)}</div>`); e.style.setProperty('--c', NOTA[o.color] || NOTA.amarilla); }
+  else if (o.k === 'n'){ const f = fitNote(o.text); e = mk('it nota', `${sujeta(o)}<div class="tx" style="font-size:${f.fs}px;line-height:${f.lh}px">${rico(o.text, o.mt)}</div>`); e.style.setProperty('--c', NOTA[o.color] || NOTA.amarilla); }
   else if (o.k === 'g'){ e = mk('it carton', `<div class="nom">${esc(o.name)}</div>` + [[14, 14], [0, 14, 1], [14, 0, 0, 1], [0, 0, 1, 1]].map(([x, y, a, b]) => `<i class="esq" style="${a ? 'right' : 'left'}:8px;${b ? 'bottom' : 'top'}:8px"></i>`).join('') + '<button class="rz" tabindex="-1" aria-label="Cambiar tamaño"></button>'); e.dataset.m = o.mat || 'kraft'; e.insertAdjacentHTML('afterbegin', tinta(o)); }
   else if (o.k === 'l'){ const s = sag(o.w) * 2, d = `M0 0Q${o.w / 2} ${s} ${o.w} 0`; e = mk('it cordel', `<svg width="1" height="1"><path d="${d}" transform="translate(2 8)" fill="none" stroke="#0005" stroke-width="5"/><path d="${d}" fill="none" stroke="#6d5128" stroke-width="5.6"/><path d="${d}" fill="none" stroke="#c9a468" stroke-width="4"/><path d="${d}" fill="none" stroke="#f0d8a6" stroke-width="1.7" stroke-dasharray="3.4 4.6"/><path class="h" d="${d}" fill="none" stroke="#0000" stroke-width="26"/></svg><button class="clavo" tabindex="-1" data-e="a" style="left:0;top:0"></button><button class="clavo" tabindex="-1" data-e="b" style="left:${o.w}px;top:0"></button>${o.name ? `<div class="nom">${esc(o.name)}</div>` : ''}${COLG.has(o.id) ? '' : `<div class="hueco" style="left:${o.w / 2 - 150}px;top:${sag(o.w) + HANG}px;width:300px;height:180px">${BROCHE}<span>Colgá acá<br>la primera ficha</span></div>`}`); }
   else { const t = o.file.type; if (t.startsWith('audio')){ e = mk('it cinta-a', `<b>${esc(o.file.name || 'Audio')}</b><audio controls preload="none"></audio>`); blobUrl(o.file.id).then(u => e.querySelector('audio').src = u).catch(() => {}); }
