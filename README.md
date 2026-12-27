@@ -19,8 +19,9 @@ Hay una sola pantalla: el corcho. Todo pasa ahí, sin vistas ni pestañas. Los l
 - **Una ficha que se estira**: nace mediana y, tirando de la esquina, pasa a chica o grande, las medidas de las de verdad (7,5 × 12,5, 10 × 15 y 12,5 × 20 cm). Si tiene algo escrito al dorso, se ve la punta doblada; tocándola se da vuelta. Se escribe directo sobre la ficha. La letra se achica sola, pero nunca por debajo de lo que se lee bien. Cuando una ficha se llena, podés seguir en otra unida con un hilo.
 - **Hilos y chinches.** Arrastrá desde la chinche hasta otra ficha para unirlas. Si soltás en el corcho vacío, nace una ficha ya atada. Cada hilo puede llevar flecha y un cartelito, que se desliza o se clava con su propia chinche para atarle otros hilos. Para llevar un hilo a otra chinche, tomalo cerca de la punta y arrastralo.
 - **Clips, cartones y cordeles** para juntar, agrupar y poner en orden. Para grupos grandes, un **recuadro de hilo** entre cuatro chinches, con cartones adentro.
-- **Notas adhesivas, fotos, PDF y audios.** En las fotos se escribe en el marco, se recorta tirando de los bordes, sin perder el original, y se clavan chinches en un punto de la imagen.
-- **Mapa** abajo a la izquierda, con la cantidad de fichas, fotos y documentos.
+- **Notas adhesivas, fotos y PDF.** En las fotos se escribe en el marco, se recorta tirando de los bordes, sin perder el original, y se clavan chinches en un punto de la imagen.
+- **Casetes.** Con la grabadora grabás tu voz o subís un audio, y queda en un casete clavado en el corcho. Se le escribe la etiqueta y se escucha ahí mismo. Con una chinche cuelga torcido; con dos queda derecho.
+- **Mapa** abajo a la izquierda, con la cantidad de fichas, fotos, documentos y casetes.
 - **Resaltar y dar formato.** Elegí un texto y aparece una barrita: negrita, cursiva, subrayado, cuatro resaltadores y un
   comentario que se lee al pasar el mouse.
 - **Leer PDF** con zoom, resaltar, comentar y hacer una ficha con lo que elegiste, unida al documento.
@@ -47,6 +48,12 @@ Una ficha está en el corcho o guardada en un fichero, nunca en los dos lados. A
 Busca en el corcho, en los ficheros y adentro de los PDF. No hace falta escribir los acentos.
 
 ![El buscador](docs/buscador.jpg)
+
+### En el celular y la tablet
+
+La misma página se acomoda a la pantalla. En el celular, la repisa agrupa las herramientas en bandejas: tocás una herramienta para usarla o la arrastrás hasta el corcho. Con dos dedos te acercás y te alejás, y dejando el dedo apretado aparece el menú.
+
+<p align="center"><img src="docs/celular.jpg" height="520" alt="Corkodex en un celular"> <img src="docs/tablet.jpg" height="520" alt="Corkodex en una tablet"></p>
 
 ## Tus datos
 
@@ -80,6 +87,7 @@ npx @tauri-apps/cli@2 build        # armar el instalador (en Windows)
 npm i --no-save playwright && npx playwright install chromium
 node test/corcho.js                # probar todo
 node test/hilos.js                 # recuadros, nudos, PDF y papelera
+node test/celular.js               # celular, tablet, grabadora y casetes, con toques
 node test/nube.js                  # probar la sincronización con un GitHub de mentira
 node test/fotos.js                 # rehacer las imágenes de este README
 ```

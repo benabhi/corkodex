@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Corkodex</title>
 <meta name="claude:search" content="Corkodex: una pizarra de corcho infinita para pensar con fichas de cartulina en tres tamaños. Se escribe directo sobre cada ficha, se unen con hilos y chinches, se juntan con clips y se guardan en ficheros de madera. Tiene notas adhesivas, cartones, cordeles, fotos y PDF y un buscador.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="icon" href="img/icono.png">
 <link rel="stylesheet" href="app.css">
 </head>
@@ -37,6 +37,7 @@
   <i class="estira" title="Agrandar o achicar"></i>
 </aside>
 <nav id="rep" class="wood" aria-label="Repisa"><div id="obj"></div><div id="cajs"></div><button id="tacho" title="Papelera: soltá algo acá para tirarlo, o tocala para ver lo que hay" aria-label="Papelera"><img src="img/papelera.webp" alt="" draggable="false"></button></nav>
+<section id="grab" hidden aria-label="Grabadora"><img src="img/grabadora.webp" alt="" draggable="false"><button class="roja" title="Grabar o parar" aria-label="Grabar o parar"></button><div class="hoja2 wood"></div></section>
 <div id="toast" class="wood" role="status" hidden></div>
 <input id="fin" type="file" hidden multiple>
 <div id="med" aria-hidden="true"></div>
@@ -51,6 +52,7 @@
 <script src="block.js"></script>
 <script src="github.js"></script>
 <script src="nube.js"></script>
+<script src="grabadora.js"></script>
 <script src="muebles.js"></script><script src="version.js"></script>
 </body>
 </html>

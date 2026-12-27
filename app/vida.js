@@ -11,7 +11,7 @@ const cuelga = o => o && 'cnf'.includes(o.k) && !conCinta(o) && ED?.id !== o.id;
 /* v: velocidad de la mano al soltar, en píxeles por milisegundo; hacia ese lado sigue de largo el papel */
 function mecer(ids, v = 0){
   if (QUIETO.matches || V.s < LEJOS || ids.length > 24) return; const f = Math.min(1, Math.abs(v) / 1.6), g = (v > 0 ? -1 : 1) * (1.5 + 4 * f), ya = new Set(ids), sogas = new Set();
-  for (const id of ids){ const o = S.get(id), e = EL.get(id)?.el; if (!e || !cuelga(o)) continue; clavar(e); pendulo(e, e.style.transform, g * Math.min(1, 300 / dim(o)[0]), 1150); if (o.line) sogas.add(o.line); }
+  for (const id of ids){ const o = S.get(id), e = EL.get(id)?.el; if (!e || !cuelga(o)) continue; if (esAudio(o)){ const c = e.querySelector('.cas'); if (cae(o)) pendulo(c, c.style.transform, g * 2, 1300); continue; } clavar(e); pendulo(e, e.style.transform, g * Math.min(1, 300 / dim(o)[0]), 1150); if (o.line) sogas.add(o.line); }
   /* lo demás que cuelga del mismo cordel acusa el tirón, menos cuanto más lejos está */
   for (const l of sogas){ const x = Math.min(...ids.map(i => S.get(i)).filter(o => o?.line === l).map(o => o.x)); for (const o of ITEMS) if (o.line === l && !ya.has(o.id) && EL.has(o.id)){ const d = Math.abs(o.x - x), e = EL.get(o.id).el; pendulo(e, e.style.transform, -g * .5 / (1 + d / 700), 950, Math.min(240, d / 5)); } }
   for (const t of THREADS) if (ya.has(t.a) || ya.has(t.b) || ya.has(t.id)) mecerCartel(t.id, g * 2);
@@ -80,7 +80,7 @@ const SON = {
   lapiz:(c, t) => { const v = .8 + Math.random() * .4; roce(c, t, 2700 * v, 3600 * v, 1.1, .035, .06 + Math.random() * .04, .4); },
   cierra:(c, t) => { roce(c, t, 400, 240, 1.1, .17, .2, .4); golpe(c, t + .18, 105, .22, .14); }
 };
-function suena(k){ if (!SONIDOS) return; try{ AU ||= new AudioContext(); if (AU.state === 'suspended') AU.resume(); SON[k](AU, AU.currentTime + .005); }catch(e){ console.warn(e); } }
+function suena(k){ if (!SONIDOS || REC) return; /* los ruiditos no entran en la grabación */ try{ AU ||= new AudioContext(); if (AU.state === 'suspended') AU.resume(); SON[k](AU, AU.currentTime + .005); }catch(e){ console.warn(e); } }
 function sonidos(){ SONIDOS = !SONIDOS; store('sonidos', SONIDOS ? 1 : 0); suena('chinche'); say(SONIDOS ? 'Sonidos prendidos' : 'Sonidos apagados'); }
 /* al escribir: a máquina suenan las letras de máquina; las notas y las letras a mano, a lápiz */
 let ultima = 0; document.addEventListener('input', e => {

@@ -80,6 +80,7 @@ function edit(id, cx, cy, isNew){
   const o = live(id); if (!o || ED?.id === id && o.k !== 'c') return; endEdit(); if (o.k === 't'){ SEL.clear(); ED = {id, k:'t', orig:o}; TH.get(id)?.g.remove(); TH.get(id)?.tag?.remove(); TH.delete(id); sync(); const g = TH.get(id)?.tag; if (!g){ ED = null; return; } return nameIn(g.querySelector('span'), o, 'label', 'Etiqueta', 80); }
   if (!placed(o)) return; let e = EL.get(id); if (!e){ flyItem(id, false); setTimeout(() => EL.get(id) && edit(id, undefined, undefined, isNew), 420); return; }
   if (o.k === 'g' || o.k === 'l'){ ED = {id, k:o.k, orig:o}; let n = e.el.querySelector('.nom'); if (!n) e.el.append(n = mk('nom')); n.innerHTML = ''; return nameIn(n, o, 'name', 'Nombre', 60, 1); }
+  if (esAudio(o)){ ED = {id, k:'f', orig:o}; return nameIn(e.el.querySelector('.etq'), {txt:rotulo(o)}, 'txt', 'Etiqueta del casete', 60); }
   if (esFoto(o)){ if (!o.pol) return; ED = {id, k:'f', orig:o}; return nameIn(e.el.querySelector('.pie'), o, 'txt', 'Escribí en el marco', 60); }
   if (o.k !== 'c' && o.k !== 'n') return;
   let c = 1e9, title = false; if (cx !== undefined){ const r = document.caretRangeFromPoint?.(cx, cy) || (p => p && {startContainer:p.offsetNode, startOffset:p.offset})(document.caretPositionFromPoint?.(cx, cy)), t = at(cx, cy)[0]; title = !!t?.closest('.ti'); if (r && e.el.contains(r.startContainer) && r.startContainer.nodeType === 3) c = r.startOffset; }
@@ -137,9 +138,9 @@ window.onView = () => { if (ED?.k === 'c') tools(); };
 const PT = new Map(); let G1 = null, HIL = null, lastTap = null, lastXY = null;
 /* dónde cae la punta de un hilo: una pieza, o el cartelito de otro hilo */
 const destino = (cx, cy, skip) => { for (const e of at(cx, cy)){ const t = e.closest?.('.tag'); if (t && !skip?.has(t.dataset.id)) return t.dataset.id; } return idAt(cx, cy, skip); };
-const pinAt = (cx, cy, id) => { for (const e of at(cx, cy)){ const p = e.closest?.('.pin[data-p],.esq[data-p]'); if (p && p.closest('.it')?.dataset.id === id) return p.dataset.p; } const o = S.get(id); return o?.k === 'g' ? cercana(o, toWorld(cx, cy)) : ''; };
+const pinAt = (cx, cy, id) => { for (const e of at(cx, cy)){ const p = e.closest?.('.pin[data-p],.esq[data-p]'); if (p && p.closest('.it')?.dataset.id === id) return p.dataset.p; } const o = S.get(id); return o && (o.k === 'g' || esAudio(o)) ? cercana(o, toWorld(cx, cy)) : ''; };
 /* al pasar sobre un cartón, la punta del hilo salta a la chinche donde va a quedar */
-const imanta = (cx, cy, to) => S.get(to)?.k === 'g' ? anchor(S.get(to), pinAt(cx, cy, to)) : null;
+const imanta = (cx, cy, to) => S.get(to) && (S.get(to).k === 'g' || esAudio(S.get(to))) ? anchor(S.get(to), pinAt(cx, cy, to)) : null;
 function hilo(from, p){ HIL = {a:from || null, p:p || ''}; mesa.classList.add('hilando'); $('.ob[data-o=t]')?.classList.add('on'); say(from ? 'Tocá la otra punta del hilo' : 'Tocá dos cosas para unirlas con un hilo', 'Dejar', hiloOff, 9000); }
 function hiloOff(){ HIL = null; mesa.classList.remove('hilando'); $('.ob[data-o=t]')?.classList.remove('on'); $('#aire').innerHTML = ''; $('#toast').hidden = true; }
 function hiloTap(id, p){ if (!id || !'cnfgt'.includes(S.get(id)?.k) || S.get(id).k === 't' && !conTag(S.get(id))) return hiloOff(); if (!HIL.a){ HIL.a = id; HIL.p = p; say('Ahora tocá la otra punta', 'Dejar', hiloOff, 9000); } else { const {a, p:ap} = HIL; hiloOff(); tie(a, id, ap, p); } }
@@ -233,12 +234,15 @@ function up_(e){
   cancelG();
 }
 mesa.addEventListener('pointerup', up_); mesa.addEventListener('pointercancel', up_);
+/* la marca elegida con el dedo, que espera la ficha */
+let ARMA = null;
 function tap(g, e){
+  if (ARMA){ const m = ARMA; ARMA = null; $('#toast').hidden = true; return dropMark(m, g.x, g.y); }
   const id = g.id, o = S.get(id), dbl = lastTap && e.timeStamp - lastTap.t < 380 && lastTap.id === id && Math.hypot(lastTap.x - g.x, lastTap.y - g.y) < 14; lastTap = dbl ? null : {t:e.timeStamp, id, x:g.x, y:g.y}; if (g.on === 'pan' && e.button === 1) return; if (g.on === 'cand') return act(() => juntas(id).forEach(i => up(i, {fijo:0})));
   if (o?.k === 'c' && g.on === 'talla') return; if (o?.k === 'c' && !HIL && !g.shift && g.t.closest('.oreja')){ lastTap = null; return voltear(id); }
-  if (HIL) return hiloTap(id, pinAt(g.x, g.y, id)); if (o?.k === 't' && g.t.closest('.fle') && !g.shift && !proj().fijo){ lastTap = null; return act(() => up(id, {arrow:o.arrow % 3 + 1})); } if (g.on === 'hilo') return hilo(id, g.pin); if (o?.pol && g.t.closest('.pie') && !g.shift) return edit(id); if (g.on === 'clip') return clipNext(o.clip); if (o?.k === 'c' && !g.shift && rank(o)) return clipTo(id); if (performance.now() - pasada < 420) return;
+  if (HIL) return hiloTap(id, pinAt(g.x, g.y, id)); if (o && esAudio(o) && !g.shift && g.on === 'mover'){ const h = g.t.closest('.cubo'); lastTap = null; if (g.t.closest('.tecla')) return escuchar(id); if (g.t.closest('.pro')){ const q = g.t.closest('.pro').children[1], r = q.getBoundingClientRect(), a = cae(o) * Math.PI / 180, d = (g.x - r.x - r.width / 2) * Math.cos(a) + (g.y - r.y - r.height / 2) * Math.sin(a); return escuchar(id, lim01(.5 + d / (q.offsetWidth * V.s))); } if (h && !quieto(o)) return otroClavo(id, h.dataset.h); return g.t.closest('.etq') || dbl ? edit(id) : select([id]); } if (o?.k === 't' && g.t.closest('.fle') && !g.shift && !proj().fijo){ lastTap = null; return act(() => up(id, {arrow:o.arrow % 3 + 1})); } if (g.on === 'hilo') return hilo(id, g.pin); if (o?.pol && g.t.closest('.pie') && !g.shift) return edit(id); if (g.on === 'clip') return clipNext(o.clip); if (o?.k === 'c' && !g.shift && rank(o)) return clipTo(id); if (performance.now() - pasada < 420) return;
   if (id && g.shift){ SEL.has(id) ? SEL.delete(id) : SEL.add(id); return sync(); }
-  if (dbl && id && !o.fijo && (o.k === 'g' || o.k === 'f')){ const i = trazoEn(id, g.x, g.y); if (i >= 0 && (o.k === 'g' || o.ink[i].k === 't')) return dibujar(id, null, i); }
+  if (dbl && id && !o.fijo && !deHilo(o) && (o.k === 'g' || o.k === 'f')){ const i = trazoEn(id, g.x, g.y); if (i >= 0 && (o.k === 'g' || o.ink[i].k === 't')) return dibujar(id, null, i); }
   if (!id || (o.k === 'g' && dbl && !g.t.closest('.nom'))){ if (SEL.size) select([]); if (dbl){ const c = make('c', ...toWorld(g.x, g.y), 2); edit(c, undefined, undefined, true); } return; }
   if (o.k === 'c' || o.k === 'n') return edit(id, g.x, g.y); if (dbl){ if (o.k === 'f') return seeFile(o); return edit(id); } if (o.k === 'g' && g.t.closest('.nom') && g.was) return edit(id); select([id]);
 }
@@ -258,7 +262,7 @@ function lift(e, html, w, h, drop, click, k = V.s, sobre){
 async function addFiles(fs, x, y){
   let n = 0; if (x === undefined) [x, y] = middle();
   for (const f of fs){ const im = f.type.startsWith('image/'), pdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name), au = f.type.startsWith('audio/'); if (!im && !pdf && !au){ say(`«${f.name}» no se puede poner: van fotos, PDF y audios`); continue; } say(`Guardando ${f.name || 'la foto'}…`);
-    try{ let b = f, w, h, type = pdf ? 'application/pdf' : f.type, extra = {}; if (im){ const r = await shrink(f); b = r.b; type = b.type; const k = Math.min(1, 380 / Math.max(r.w, r.h)); w = rnd(r.w * k) + 18; h = rnd(r.h * k) + 51; } else if (pdf){ w = 210; h = 306; const p = await readPdf(f); extra = p.meta; const r = p.w / p.h; h = rnd((w - 18) / r) + 37; } else { w = 290; h = 92; }
+    try{ let b = f, w, h, type = pdf ? 'application/pdf' : f.type, extra = {}; if (im){ const r = await shrink(f); b = r.b; type = b.type; const k = Math.min(1, 380 / Math.max(r.w, r.h)); w = rnd(r.w * k) + 18; h = rnd(r.h * k) + 51; } else if (pdf){ w = 210; h = 306; const p = await readPdf(f); extra = p.meta; const r = p.w / p.h; h = rnd((w - 18) / r) + 37; } else { const id = await saveBlob(f), nom = f.name || 'Audio'; nuevoCasete({id, type, name:nom.slice(0, 120), s:await cuantoDura(f)}, x + n * 40, y + n * 40); n++; $('#toast').hidden = true; continue; }
       const id = await saveBlob(b); const o = {id:uid('f'), k:'f', file:{id, type, name:f.name || '', ...(pdf && extra)}, ...(im && {pol:1, txt:'', hold:'cinta'}), x:rnd(x - w / 2 + n * 40), y:rnd(y - h / 2 + n * 40), w, h, z:++topZ, pc:'roja', created:now()}; act(() => put(o)); n++; $('#toast').hidden = true; }catch(e){ console.warn(e); say(`No pude guardar «${f.name || 'la foto'}»`); } }
 }
 async function shrink(f){ const im = await createImageBitmap(f), k = Math.min(1, 1600 / Math.max(im.width, im.height)), w = rnd(im.width * k), h = rnd(im.height * k); if (k === 1 && f.size < 4e5 && /png|jpe?g|webp/.test(f.type)) return {b:f, w, h}; const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h); const b = await new Promise(r => c.toBlob(r, 'image/webp', .86)); return {b:b.type === 'image/webp' ? b : await new Promise(r => c.toBlob(r, 'image/jpeg', .86)), w, h}; }
