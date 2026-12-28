@@ -5,7 +5,7 @@ const mk = (cls, html = '', tag = 'div') => { const e = document.createElement(t
 const mesa = $('#mesa'), W = $('#w'), LI = $('#li'), LG = $('#lg'), LT = $('#lt'), HS = $('#hilos'), fondo = $('#fondo'), NS = 'http://www.w3.org/2000/svg';
 const V = {x:0, y:0, s:1}, SMIN = .1, SMAX = 2, SEL = new Set(), FLIP = new Set(), EL = new Map(), TH = new Map();
 let MOV = null, MT = null, ED = null, ITEMS = [], THREADS = [], CLIPS = new Map(), topZ = 1;
-const store = (k, v) => { try{ if (v === undefined) return JSON.parse(localStorage.getItem('corcho-' + k)); localStorage.setItem('corcho-' + k, JSON.stringify(v)); }catch(e){ return null; } };
+const GUARDO = {}, store = (k, v) => { if (VER) return v === undefined ? GUARDO[k] ?? null : void (GUARDO[k] = v); try{ if (v === undefined) return JSON.parse(localStorage.getItem('corcho-' + k)); localStorage.setItem('corcho-' + k, JSON.stringify(v)); }catch(e){ return null; } };
 
 let TALLA = null; /* la ficha que se está estirando, y en qué tamaño va */
 const dim = o => o.k === 'c' ? SZ[TALLA?.id === o.id ? TALLA.n : o.size] : o.k === 'n' ? [o.w || 170, o.h || 170] : o.k === 'l' ? [o.w, 60] : esAudio(o) ? CAS : [o.w, o.h];
@@ -61,7 +61,7 @@ const alPin = o => o.k === 'f' && 'd3 d4'.includes(formaPdf(o)) && !conCinta(o) 
 const formaPdf = o => { if (!o.file.type.endsWith('pdf')) return ''; const n = +o.file.n || 1; return n > 120 ? 'd4' : n > 30 ? 'd3' : n > 1 ? 'd2' : 'd1'; };
 const CLIPSVG = '<svg width="26" height="70" viewBox="0 0 24 70" fill="none" stroke-linecap="round"><path d="M4 22V52a8 8 0 0 0 16 0V12a7 7 0 0 0-13 0V46a4.5 4.5 0 0 0 9 0V22" stroke="#6f757c" stroke-width="3.4"/><path d="M4 22V52a8 8 0 0 0 16 0V12a7 7 0 0 0-13 0V46a4.5 4.5 0 0 0 9 0V22" stroke="#e8edf2" stroke-width="1.5"/></svg>';
 const LAPIZ = {tilde:'<path d="M6 32L22 50 56 10"/>', cruz:'<path d="M10 10L52 52M52 9L11 53"/>', circulo:'<path d="M34 7C14 6 4 20 6 34s18 25 34 20 22-28 10-38S24 6 16 12"/>'};
-let stk = null; const needStk = () => stk ||= new Promise(r => { const s = document.createElement('script'); s.src = 'lib/adhesivos.js'; s.onload = () => { for (const [id, e] of EL) if (e.o.mk?.some(m => m.k === 'j')) e.o = {}; sync(); r(); }; s.onerror = r; document.head.append(s); });
+let stk = null; const needStk = () => stk ||= script('lib/adhesivos.js').then(() => { for (const [id, e] of EL) if (e.o.mk?.some(m => m.k === 'j')) e.o = {}; sync(); }, () => {});
 const FECHADO = /^\d{1,2} [A-Z]{3} \d{4}$/, NUMERADO = /^N\.º (\d+)$/;
 function markHtml(m, i){
   const at = `data-m="${i}" style="left:${(m.x * 100).toFixed(1)}%;top:${(m.y * 100).toFixed(1)}%;`;

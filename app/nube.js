@@ -15,7 +15,7 @@ async function guardarYa(){
   say('Guardado');
 }
 const nube = (() => {
-  if (window.claude) return null;
+  if (window.claude || VER) return null;
   let db = null, mine = false, ready_ = null; const FS = new Map(), KS = new Map(); /* archivos: id → {sha, up}; de qué tipo era cada cosa, para cuando se borra */
   const tx = (s, m, f) => new Promise((ok, no) => { const t = db.transaction(s, m), r = f(...[].concat(s).map(x => t.objectStore(x))); t.oncomplete = () => ok(r && 'result' in r ? r.result : undefined); t.onerror = t.onabort = () => no(t.error); });
   const key = o => o.k + ':' + o.id, enUso = () => [...new Set([...S.values()].filter(o => o.k === 'f' && o.file?.id?.startsWith('local-')).map(o => o.file.id))];

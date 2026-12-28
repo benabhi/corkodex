@@ -128,7 +128,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{
 .visor{overflow:auto;display:block;text-align:center;padding:64px 12px 40px;-webkit-user-select:text;user-select:text}.visor img{max-width:100%;max-height:calc(100dvh - 110px)}.visor canvas{display:block;margin:0 auto 14px;background:#fff;max-width:100%;box-shadow:0 4px 14px #000a}.visor .cerrar{position:fixed;right:16px;top:12px;color:#fff;background:#3a2113}
 #med{position:fixed;left:-9999px;top:0;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word}
 @media(max-width:760px){#cab{left:10px;top:10px}#logo{height:42px;max-width:calc(54vw - 30px);padding:0 24px 0 5px;gap:8px}#logo img{width:32px;height:32px}#logo small{position:absolute;left:29px;bottom:4px;font-size:0;gap:0}#logo small::before{width:9px;height:9px;outline:1.5px solid #2a1a10}#logo b{font-size:16.5px}#logo::after{top:16px;right:11px}#busca{right:10px;top:10px;width:min(200px,46vw)}#busca:focus-within{width:calc(100vw - 20px)}#busca kbd{display:none}#res{right:12px;top:58px}#rep{padding:0 8px;gap:8px}#obj{flex:1 1 55%}#cajs{flex:0 1 44%}.fr{width:112px}.ob{width:56px}#caj{right:0;height:calc(100dvh - var(--rep) - 62px)}#marcas{left:12px}}
-@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
 
 .far #hilos>g>path:nth-child(2){stroke-width:calc(2.2px / var(--s,1))}.far #hilos>g>path:nth-child(3){display:none}.far .tag{font-size:calc(9px / var(--s,1));line-height:1.1}.far .tag span{padding:max(20px,.95em) max(10px,.6em) max(9px,.45em)}
 .it .pin{left:50%;top:-3px}.it .broche{left:50%;top:0}.debajo>*{pointer-events:none}
@@ -359,3 +359,13 @@ body.dibujando:has(#pinceles.chica) #mapa{visibility:hidden}body.dibujando:has(#
 /* en cartones y recuadros el candado va al lado de la chinche de la esquina, no debajo */
 .carton>.cand{left:26px;z-index:6}.recuadro>.cand{pointer-events:auto}
 body.lleva,body.lleva *{cursor:grabbing!important}
+/* ---------- el archivo para mostrar: nada que cambie algo ---------- */
+.ver :is(#obj,#tacho,#hola,.fr.mas:not(.todos),.rz,.borde,.cand,.cubo,.sepa.bt,.corta_,.dib,#res .bt){display:none!important}
+.ver .fl:hover .hoja .bt{display:block}.ver #rep{justify-content:flex-end}.ver #rep:has(#cajs[hidden]){display:none}.ver .it{cursor:default}
+.leer{grid-auto-flow:row;align-content:center;gap:16px}.leer .pie_{display:flex;gap:10px}.leer .bt{color:#f3e6cf}
+.ver{--rep:66px}.ver:has(#cajs[hidden]){--rep:0px}
+/* ---------- teclado y lectores de pantalla ---------- */
+.voz{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#mesa:focus-visible::after{content:"";position:absolute;inset:3px 3px calc(var(--rep) + env(safe-area-inset-bottom) + 3px);border:2px solid #ffcf7a;border-radius:6px;pointer-events:none;z-index:5}
+.wood :focus-visible,.wood:focus-visible,#cajs :focus-visible,#tacho:focus-visible{outline-color:#ffcf7a}#busca:focus-within{outline:2px solid #ffcf7a;outline-offset:1px}#caj .lista:focus-visible{outline:2px solid #ffcf7a;outline-offset:-2px}#marcas .hond :focus-visible{outline-color:#2f62c4}
+.velo h3{margin:12px 0 6px;font:600 16px 'Zilla Slab';opacity:.8}.velo h3:first-child{margin-top:0}.velo .hoja:has(.atajos){width:min(900px,100%)}.atajos{columns:2;column-gap:34px}.atajos section{break-inside:avoid;margin-bottom:14px}.atajos .tab{grid-template-columns:minmax(118px,auto) 1fr;gap:5px 14px;line-height:1.3}@media(max-width:760px){.atajos{columns:1}}

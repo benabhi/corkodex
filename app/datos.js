@@ -2,7 +2,7 @@
    Cada cosa es un objeto suelto {id, k, updated, …}. k: c ficha, b fichero, n nota, g cartón, f foto/PDF/audio, l cordel, t hilo, s separador, h hoja del block, e adhesivo propio, p proyecto.
    Los objetos no se modifican: put() guarda uno nuevo, así el dibujo compara por referencia. */
 'use strict';
-const APP = 'Corkodex';
+const APP = 'Corkodex', VER = !!document.getElementById('corcho-datos'); /* VER: es el archivo para mostrar, no la app */
 const S = new Map(), now = () => Date.now(), uid = k => k + now().toString(36) + Math.random().toString(36).slice(2, 7);
 const SZ = {1:[300,180], 2:[360,240], 3:[480,300]}, SZN = {1:'Chica', 2:'Mediana', 3:'Grande'};
 const FONTS = [['remington','Remington',"'Courier Prime'",1], ['olivetti','Olivetti',"'Special Elite'",.98], ['birome','Birome','Kalam',1.02], ['lapiz','Lápiz','Caveat',1.3], ['prolija','Prolija',"'Patrick Hand'",1.12], ['apurada','Apurada',"'Reenie Beanie'",1.42], ['dibujo','Dibujo',"'Architects Daughter'",1], ['fibron','Fibrón',"'Permanent Marker'",.94]];
@@ -76,6 +76,9 @@ function act(f){ if (batch) return f(); batch = new Map(); let r; try{ r = f(); 
 function swing(from, to){ const b = from.pop(); if (!b) return false; const inv = new Map(); for (const [id, o] of b){ inv.set(id, S.get(id)); if (o) S.set(id, {...o, updated:Math.max(now(), (S.get(id)?.updated || 0) + 1)}); else S.delete(id); touched(id); } to.push(inv); window.repaint?.(); return true; }
 
 /* ---------- archivos: fotos, PDF y audios ---------- */
+/* suma un .js cuando hace falta; en el archivo para mostrar ya viene adentro */
+const enLibro = u => URL.createObjectURL(new Blob([document.querySelector(`[data-lib="${u}"]`)?.textContent || ''], {type:'text/javascript'}));
+const script = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = VER ? enLibro(u) : u; s.onload = ok; s.onerror = no; document.head.append(s); });
 async function saveBlob(b){
   if (G.as){ try{ return (await G.as.upload(b)).id; }catch(e){ console.warn(e); if (e?.code === 'unsupported_type') throw new Error(e.message); } }
   if (!G.idb) throw new Error('acá no se pueden guardar archivos'); const id = 'local-' + uid(''); await idbTx('blob', 'readwrite', s => s.put(b, id)); return id;

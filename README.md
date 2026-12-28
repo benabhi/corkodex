@@ -70,6 +70,8 @@ La misma página se acomoda a la pantalla. En las dos, la repisa agrupa las herr
 
 Todo queda en tu computadora. **Guardar una copia** arma un solo archivo `.zip` con el corcho, sus ficheros y sus fotos, y **Abrir…** lo vuelve a cargar. También abre los respaldos de DevilCards, sin modificarlos.
 
+**Guardar para mostrar…** arma una página `.html` de solo lectura para pasarle a alguien. Se abre con doble clic en cualquier navegador, sin instalar nada ni tener conexión: se recorre el corcho, se abren los ficheros, se busca, se ven las fotos y los PDF y se escuchan los casetes. El block y la papelera no van.
+
 ### El mismo corcho en la web y en Windows
 
 Es opcional. En el menú del logo, **Sincronizar con GitHub…** guarda el corcho en un repo privado tuyo. Hace falta el repo y una clave de GitHub que solo pueda escribir ahí; la ventana tiene los links para crear las dos cosas. Se sube solo, funciona sin conexión y, si cambiás lo mismo en dos equipos, combina los cambios sin perder texto. La clave queda en cada equipo y no va en las copias.
@@ -89,6 +91,13 @@ Es opcional. En el menú del logo, **Sincronizar con GitHub…** guarda el corch
 | `F11` · `Esc` | Pantalla completa, solo el corcho · salir |
 | `Ctrl F` · `Ctrl S` | Buscar · guardar ya |
 | `Ctrl Z` · `Ctrl Y` | Deshacer · rehacer |
+| `Ctrl A` · `Ctrl B` `I` `U` | Elegir todo · negrita, cursiva y subrayado |
+| `Enter` | Elegir lo más cercano, y después escribir o ver en grande |
+| `Tab` · `Mayús Tab` | Pasar a lo siguiente · a lo anterior |
+| Flechas | Mover lo elegido (con `Mayús`, de a poquito) o el corcho |
+| `Mayús F10` | Menú de lo elegido |
+
+Todo se puede hacer sin mouse, también adentro de un fichero abierto. La lista completa está en **Atajos**, en el menú del logo.
 
 ## Para desarrollar
 
@@ -101,6 +110,8 @@ npm i --no-save playwright && npx playwright install chromium
 node test/corcho.js                # probar todo
 node test/hilos.js                 # recuadros, nudos, PDF y papelera
 node test/celular.js               # celular, tablet, grabadora y casetes, con toques
+node test/teclado.js               # teclado, foco y lectores de pantalla
+node test/muestra.js               # la página de solo lectura
 node test/nube.js                  # probar la sincronización con un GitHub de mentira
 node test/fotos.js                 # rehacer las imágenes de este README
 ```
