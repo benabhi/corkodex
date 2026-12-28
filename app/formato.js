@@ -44,7 +44,7 @@ function comentar(){
 }
 function ubicarFmt(){
   if (!FMT || !ED?.ta) return; let [a, b] = eleccion(); const m = enCursor(); if (a === b && m) [a, b] = [m.a, m.b]; const w = document.createTreeWalker(ED.capa, 4), r = document.createRange(); let n, i = 0, puesto = false; while ((n = w.nextNode())){ const f = i + n.length; if (!puesto && a < f){ r.setStart(n, a - i); puesto = true; } if (puesto && b <= f){ r.setEnd(n, b - i); break; } i = f; }
-  const q = r.getBoundingClientRect(), h = FMT.offsetHeight, dedo = matchMedia('(pointer:coarse)').matches, abajo = dedo || q.top - h - 10 < 62; FMT.style.left = Math.max(8, Math.min(q.left + q.width / 2 - FMT.offsetWidth / 2, innerWidth - FMT.offsetWidth - 8)) + 'px'; FMT.style.top = Math.min(abajo ? q.bottom + (dedo ? 26 : 10) : q.top - h - 10, (window.visualViewport?.height || innerHeight) - h - 8) + 'px';
+  FMT.style.visibility = V.s < .5 ? 'hidden' : ''; const q = r.getBoundingClientRect(), h = FMT.offsetHeight, dedo = matchMedia('(pointer:coarse)').matches, abajo = dedo || q.top - h - 10 < 62; FMT.style.left = Math.max(8, Math.min(q.left + q.width / 2 - FMT.offsetWidth / 2, innerWidth - FMT.offsetWidth - 8)) + 'px'; FMT.style.top = Math.min(abajo ? q.bottom + (dedo ? 26 : 10) : q.top - h - 10, (window.visualViewport?.height || innerHeight) - h - 8) + 'px';
 }
 document.addEventListener('pointerdown', e => { apretado = true; verGlobo(null); if (FMT && ED?.ta && !FMT.contains(e.target) && e.target !== ED.ta){ FMT.remove(); FMT = null; } }, true);
 for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, e => { apretado = false; if (ED?.ta) setTimeout(() => barraFmt(e.target === ED?.ta)); }, true);

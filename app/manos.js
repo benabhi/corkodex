@@ -137,6 +137,8 @@ function tools(){
   if (ED.rest){ const big = sizeUp(o, ED.rest.full, ED.back), k = o.id + big; if (!s || s.dataset.k !== k){ s?.remove(); s = mk('wood'); s.id = 'sigue'; s.dataset.k = k; s.append(mk('', 'Se llenó la ficha.', 'span')); if (big){ const b = mk('bt', `Pasar a ${SZN[big].toLowerCase()}`, 'button'); b.onclick = () => { const r = ED.rest, bk = ED.back, id = o.id, l = correr(ED.mar, ED.last, r.full, ED.ta.selectionStart + r.full.length - ED.last.length); endEdit(); act(() => up(id, {size:big, [bk ? 'back' : 'text']:r.full, [bk ? 'mb' : 'mt']:l})); edit(id); }; s.append(b); } if (!ED.back){ const b = mk('bt', 'Seguir en otra', 'button'); b.onclick = goOn; s.append(b); } document.body.append(s); } } else { s?.remove(); s = null; }
   const r = EL.get(o.id)?.el.getBoundingClientRect(); if (!r) return; const side = innerWidth - r.right > 66, hh = h.offsetHeight; if (side || r.left > 66) h.style.cssText = `left:${side ? r.right + 12 : r.left - h.offsetWidth - 12}px;top:${Math.max(66, Math.min(r.top, innerHeight - shelfH() - hh - 8))}px`; else { h.style.gridAutoFlow = 'column'; const y = r.bottom + 10; h.style.left = Math.max(8, (innerWidth - h.offsetWidth) / 2) + 'px'; h.style.top = Math.min(y, (visualViewport?.height || innerHeight) - h.offsetHeight - 8) + 'px'; }
   if (s){ s.style.left = Math.max(8, Math.min(r.left + r.width / 2 - s.offsetWidth / 2, innerWidth - s.offsetWidth - 8)) + 'px'; s.style.top = Math.min(r.bottom + (side || r.left > 66 ? 12 : 68), innerHeight - s.offsetHeight - 8) + 'px'; }
+  /* de lejos no se escribe: las barritas se esconden y vuelven al acercarse */
+  for (const e of [h, s]) if (e) e.style.visibility = V.s < .5 ? 'hidden' : '';
 }
 window.onView = () => { if (ED?.k === 'c') tools(); };
 
