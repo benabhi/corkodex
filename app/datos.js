@@ -209,7 +209,12 @@ function seed(){ if (!S.has('p')) S.set('p', {id:'p', k:'p', name:'Mi corcho', u
 
 /* ---------- cuánto entra en una ficha: la letra se achica hasta un mínimo que siempre se lee ---------- */
 const MIN = 14, MAX = 20, FIT = new Map();
-function measure(text, w, ff, fs, lh){ const m = document.getElementById('med'); m.style.cssText = `width:${w}px;font:${fs}px/${lh}px ${ff}`; m.textContent = text + '\u200b'; return m.scrollHeight; }
+/* la regla vive aparte (shadow) para que medir no haga rehacer los estilos de todo el corcho */
+let regla = null;
+function measure(text, w, ff, fs, lh){
+  if (!regla){ regla = document.createElement('div'); document.getElementById('med').attachShadow({mode:'open'}).append(regla); }
+  regla.style.cssText = `white-space:pre-wrap;overflow-wrap:break-word;width:${w}px;font:${fs}px/${lh}px ${ff}`; regla.textContent = text + '\u200b'; return regla.scrollHeight;
+}
 function fit(text, size, font, back){
   const key = size + font + (back ? 1 : 0) + text, hit = FIT.get(key); if (hit) return hit; const [w, h] = SZ[size], [, , ff, s] = fontOf(font), H = h - (back ? 15 : 42); let r;
   for (let k = MAX;; k -= 1){ const lh = Math.round(k * 1.34), fs = Math.round(k * s * 10) / 10; if (measure(text, w - 28, ff, fs, lh) <= Math.floor(H / lh) * lh){ r = {fs, lh, ok:true}; break; } if (k <= MIN){ r = {fs, lh, ok:false}; break; } }

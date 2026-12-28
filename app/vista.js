@@ -123,10 +123,16 @@ let seen = null;
 function box(){ const m = 260 / V.s; const [a, b] = toWorld(0, 0), [c, d] = toWorld(innerWidth, innerHeight); return [a - m, b - m, c + m, d + m]; }
 function sync(){
   const b = box(); seen = {b, s:V.s}; const keep = new Set();
+  /* primero se arma todo lo nuevo y recién después se cuelga: medir la letra con papeles recién puestos obliga al navegador a rehacer la página cada vez */
+  const ver = [], van = [];
   for (const o of ITEMS){
     const [x, y] = pos(o), [w, h] = dim(o); if (ED?.id !== o.id && (x > b[2] || y > b[3] || x + w < b[0] || y + h < b[1])) continue;
-    const r = rank(o); if (r > 2) continue; keep.add(o.id); const tag = r + (o.clip && CLIPS.has(o.clip) ? 'c' : '') + (hangs(o) ? 'l' : '') + (FLIP.has(o.id) ? 'd' : '') + (conCinta(o) ? 't' : '') + (COLG.has(o.id) ? 'h' : ''); let e = EL.get(o.id);
-    if (e && ED?.id === o.id) e.o = o; else if (!e || e.o !== o || e.tag !== tag){ const n = build(o, r); e ? e.el.replaceWith(n) : (o.k === 'g' || o.k === 'l' ? LG : LI).append(n); if (e?.el.classList.contains('brilla')) n.classList.add('brilla'); EL.set(o.id, e = {el:n, o, tag, r}); }
+    const r = rank(o); if (r > 2) continue; keep.add(o.id); const tag = r + (o.clip && CLIPS.has(o.clip) ? 'c' : '') + (hangs(o) ? 'l' : '') + (FLIP.has(o.id) ? 'd' : '') + (conCinta(o) ? 't' : '') + (COLG.has(o.id) ? 'h' : ''), e = EL.get(o.id);
+    if (e && ED?.id === o.id) e.o = o; else if (!e || e.o !== o || e.tag !== tag) van.push([o, r, tag, e, build(o, r)]); ver.push([o, r]);
+  }
+  for (const [o, r, tag, e, n] of van){ e ? e.el.replaceWith(n) : (o.k === 'g' || o.k === 'l' ? LG : LI).append(n); if (e?.el.classList.contains('brilla')) n.classList.add('brilla'); EL.set(o.id, {el:n, o, tag, r}); }
+  for (const [o, r] of ver){
+    const e = EL.get(o.id);
     if (o.k === 'f'){ const g = e.el.querySelector('.gene'); e.el.classList.toggle('chiquita', V.s < .5 && Math.min(o.w - 18, o.h - 9 - pieH(o)) * V.s < 70); g?.classList.toggle('muda', g.style.getPropertyValue('--gf') * V.s < 7); /* si ni así se lee, va el dibujito */ }
     if ((V.s < .7 || e.gar) && 'gf'.includes(o.k) && o.ink?.some(s => s.k === 't')){ e.gar = 0; const z = lienzo(o).z; for (const g of e.el.querySelectorAll('.gar')){ const x = g.dataset.f / z * V.s < 7.5; g.classList.toggle('va', x); e.gar |= x; } }
     e.r = r; place(e.el, o, r); e.el.classList.toggle('sel', SEL.has(o.id));
@@ -196,11 +202,12 @@ function threads(b, only){
 }
 let calm = 0, qs = 0;
 /* la escala que usan los textos lejanos cambia de a saltos: así, al acercar o alejar, no se recalcula todo en cada cuadro */
+const MUY = .12; /* más lejos todavía, el cartelito es un ícono de etiqueta */
 const LEJOS = .3; /* desde acá no entra ni un título: quedan los papeles solos */
-function steps(){ const q = 1.3 ** Math.round(Math.log(V.s) / Math.log(1.3)); if (q !== qs){ qs = q; W.style.setProperty('--s', q.toFixed(3)); } mesa.classList.toggle('far', V.s < .5); mesa.classList.toggle('lejos', V.s < LEJOS); }
+function steps(){ const q = 1.3 ** Math.round(Math.log(V.s) / Math.log(1.3)); if (q !== qs){ qs = q; W.style.setProperty('--s', q.toFixed(3)); } mesa.classList.toggle('far', V.s < .5); mesa.classList.toggle('lejos', V.s < LEJOS); mesa.classList.toggle('muylejos', V.s < MUY); }
 function stale(){ if (!seen) return true; const m = 40 / V.s, [a, b] = toWorld(0, 0), [c, d] = toWorld(innerWidth, innerHeight), n = seen.b; return a - m < n[0] || b - m < n[1] || c + m > n[2] || d + m > n[3] || V.s > seen.s * 1.8; }
 function view(force){
-  W.style.transform = `translate(${V.x}px,${V.y}px) scale(${V.s})`; fondo.style.transform = `translate(${V.x % 400}px,${V.y % 400}px)`; if (force || !raf || V.s === seen?.s) steps(); else if (V.s < .5 !== mesa.classList.contains('far') || V.s < LEJOS !== mesa.classList.contains('lejos')) steps();
+  W.style.transform = `translate(${V.x}px,${V.y}px) scale(${V.s})`; fondo.style.transform = `translate(${V.x % 400}px,${V.y % 400}px)`; if (force || !raf || V.s === seen?.s) steps(); else if (V.s < .5 !== mesa.classList.contains('far') || V.s < LEJOS !== mesa.classList.contains('lejos') || V.s < MUY !== mesa.classList.contains('muylejos')) steps();
   if (force || stale()) sync(); W.style.willChange = 'transform'; clearTimeout(calm); calm = setTimeout(() => { steps(); sync(); W.style.willChange = 'auto'; store('vista', V); }, 160); miniSoon();
 }
 let raf = 0; const viewSoon = () => { raf ||= requestAnimationFrame(() => { view(); raf = 0; }); };
