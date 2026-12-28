@@ -1,6 +1,6 @@
 /* Acerca de, y versiones nuevas, solo en la app de Windows (la web se actualiza sola).
    Pregunta al abrir y cada seis horas; nunca baja ni instala nada sin un clic. */
-const VERSION = '0.1.13'; /* la misma que en src-tauri: test/corcho.js avisa si no coinciden */
+const VERSION = '0.1.14'; /* la misma que en src-tauri: test/corcho.js avisa si no coinciden */
 let NUEVA = null;
 const escritorio = () => window.__TAURI__?.core;
 async function buscarVersion(aMano){

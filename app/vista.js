@@ -2,7 +2,7 @@
 'use strict';
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'})[c]);
 const mk = (cls, html = '', tag = 'div') => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
-const mesa = $('#mesa'), W = $('#w'), LI = $('#li'), LG = $('#lg'), LT = $('#lt'), HS = $('#hilos'), fondo = $('#fondo'), NS = 'http://www.w3.org/2000/svg';
+const mesa = $('#mesa'), W = $('#w'), LI = $('#li'), LG = $('#lg'), LT = $('#lt'), LC = $('#lc'), HS = $('#hilos'), fondo = $('#fondo'), NS = 'http://www.w3.org/2000/svg';
 const V = {x:0, y:0, s:1}, SMIN = .1, SMAX = 2, SEL = new Set(), FLIP = new Set(), EL = new Map(), TH = new Map();
 let MOV = null, MT = null, ED = null, ITEMS = [], THREADS = [], CLIPS = new Map(), topZ = 1;
 const GUARDO = {}, store = (k, v) => { if (VER) return v === undefined ? GUARDO[k] ?? null : void (GUARDO[k] = v); try{ if (v === undefined) return JSON.parse(localStorage.getItem('corcho-' + k)); localStorage.setItem('corcho-' + k, JSON.stringify(v)); }catch(e){ return null; } };
@@ -159,12 +159,27 @@ function tpath(o){
   const nudos = [], borde = (l, p, c) => { const o = S.get(t[l]), pin = t[l + 'p'], r = o.k === 'l' ? 12.5 : o.k === 'g' && !o.pins?.some(q => q.id === pin) ? deHilo(o) ? 11.5 : 7 : 10, d = Math.hypot(c[0] - p[0], c[1] - p[1]) || 1, x = p[0] + (c[0] - p[0]) * r / d, y = p[1] + (c[1] - p[1]) * r / d; if (t.suelta !== l) nudos.push(nudo(p, r, Math.atan2(c[1] - p[1], c[0] - p[0]), t.id + l)); return `${x} ${y}`; };
   const m = n ? l[1][0] : enCurva(l[0], t.lp ?? .5); let f = '';
   if (t.arrow){ /* fp: por dónde del hilo va la flecha; si no se movió, en el tramo más largo */ const fp = t.fp ?? (!n ? .5 : !conPin(t) && (t.lp ?? .5) > .5 ? .25 : .75), i = Math.min(n, Math.floor(fp * (n + 1))), L = l[i], u = fp * (n + 1) - i, [p, q, r] = [u, u - .04, u + .04].map(u => enCurva(L, u)); f = `translate(${p[0]} ${p[1]}) rotate(${Math.atan2(r[1] - q[1], r[0] - q[0]) * 180 / Math.PI + (t.arrow === 2 ? 180 : 0)})`; }
-  const d = `M${borde('a', l[0][0], l[0][1])}` + (n ? `Q${l[0][1]} ${l[0][2]}` : '') + `Q${l[n][1]} ${borde('b', l[n][2], l[n][1])}`; return {d, m, f, n:nudos.join(''), bb:[Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]};
+  /* en el cartelito clavado el hilo llega a la chinche, le da la vuelta y sigue */
+  const vuelta = (c, s) => { const g = Math.atan2(c[1] - m[1], c[0] - m[0]); if (s) nudos.push(nudo(m, 10, g, t.id + s)); return `${m[0] + Math.cos(g) * 10} ${m[1] + Math.sin(g) * 10}`; };
+  const d = `M${borde('a', l[0][0], l[0][1])}` + (!n ? '' : conPin(t) ? `Q${l[0][1]} ${vuelta(l[0][1], 'm')}M${vuelta(l[1][1])}` : `Q${l[0][1]} ${l[0][2]}`) + `Q${l[n][1]} ${borde('b', l[n][2], l[n][1])}`; return {d, m, f, n:nudos.join(''), bb:[Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]};
 }
+/* al pasar por encima de un papel, los hilos que lo cruzan se aclaran solo ahí, para poder leerlo; cerca de sus chinches siguen enteros. Si se toca el hilo, vuelve */
+let LEE = null;
+function leer(id){
+  if ((LEE?.id || '') === id) return; if (LEE){ const v = LEE; LEE = null; v.m.classList.remove('on'); setTimeout(() => { for (const g of v.gs) if (!LEE?.gs.includes(g)) g.style.mask = ''; v.m.remove(); }, 170); }
+  const o = S.get(id), e = o?.k === 't' ? TH.get(id)?.tag?.querySelector('span') : EL.get(id)?.el; if (!e || ED) return;
+  const r = e.getBoundingClientRect(), [cx, cy] = toWorld(r.x + r.width / 2, r.y + r.height / 2), w = e.offsetWidth, h = e.offsetHeight, dx = r.width / V.s / 2, dy = r.height / V.s / 2, M = new DOMMatrix(getComputedStyle(e).transform), gr = o.k === 't' ? 0 : Math.atan2(M.b, M.a) * 180 / Math.PI;
+  const gs = [], cabos = [], bb = [1/0, 1/0, -1/0, -1/0]; for (const [i, x] of TH){ const b = tpath(x.o).bb; if (b[0] > cx + dx || b[1] > cy + dy || b[2] < cx - dx || b[3] < cy - dy) continue; gs.push(x.g); const l = tramos(vivo(x.o)); cabos.push(l[0][0], ...l.map(s => s[2])); for (let k = 0; k < 4; k++) bb[k] = Math[k < 2 ? 'min' : 'max'](bb[k], b[k]); } if (!gs.length) return;
+  const sube = o.k === 't' ? 17 : 0; /* en el cartelito, solo el renglón */
+  const caja = `x="${bb[0] - 90}" y="${bb[1] - 90}" width="${bb[2] - bb[0] + 180}" height="${bb[3] - bb[1] + 180}"`, pines = [...(o.k === 't' ? e.parentNode : e).querySelectorAll('.pin')].map(p => { const q = p.getBoundingClientRect(), [x, y] = toWorld(q.x + q.width / 2, q.y + q.height / 2); return cabos.some(c => Math.hypot(c[0] - x, c[1] - y) < 5) ? `<circle cx="${x}" cy="${y}" r="34" fill="url(#leeg)"/>` : ''; }).join('');
+  const m = document.createElementNS(NS, 'mask'); m.id = 'lee' + ++leer.n; for (const [k, v] of [['maskUnits', 'userSpaceOnUse'], ...[...caja.matchAll(/(\w+)="([^"]+)"/g)].map(x => [x[1], x[2]])]) m.setAttribute(k, v);
+  m.innerHTML = `<radialGradient id="leeg"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><rect ${caja} fill="#fff"/><rect class="v" x="${-w / 2}" y="${-h / 2 + sube}" width="${w}" height="${h - sube}" rx="3" transform="translate(${cx} ${cy}) rotate(${gr})"/>${pines}`; HS.prepend(m); m.getBoundingClientRect(); m.classList.add('on'); for (const g of gs) g.style.mask = `url(#${m.id})`; LEE = {id, m, gs};
+}
+leer.n = 0;
 const FLECHA = 'M-23,-5.5L6,-5.5L6,-11L24,0L6,11L6,5.5L-23,5.5L-18,0Z', DOBLE = 'M-9,-5.5L9,-5.5L9,-11L27,0L9,11L9,5.5L-9,5.5L-9,11L-27,0L-9,-11Z', LAZO = 'M-1.5,6L-3.6,-18C-4.8,-27.5 4.8,-27.5 3.6,-18L1.5,6';
 function flecha(c, doble){ const p = `<path d="${doble ? DOBLE : FLECHA}"`, x = doble ? -6.5 : -9.5, y = doble ? 6.5 : 3.5, h = `d="M${x},0L${y},0" fill="none"`; return `<g class="fle">${p} transform="translate(1 4)" fill="#0005"/>${p} fill="#ead7ab" stroke="#8d6d3f" stroke-width=".8" stroke-linejoin="round"/><path d="M${x},-3.6V3.6M${y},-3.6V3.6" stroke="#4a351c" stroke-width="1.3" stroke-linecap="round"/><path ${h} stroke="${c}" stroke-width="3.6"/><path ${h} stroke="#fff" stroke-opacity=".35" stroke-width="1.4" stroke-dasharray="3 3"/></g>`; }
 function cartelito(t, c){
-  const pi = conPin(t), e = mk('tag' + (pi ? ' clavado' : ''), `<div style="--r:${pi ? 0 : tilt(t.id) * 3.4}deg">${pi ? '' : `<svg viewBox="-12 -30 24 40" aria-hidden="true">${['#0007', c].map((k, i) => `<path d="${LAZO}" fill="none" stroke-linecap="round" stroke="${k}" stroke-width="${i ? 1.9 : 2.9}"/>`).join('')}</svg>`}<span>${esc(t.label)}</span>${pi ? `<button class="pin" tabindex="-1" aria-label="Chinche: arrastrá para atar otro hilo" style="--p:${c}"></button>` : ''}</div>`);
+  const pi = conPin(t), e = mk('tag' + (pi ? ' clavado' : ''), `<div style="--r:${pi ? 0 : tilt(t.id) * 3.4}deg">${pi ? '' : `<svg viewBox="-12 -30 24 40" aria-hidden="true">${['#0007', c].map((k, i) => `<path d="${LAZO}" fill="none" stroke-linecap="round" stroke="${k}" stroke-width="${i ? 1.9 : 2.9}"/>`).join('')}</svg>`}<span style="--l:${Math.min(40, Math.max(22, 13 + t.label.length * 1.5))}">${esc(t.label)}</span>${pi ? `<button class="pin" tabindex="-1" aria-label="Chinche: arrastrá para atar otro hilo" style="--p:${c}"></button>` : ''}</div>`);
   e.dataset.id = t.id; return e;
 }
 function threads(b, only){
@@ -173,7 +188,7 @@ function threads(b, only){
     if (only && !toca(t)){ keep.add(t.id); continue; }
     const p = tpath(t), k = p.d + p.m + p.f + p.n; if (p.bb[0] > b[2] || p.bb[1] > b[3] || p.bb[2] < b[0] || p.bb[3] < b[1]) continue; keep.add(t.id); let e = TH.get(t.id);
     if (!e || e.o !== t){ const c = HILO[t.color] || HILO.roja, g = document.createElementNS(NS, 'g'); g.dataset.id = t.id; g.innerHTML = `<path transform="translate(3 7)" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="3.5"/><path fill="none" stroke="${c}" stroke-width="3.6"/><path fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.4" stroke-dasharray="3 3"/><path class="h"/><path class="nudo" fill="none" stroke="#0007" stroke-width="3.1"/><path class="nudo" fill="none" stroke="${c}" stroke-width="2"/>${t.arrow ? flecha(c, t.arrow === 3) : ''}`;
-      e?.g.remove(); e?.tag?.remove(); HS.append(g); e = {g, o:t, tag:null, d:''}; if (conTag(t) || ED?.id === t.id) LT.append(e.tag = cartelito(t, c)); TH.set(t.id, e); }
+      e?.g.remove(); e?.tag?.remove(); HS.append(g); e = {g, o:t, tag:null, d:''}; if (conTag(t) || ED?.id === t.id) (conPin(t) ? LC : LT).append(e.tag = cartelito(t, c)); TH.set(t.id, e); }
     if (e.d !== k){ e.d = k; for (let i = 0; i < 4; i++) e.g.children[i].setAttribute('d', p.d); for (let i = 4; i < 6; i++) e.g.children[i].setAttribute('d', p.n); e.g.children[6]?.setAttribute('transform', p.f); if (e.tag) e.tag.style.transform = `translate(${p.m[0]}px,${p.m[1] + (conPin(t) ? -6 : 23)}px) translateX(-50%)`; }
     e.g.classList.toggle('sel', SEL.has(t.id));
   }
