@@ -1,5 +1,6 @@
-/* Versiones nuevas, solo en la app de Windows (la web se actualiza sola).
+/* Acerca de, y versiones nuevas, solo en la app de Windows (la web se actualiza sola).
    Pregunta al abrir y cada seis horas; nunca baja ni instala nada sin un clic. */
+const VERSION = '0.1.10'; /* la misma que en src-tauri: test/corcho.js avisa si no coinciden */
 let NUEVA = null;
 const escritorio = () => window.__TAURI__?.core;
 async function buscarVersion(aMano){
@@ -19,5 +20,10 @@ function ventanaVersion(){
     }catch(e){ const m = String(e?.message || e); console.info('versión', m); er.textContent = /^No pude/.test(m) ? m : /signature|firma/i.test(m) ? 'Lo que bajó no tiene la firma de Corkodex, así que no lo instalé. La app sigue como estaba.' : 'No se pudo actualizar. La app sigue como estaba; probá en un rato.'; baja.hidden = true; baja.firstChild.style.width = 0; si.textContent = 'Reintentar'; }
     va = si.disabled = no.disabled = false;
   };
+}
+function acercaDe(){
+  const T = escritorio(), d = mk('acerca', `<img src="${$('#logo img').src}" alt="" width="76" height="76"><p class="v">Versión ${VERSION}</p><p>${T ? 'Para Windows' : 'En la web, siempre es la última'}</p><p><a href="https://github.com/benabhi/corkodex/releases" target="_blank" rel="noopener">Ver las novedades</a></p>`);
+  if (T) d.querySelector('a').onclick = e => { e.preventDefault(); T.invoke('open_page', {page:'novedades'}).catch(() => {}); };
+  sheet(APP, d, [T && ['Buscar versión nueva', 'buscar'], ['Cerrar', '', 1]].filter(Boolean), r => { if (r === 'buscar') buscarVersion(true); });
 }
 if (escritorio()){ const ver = () => { if (navigator.onLine && !NUEVA) buscarVersion(); }; setTimeout(ver, 6000); setInterval(ver, 6 * 36e5); }

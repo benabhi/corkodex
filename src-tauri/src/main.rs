@@ -57,13 +57,14 @@ async fn save_file(app: tauri::AppHandle, window: tauri::Window, request: Reques
     Ok(true)
 }
 
-/// Abre en el navegador una de las dos páginas de GitHub que hacen falta para conectar.
+/// Abre en el navegador una de las páginas de GitHub que usa la app: las dos para conectar y las novedades.
 /// Las direcciones son fijas: la interfaz solo elige cuál.
 #[tauri::command]
 fn open_page(page: &str) -> Result<(), String> {
     let url = match page {
         "repo" => "https://github.com/new?name=corkodex-datos&visibility=private&description=Mi%20corcho%20de%20Corkodex",
         "clave" => "https://github.com/settings/personal-access-tokens/new?name=Corkodex&description=Guardar%20mi%20corcho&expires_in=365&contents=write",
+        "novedades" => "https://github.com/benabhi/corkodex/releases",
         _ => return Err("Página desconocida".into()),
     };
     #[cfg(windows)]
