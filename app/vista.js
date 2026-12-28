@@ -83,7 +83,7 @@ function rico(t, l){
 const gist = o => o.title || o.text.trim().slice(0, 70);
 function cardHtml(o, r){
   const b = FLIP.has(o.id), t = b ? o.back : o.text, top = r === 0;
-  return `<div class="ru"></div><div class="ti${o.title ? '' : ' vacia'}" data-ph="Título" style="font-size:${fitTitle(o.title, o.size, o.font, !!o.back)}px">${esc(o.title)}</div><div class="tx${t ? '' : ' vacia'}" data-ph="${b ? 'Dorso' : 'Escribí…'}">${rico(t, b ? o.mb : o.mt)}</div><div class="lejos"><span>${esc(gist(o))}</span></div>`
+  return `<div class="ru"></div><div class="ti${o.title ? '' : ' vacia'}" data-ph="Título" style="font-size:${fitTitle(o.title, o.size, o.font, !!o.back)}px">${esc(o.title)}</div><div class="tx${t ? '' : ' vacia'}" data-ph="${b ? 'Dorso' : 'Escribí…'}">${rico(t, b ? o.mb : o.mt)}</div><div class="lejos" style="--lf:${fichaLejos(gist(o), o.size, o.font).toFixed(1)}"><span>${esc(gist(o))}</span></div>`
     + (o.back ? `<button class="oreja" tabindex="-1" title="${b ? 'Ver el frente' : 'Tiene algo al dorso'}" aria-label="${b ? 'Ver el frente' : 'Ver el dorso'}"></button>` : '') + (top ? '<button class="rz" tabindex="-1" aria-label="Cambiar tamaño"></button>' : '')
     + (b ? '' : o.mk.map(markHtml).join('')) + (!top ? '' : hangs(o) ? BROCHE : `<button class="pin" tabindex="-1" aria-label="Chinche: arrastrá para atar un hilo" style="--p:${HILO[o.pc] || HILO.roja}"></button>`) + (top && o.clip && CLIPS.has(o.clip) ? `<button class="clip" tabindex="-1" title="Pasar a la siguiente de ${CLIPS.get(o.clip).length}" aria-label="Pasar a la ficha siguiente">${CLIPSVG}</button>` : '');
 }

@@ -222,6 +222,8 @@ function cut(text, size, font){ const l = []; while (text && l.length < 60){ con
 function fitNote(text, w = 170, h = 170){ for (let k = 25;; k--){ const lh = Math.round(k * 1.1); if (measure(text, w - 26, 'Caveat', k, lh) <= h - 24) return {fs:k, lh, ok:true}; if (k <= 17) return {fs:k, lh, ok:false}; } }
 /* de lejos la letra crece para leerse: esta es la más grande con la que el texto entra entero */
 const LEJ = new Map(); function notaLejos(text, w = 170, h = 170){ const key = w + 'x' + h + text; let r = LEJ.get(key); if (r) return r; let a = 14, b = 90; while (a < b){ const k = (a + b + 1) >> 1; measure(text, w - 18, 'Caveat', k, k * 1.05) <= h - 20 ? a = k : b = k - 1; } if (LEJ.size > 3000) LEJ.clear(); LEJ.set(key, a); return a; }
+/* lo mismo para el nombre de una ficha: entero, sin cortar palabras y sin pisar la chinche */
+function fichaLejos(t, size, font){ if (!t) return 20; const key = 'c' + size + font + t; let r = LEJ.get(key); if (r) return r; const [w, h] = SZ[size], ff = fontOf(font)[2], l = t.split(/\s+/); let a = 12, b = 90; while (a < b){ const k = (a + b + 1) >> 1; l.every(p => titleW(p, font, k) <= w - 34) && measure(t, w - 44, ff, k * fontOf(font)[3], k * 1.12) <= h - 46 ? a = k : b = k - 1; } a *= fontOf(font)[3] * .97; if (LEJ.size > 3000) LEJ.clear(); LEJ.set(key, a); return a; }
 let cvs = null; const TIT = new Map();
 /* el título va en un renglón: se achica un poco y, si no entra, no se puede seguir escribiendo */
 function titleW(t, font, fs){ cvs ||= document.createElement('canvas').getContext('2d'); const [, , ff, s] = fontOf(font); cvs.font = `700 ${fs * s}px ${ff}`; return cvs.measureText(t).width; }
