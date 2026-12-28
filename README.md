@@ -8,7 +8,7 @@
 
 **[Abrirla en el navegador](https://benabhi.github.io/corkodex/)**: es la misma app y no hay que instalar nada. Tus fichas quedan guardadas en ese navegador.
 
-**[Bajar para Windows](https://github.com/benabhi/corkodex/releases/latest)**: abrí el archivo que termina en `setup.exe`. Desde la 0.1.2, la app avisa cuando hay una versión nueva y se actualiza con un botón.
+**[Bajar para Windows](https://github.com/benabhi/corkodex/releases/latest)**: abrí el archivo que termina en `setup.exe`. Desde la 0.1.2, la app avisa cuando hay una versión nueva y se actualiza con un botón. En el menú del logo, **Acerca de…** dice cuál tenés.
 
 El instalador todavía no está firmado. Si Windows muestra «Windows protegió su PC», tocá «Más información» y después «Ejecutar de todas formas».
 
@@ -26,7 +26,7 @@ Hay una sola pantalla: el corcho. Todo pasa ahí, sin vistas ni pestañas. Los l
 - **Leer PDF** con zoom, resaltar, comentar y hacer una ficha con lo que elegiste, unida al documento.
 - **Dibujar encima** de cartones y fotos: lápiz, líneas, flechas, formas, texto y resaltador. Doble clic en una foto la abre en grande, con zoom, para dibujarla o recortarla. Con el cursor elegís lo dibujado para moverlo, girarlo o cambiarle el tamaño, y con la chinche marcás un punto para atarle hilos.
 - **Block de notas** (`A`) para lo que todavía no es una ficha. Lo que elijas ahí se hace ficha con un botón.
-- **Papelera** en la repisa: arrastrás algo hasta ahí y se hace un bollo. Con un clic ves lo que tiraste y lo recuperás.
+- **Papelera** en la repisa: arrastrás algo hasta ahí y se hace un bollo (los casetes caen enteros). Con un clic ves lo que tiraste y lo recuperás.
 - **Peso y sonidos**: lo que cuelga se balancea al soltarlo, la ficha gira para mostrar el dorso y, si prendés los sonidos en el menú, escribir suena a máquina o a lápiz.
 - **Duplicar** una ficha, una nota, una foto o un documento, desde su menú. La copia queda suelta: cambiar una no cambia la otra.
 - **Bloquear** una cosa, un cartón con todo lo de adentro o el corcho entero, para leer sin mover nada.
@@ -76,6 +76,8 @@ Todo queda en tu computadora. **Guardar una copia** arma un solo archivo `.zip` 
 
 Es opcional. En el menú del logo, **Sincronizar con GitHub…** guarda el corcho en un repo privado tuyo. Hace falta el repo y una clave de GitHub que solo pueda escribir ahí; la ventana tiene los links para crear las dos cosas. Se sube solo, funciona sin conexión y, si cambiás lo mismo en dos equipos, combina los cambios sin perder texto. La clave queda en cada equipo y no va en las copias.
 
+<p align="center"><img src="docs/github.jpg" width="520" alt="Conectar GitHub en tres pasos"></p>
+
 ## Atajos
 
 | | |
@@ -97,7 +99,9 @@ Es opcional. En el menú del logo, **Sincronizar con GitHub…** guarda el corch
 | Flechas | Mover lo elegido (con `Mayús`, de a poquito) o el corcho |
 | `Mayús F10` | Menú de lo elegido |
 
-Todo se puede hacer sin mouse, también adentro de un fichero abierto. La lista completa está en **Atajos**, en el menú del logo.
+Todo se puede hacer sin mouse, también adentro de un fichero abierto. La lista completa está en **Atajos**, en el menú del logo:
+
+![La ventana de atajos](docs/atajos.jpg)
 
 ## Para desarrollar
 
