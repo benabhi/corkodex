@@ -136,14 +136,14 @@ function sync(){
 }
 /* el hilo cae en una curva de chinche a chinche; si su cartelito está clavado, son dos curvas que pasan por ahí */
 const vivo = t => MT?.id === t.id ? MT : t, enCurva = ([p, c, q], u) => [0, 1].map(i => (1 - u) ** 2 * p[i] + 2 * u * (1 - u) * c[i] + u * u * q[i]);
-/* el cartelito pesa apenas: el hilo es el mismo, y baja un poquito donde cuelga */
-function pesa([a, c, b], u){
-  const en = (p, q, y) => [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u + y], m = enCurva([a, c, b], u); m[1] += 6;
-  return [[a, en(a, c, 4), m], [m, en(c, b, 4), b]];
+/* el cartelito pesa un poco: el hilo es el mismo, y se quiebra donde cuelga; menos cuanto más tirante está */
+function pesa([a, c, b], u, s){
+  const en = (p, q, y) => [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u + y], m = enCurva([a, c, b], u), B = 8 + 16 * s; m[1] += B;
+  return [[a, en(a, c, B * .15), m], [m, en(c, b, B * .15), b]];
 }
 function tramos(t){
   const a = (t.suelta === 'a' ? t.en : cabo(t, 'a')), b = (t.suelta === 'b' ? t.en : cabo(t, 'b')), cae = (p, q, h) => [p, [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2 + (t.slack ?? .5) * (Math.hypot(q[0] - p[0], q[1] - p[1]) * .22 + h) * 2], q];
-  if (!conPin(t)){ const l = cae(a, b, 34); return conTag(t) ? pesa(l, t.lp ?? .5) : [l]; } const d = MOV?.hil?.has(t.id), m = [t.px + (d ? MOV.dx : 0), t.py + (d ? MOV.dy : 0)]; return [cae(a, m, 12), cae(m, b, 12)];
+  if (!conPin(t)){ const l = cae(a, b, 34); return conTag(t) ? pesa(l, t.lp ?? .5, t.slack ?? .5) : [l]; } const d = MOV?.hil?.has(t.id), m = [t.px + (d ? MOV.dx : 0), t.py + (d ? MOV.dy : 0)]; return [cae(a, m, 12), cae(m, b, 12)];
 }
 function punto(o){ const t = vivo(o), l = tramos(t); return l[1] ? l[1][0] : enCurva(l[0], t.lp ?? .5); }
 /* la vuelta alrededor de la chinche y los pelitos que sobran: de uno a tres, cada nudo con los suyos. Salen siempre igual para el mismo hilo, así no bailan al moverlo */

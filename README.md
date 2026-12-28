@@ -61,7 +61,7 @@ Busca en el corcho, en los ficheros, en el block, en los nombres de las chinches
 
 ### En el celular y la tablet
 
-La misma página se acomoda a la pantalla. En las dos, la repisa agrupa las herramientas en bandejas: tocás una herramienta para usarla o la arrastrás hasta el corcho. Con dos dedos te acercás y te alejás, y dejando el dedo apretado aparece el menú.
+La misma página se acomoda a la pantalla. En las dos, la repisa agrupa las herramientas en bandejas: tocás una herramienta para usarla o la arrastrás hasta el corcho. Con dos dedos te acercás y te alejás, y dejando el dedo apretado aparece el menú. Con **Foto** podés usar la cámara: la foto queda pegada en el corcho.
 
 <p align="center"><img src="docs/celular.jpg" height="520" alt="Corkodex en un celular"> <img src="docs/tablet.jpg" height="520" alt="Corkodex en una tablet"></p>
 
@@ -84,6 +84,7 @@ Es opcional. En el menú del logo, **Sincronizar con GitHub…** guarda el corch
 | Mayús mientras movés algo | Alinearlo con lo que tiene cerca, con líneas guía |
 | Clic derecho | Menú |
 | `N` · `0` · `G` | Ficha nueva · ver todo · abrir el fichero |
+| Espacio, con un casete elegido | Escucharlo o pausarlo |
 | `F11` · `Esc` | Pantalla completa, solo el corcho · salir |
 | `Ctrl F` · `Ctrl S` | Buscar · guardar ya |
 | `Ctrl Z` · `Ctrl Y` | Deshacer · rehacer |
