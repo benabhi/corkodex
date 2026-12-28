@@ -77,7 +77,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{
 .tag>div{position:relative;transform:rotate(var(--r));transform-origin:50% 6px;filter:drop-shadow(1px 4px 3px #0008);animation:vaiven 6s ease-in-out infinite}@keyframes vaiven{50%{transform:rotate(calc(var(--r) * -.6))}}.far .tag>div,.tag>div:has(input){animation:none}
 .tag svg{position:absolute;left:50%;top:-30px;width:24px;height:40px;margin-left:-12px;z-index:1;overflow:visible;pointer-events:none}
 .tag span{display:block;width:max-content;min-width:62px;max-width:max(150px,10.8em);text-wrap:balance;hyphens:auto;padding:20px 10px 9px;box-sizing:border-box;text-align:center;overflow-wrap:anywhere;clip-path:polygon(28% 0,72% 0,100% 13px,100% 100%,0 100%,0 13px);background:radial-gradient(circle at 50% 6px,#1e1410 0 2.6px,#f6ecd2 3px 5.5px,#0000 6px),linear-gradient(#0000 calc(100% - 4px),#00000014 0),repeating-linear-gradient(90deg,#ffffff0d 0 2px,#0000 2px 5px),#e3cf9f}.tag:hover span{filter:brightness(1.06)}
-.tag input{border:0;background:none;outline:0;padding:0;width:130px;font:inherit;color:inherit;text-align:center;-webkit-user-select:text;user-select:text}
+.tag input{border:0;background:none;outline:0;padding:0;width:auto;field-sizing:content;min-width:70px;max-width:340px;font:inherit;color:inherit;text-align:center;-webkit-user-select:text;user-select:text}.tag span:has(>input){max-width:none}
 
 .mk{position:absolute;translate:-50% -50%;cursor:grab;z-index:2;line-height:0}
 .mk.f{width:46px;height:19px;left:auto!important;right:-14px;translate:0 -50%;background:linear-gradient(90deg,#fff9 0 38%,var(--c) 38%);box-shadow:0 2px 3px #0005}

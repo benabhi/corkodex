@@ -92,8 +92,14 @@ function edit(id, cx, cy, isNew){
 }
 /* si está lejos o tapada, el corcho se acomoda para poder escribir */
 function legible(){ const o = S.get(ED.id), [w, h] = dim(o), s = Math.max(Math.min(1, (innerWidth - 20) / w), Math.min(V.s, 1.6)), r = [o.x * V.s + V.x, o.y * V.s + V.y, (o.x + w) * V.s + V.x, (o.y + h) * V.s + V.y], vh = window.visualViewport?.height || innerHeight, b = innerHeight - vh > 120 ? vh - 8 : innerHeight - shelfH() - 8; if (V.s >= s - .01 && r[0] > 4 && r[1] > 66 && r[2] < innerWidth - 4 && r[3] < b) return; flyTo(innerWidth / 2 - (o.x + w / 2) * s, Math.max(72 + h * s / 2, (66 + b) / 2) - (o.y + h / 2) * s, s); }
+/* lo mismo para un nombre o un cartelito: de lejos no se puede escribir viendo la palabra cortada */
+function acercar(i){
+  const o = S.get(ED.id), grande = 'gl'.includes(o.k); if (V.s >= (grande ? .5 : .7)) return; const [w, h] = o.k === 't' ? [] : dim(o), p = o.k === 't' ? punto(o) : grande ? [o.x + Math.min(w / 2, innerWidth / 2 - 30), o.y] : [o.x + w / 2, o.y + h / 2];
+  /* muy de lejos el renglón está escondido y no toma el teclado: se lo da al llegar */
+  flyTo(innerWidth / 2 - p[0], (58 + innerHeight - shelfH()) / 2 - p[1], 1, () => { if (ED?.inp === i && document.activeElement !== i){ i.focus({preventScroll:true}); i.select(); } });
+}
 window.visualViewport?.addEventListener('resize', () => { if (ED?.ta) setTimeout(() => ED?.ta && legible(), 60); });
-function nameIn(host, o, key, ph, max, big){ const i = mk(big ? 'nom' : '', '', 'input'); i.value = o[key] || ''; i.placeholder = ph; i.maxLength = max; i.setAttribute('aria-label', ph); if (big) host.replaceWith(i); else host.replaceChildren(i); ED.inp = i; ED.key = key; i.onkeydown = v => { if (v.key === 'Enter'){ v.preventDefault(); endEdit(); } }; i.focus({preventScroll:true}); i.select(); mesa.scrollTop = mesa.scrollLeft = 0; }
+function nameIn(host, o, key, ph, max, big){ const i = mk(big ? 'nom' : '', '', 'input'); i.value = o[key] || ''; i.placeholder = ph; i.maxLength = max; i.setAttribute('aria-label', ph); if (big) host.replaceWith(i); else host.replaceChildren(i); ED.inp = i; ED.key = key; i.onkeydown = v => { if (v.key === 'Enter'){ v.preventDefault(); endEdit(); } }; i.focus({preventScroll:true}); i.select(); mesa.scrollTop = mesa.scrollLeft = 0; acercar(i); }
 function soon(p){ const o = S.get(ED.id); if (!o) return; put({...o, ...p}); pend.clear(); }
 function shake(){ const e = EL.get(ED.id)?.el; if (!e) return; e.classList.remove('llena'); void e.offsetWidth; e.classList.add('llena'); }
 const sizeUp = (o, t, back) => { for (let s = o.size + 1; s < 4; s++) if (fit(t, s, o.font, back).ok) return s; return 0; };
