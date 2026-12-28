@@ -1,11 +1,11 @@
 {
-  "version": "0.1.17",
-  "notes": "Etiquetas nítidas desde muy lejos.\n\n**Si ya tenés la 0.1.2 o una posterior:** la app te avisa al abrir. Tocá «Actualizar» y listo.\n\n**Para instalarla por primera vez en Windows:** bajá `Corkodex_0.1.17_x64-setup.exe` y abrilo. Como el instalador todavía no está firmado para Windows, puede aparecer «Windows protegió su PC»: tocá «Más información» y después «Ejecutar de todas formas».\n\n- Al alejar mucho el corcho, las etiquetas de los hilos se veían borrosas. Ahora van derechas, con borde marcado y al tamaño justo.\n",
-  "pub_date": "2026-12-28T03:04:35Z",
+  "version": "0.1.18",
+  "notes": "La cámara se acerca al editar desde lejos.\n\n**Si ya tenés la 0.1.2 o una posterior:** la app te avisa al abrir. Tocá «Actualizar» y listo.\n\n**Para instalarla por primera vez en Windows:** bajá `Corkodex_0.1.18_x64-setup.exe` y abrilo. Como el instalador todavía no está firmado para Windows, puede aparecer «Windows protegió su PC»: tocá «Más información» y después «Ejecutar de todas formas».\n\n- Al editar desde lejos, la cámara se acerca para ver la palabra entera: cartelitos de los hilos, nombres de cartones, recuadros y cordeles, etiquetas de casetes y textos de fotos.\n- El cartelito se ensancha mientras escribís.\n",
+  "pub_date": "2026-12-28T03:30:45Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUK0tsa3IydzNuT21LZ0FOZU9zNmVwR1VlOTNDYTVSdzhmVTl3Zjh4cVo0dlVLWHY4NE42RjQxVytMVDdEN0J4OVhZNWY1Y0xaVllKVFMrcmplM28zcy9seVYzcGN6bndBPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDI3MDc1CWZpbGU6aW5zdGFsYWRvci5leGUKcFlYQ0NCandQck83d1EreHA5Z3JuOXRmSUVDcFFNbTRVUzRGVUprVHdtaTRFRmhWcWNSQXhmTmJSVWRHQUdvZThSWGdLRUdzdWt2bDZiWFU5VDhJQWc9PQo=",
-      "url": "https://github.com/benabhi/corkodex/releases/download/v0.1.17/Corkodex_0.1.17_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUK0tsa3IydzNuT3ZiRThSbWZmTE80QlJucS9rQkNoYWVPcFJDRk00cUxENTBhVlJrTnlUaUUxc1Bqc2wwVnNJOVJXWmlWeWZ6S3FnZEtLNlpaNmNVTDFuZ1FOMXZESWdFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NDI4NjQ1CWZpbGU6aW5zdGFsYWRvci5leGUKYml2RTNHejZXNjlRN05aMUZXYnJWa1RRQkZiTHUzWVJuVWhSRUZ3VytVellmYWpGb1ZIcTJvQ3YxRHVOUjVXL2RRMEhJdzVLc1B6MW1KOUFzWWVxQ0E9PQo=",
+      "url": "https://github.com/benabhi/corkodex/releases/download/v0.1.18/Corkodex_0.1.18_x64-setup.exe"
     }
   }
 }
