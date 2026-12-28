@@ -148,10 +148,15 @@ function hilo(from, p){ HIL = {a:from || null, p:p || ''}; mesa.classList.add('h
 function hiloOff(){ HIL = null; mesa.classList.remove('hilando'); $('.ob[data-o=t]')?.classList.remove('on'); $('#aire').innerHTML = ''; aro(); $('#toast').hidden = true; }
 function hiloTap(id, p){ if (!id || !'cnfgt'.includes(S.get(id)?.k) || S.get(id).k === 't' && !conTag(S.get(id))) return hiloOff(); if (!HIL.a){ HIL.a = id; HIL.p = p; say('Ahora tocá la otra punta', 'Dejar', hiloOff, 9000); } else { const {a, p:ap} = HIL; hiloOff(); tie(a, id, ap, p); } }
 function airLine(a, cx, cy, pin, to = destino(cx, cy, new Set([a]))){ const im = to !== a ? imanta(cx, cy, to) : null; aro(im, colorDe(S.get(a))); if (im) [cx, cy] = [im[0] * V.s + V.x, im[1] * V.s + V.y]; const [x, y] = anchor(S.get(a), pin), sx = x * V.s + V.x, sy = y * V.s + V.y, d = Math.hypot(cx - sx, cy - sy); const p = `M${sx} ${sy}Q${(sx + cx) / 2} ${(sy + cy) / 2 + d * .14 + 14} ${cx} ${cy}`; $('#aire').innerHTML = `<path d="${p}" transform="translate(3 7)" fill="none" stroke="#0005" stroke-width="3.5"/><path d="${p}" fill="none" stroke="${HILO[colorDe(S.get(a))]}" stroke-width="3.6"/>`; }
+/* lo que está apoyado en un cartón o adentro de un recuadro, por el centro de cada cosa */
+const adentro = o => ITEMS.filter(p => { if (p.id === o.id) return false; const [w, h] = dim(p), cx = p.x + w / 2, cy = p.y + (p.k === 'l' ? 0 : h / 2); return cx > o.x && cx < o.x + o.w && cy > o.y && cy < o.y + o.h && (p.k !== 'g' || p.w * p.h < o.w * o.h); });
+/* con sus clips y lo que cuelga de sus cordeles */
+const todoAdentro = o => { const r = new Set(adentro(o).map(p => p.id)); for (const p of ITEMS) if (p.line && r.has(p.line)) r.add(p.id); for (const i of [...r]) juntas(i).forEach(j => r.add(j)); r.delete(o.id); return [...r]; };
+const trabarCon = (id, v) => { endEdit(); act(() => [id, ...todoAdentro(S.get(id))].forEach(i => up(i, {fijo:v}))); };
 /* lo que se mueve junto: la selección, las del mismo clip, lo que cuelga del cordel y lo que está sobre el cartón */
 function carry(ids){
   const r = new Set(ids); const add = o => { if (r.has(o.id)) return; r.add(o.id); };
-  for (const id of ids){ const o = S.get(id); if (o?.k === 'g') for (const p of ITEMS){ if (p.id === id) continue; const [w, h] = dim(p), cx = p.x + w / 2, cy = p.y + (p.k === 'l' ? 0 : h / 2); if (cx > o.x && cx < o.x + o.w && cy > o.y && cy < o.y + o.h && !quieto(p) && (p.k !== 'g' || p.w * p.h < o.w * o.h)) add(p); } }
+  for (const id of ids){ const o = S.get(id); if (o?.k === 'g') for (const p of adentro(o)) if (!quieto(p)) add(p); }
   for (const id of [...r]){ const o = S.get(id); if (o?.k === 'l') for (const p of ITEMS) if (p.line === id) add(p); }
   for (const id of [...r]){ const o = S.get(id); if (o?.clip) (CLIPS.get(o.clip) || []).forEach(add); } return r;
 }
@@ -253,7 +258,7 @@ mesa.addEventListener('pointerup', up_); mesa.addEventListener('pointercancel', 
 let ARMA = null;
 function tap(g, e){
   if (ARMA){ const m = ARMA; ARMA = null; $('#toast').hidden = true; return dropMark(m, g.x, g.y); }
-  const id = g.id, o = S.get(id), dbl = lastTap && e.timeStamp - lastTap.t < 380 && lastTap.id === id && Math.hypot(lastTap.x - g.x, lastTap.y - g.y) < 14; lastTap = dbl ? null : {t:e.timeStamp, id, x:g.x, y:g.y}; if (g.on === 'pan' && e.button === 1) return; if (g.on === 'cand') return act(() => juntas(id).forEach(i => up(i, {fijo:0})));
+  const id = g.id, o = S.get(id), dbl = lastTap && e.timeStamp - lastTap.t < 380 && lastTap.id === id && Math.hypot(lastTap.x - g.x, lastTap.y - g.y) < 14; lastTap = dbl ? null : {t:e.timeStamp, id, x:g.x, y:g.y}; if (g.on === 'pan' && e.button === 1) return; if (g.on === 'cand'){ act(() => juntas(id).forEach(i => up(i, {fijo:0}))); if (o.k === 'g' && todoAdentro(o).some(i => S.get(i).fijo)) say('Lo de adentro sigue bloqueado', 'Desbloquear todo', () => trabarCon(id, 0)); return; }
   if (o?.k === 'c' && g.on === 'talla') return; if (o?.k === 'c' && !HIL && !g.shift && g.t.closest('.oreja')){ lastTap = null; return voltear(id); }
   if (HIL) return hiloTap(id, pinAt(g.x, g.y, id)); if (o && esAudio(o) && !g.shift && g.on === 'mover'){ const h = g.t.closest('.cubo'); lastTap = null; if (g.t.closest('.tecla')) return escuchar(id); if (g.t.closest('.pro')){ const q = g.t.closest('.pro').children[1], r = q.getBoundingClientRect(), a = cae(o) * Math.PI / 180, d = (g.x - r.x - r.width / 2) * Math.cos(a) + (g.y - r.y - r.height / 2) * Math.sin(a); return escuchar(id, lim01(.5 + d / (q.offsetWidth * V.s))); } if (h && !quieto(o)) return otroClavo(id, h.dataset.h); return g.t.closest('.etq') || dbl ? edit(id) : select([id]); } if (o?.k === 't' && g.t.closest('.fle') && !g.shift && !proj().fijo){ lastTap = null; return act(() => up(id, {arrow:o.arrow % 3 + 1})); } if (g.on === 'hilo') return hilo(id, g.pin); if (o?.pol && g.t.closest('.pie') && !g.shift) return edit(id); if (g.on === 'clip') return clipNext(o.clip); if (o?.k === 'c' && !g.shift && rank(o)) return clipTo(id); if (performance.now() - pasada < 420) return;
   if (id && g.shift){ SEL.has(id) ? SEL.delete(id) : SEL.add(id); return sync(); }

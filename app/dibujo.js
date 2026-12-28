@@ -84,6 +84,20 @@ function nombrarChinche(id, ch){
   const r = e.getBoundingClientRect(), n = mk('tletra tpapel', '', 'input'); n.maxLength = 40; n.value = p.t || ''; n.placeholder = 'Nombre…'; n.setAttribute('aria-label', 'Nombre de la chinche'); n.style.left = Math.max(8, Math.min(innerWidth - 188, r.x + r.width / 2 - 90)) + 'px'; n.style.top = r.y + r.height / 2 + 13 + 'px'; document.body.append(n); n.focus({preventScroll:true}); n.select();
   let ya = false; const fin = si => { if (ya) return; ya = true; const v = n.value.trim(); n.remove(); const o = S.get(id); if (!si || v === (p.t || '') || !o?.pins?.some(q => q.id === ch)) return; const f = () => up(id, {pins:o.pins.map(q => { if (q.id !== ch) return q; const {t, ...x} = q; return v ? {...x, t:v} : x; })}); if (DIB?.id === id) guardarPines(f); else act(f); if (v) suena('papel'); }; n.onblur = () => fin(true); n.onkeydown = v => { v.stopPropagation(); if (v.key === 'Enter' || v.key === 'Escape'){ v.preventDefault(); fin(v.key === 'Enter'); } };
 }
+/* mover una chinche, con sus hilos: va con el mouse hasta el próximo clic; con el dedo, se toca o se arrastra hasta el lugar */
+let LLEVA = null;
+function moverChinche(id, ch){
+  LLEVA?.(); endEdit(); const o = S.get(id), e = EL.get(id); if (!o?.pins || !e) return; if (quieto(o)) return libres([o]); let nue = null, dedo = null; const {signal, abort} = (c => ({signal:c.signal, abort:() => c.abort()}))(new AbortController());
+  const poner = q => { S.set(id, q); e.o = q; e.el.querySelectorAll('.pin[data-p]').forEach(p => p.remove()); e.el.insertAdjacentHTML('beforeend', clavadas(q)); e.el.querySelector(`.pin[data-p="${CSS.escape(ch)}"]`)?.classList.add('elegida'); if (seen) threads(seen.b, new Set([id])); };
+  const ir = v => { const [wx, wy] = toWorld(v.clientX, v.clientY), p = o.k === 'g' ? enPin(o, [wx - o.x, wy - o.y]) : enLaFoto(o, v.clientX, v.clientY); nue = o.pins.map(q => q.id === ch ? {...q, ...p} : q); poner({...o, pins:nue}); };
+  const fin = si => { LLEVA = null; abort(); document.body.classList.remove('lleva'); $('#toast').hidden = true; if (S.get(id)?.del || !S.has(id)) return; poner(o); if (si && nue){ act(() => up(id, {pins:nue})); suena('chinche'); } else repaint(); }; LLEVA = () => fin(false);
+  const en = (t, f) => addEventListener(t, f, {capture:true, passive:false, signal}), corta = v => { v.stopImmediatePropagation(); v.preventDefault(); };
+  en('pointermove', v => { if (dedo !== null && v.pointerId !== dedo) return; if (dedo === null && v.pointerType === 'touch') return; corta(v); ir(v); });
+  en('pointerdown', v => { corta(v); if (v.button || v.target.closest?.('#toast')) return fin(false); dedo = v.pointerId; ir(v); });
+  en('pointerup', v => { if (v.pointerId !== dedo) return; corta(v); addEventListener('click', c => c.stopPropagation(), {capture:true, once:true}); setTimeout(() => fin(true), 0); });
+  en('pointercancel', () => fin(false)); en('contextmenu', corta); en('keydown', v => { corta(v); if (v.key === 'Escape') fin(false); if (v.key === 'Enter') fin(true); });
+  document.body.classList.add('lleva'); poner(o); say(TACTIL ? 'Tocá dónde va la chinche' : 'Llevala y hacé clic donde va', 'Cancelar', () => {}, 60000);
+}
 /* escribir encima: un renglón con la letra y el color que va a quedar */
 function letrero(e, i){
   const q = i == null ? null : tintas()[i], [x, y] = q ? [q.x, q.y] : enSvg(e), z = zNueva(), s = q || {k:'t', x, y, c:DIB.c, s:DIB.s, z}, px = letraDe(s) / porPx(), n = mk('tletra', '', 'input'), at_ = q ? svgDe().querySelector(`.toca[data-i="${i}"]`).getBoundingClientRect() : null; n.maxLength = 60; n.value = q?.v || ''; n.placeholder = 'Escribí…'; n.setAttribute('aria-label', 'Texto sobre el dibujo'); n.style.cssText = `left:${q ? at_.left : e.clientX}px;top:${q ? at_.top : e.clientY - px * .85}px;font-size:${px}px;color:${PLUMAS[s.c][1]}`; document.body.append(n); n.focus({preventScroll:true}); n.select();

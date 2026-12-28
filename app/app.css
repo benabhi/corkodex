@@ -356,3 +356,6 @@ body.dibujando:has(#pinceles.chica) #mapa{visibility:hidden}body.dibujando:has(#
 /* conectando: una ruedita en el botón y, arriba, el paso en el que va */
 .bt.anda{opacity:1;cursor:progress}.bt.anda::before{content:"";display:inline-block;width:13px;height:13px;margin:0 8px 0 0;vertical-align:-2px;box-sizing:border-box;border:2px solid;border-right-color:#0000;border-radius:50%;animation:rueda .8s linear infinite}@keyframes rueda{to{rotate:360deg}}
 .gh .paso{margin:0;min-height:1.4em}.gh .paso:empty,.gh .error:empty{display:none}.gh input:disabled{opacity:.6}
+/* en cartones y recuadros el candado va al lado de la chinche de la esquina, no debajo */
+.carton>.cand{left:26px;z-index:6}.recuadro>.cand{pointer-events:auto}
+body.lleva,body.lleva *{cursor:grabbing!important}
