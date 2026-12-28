@@ -370,7 +370,7 @@ body.lleva,body.lleva *{cursor:grabbing!important}
 .ver{--rep:66px}.ver:has(#cajs[hidden]){--rep:0px}
 /* ---------- teclado y lectores de pantalla ---------- */
 .voz{position:fixed;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-#mesa:focus-visible::after{content:"";position:absolute;inset:3px 3px calc(var(--rep) + env(safe-area-inset-bottom) + 3px);border:2px solid #ffcf7a;border-radius:6px;pointer-events:none;z-index:5}
+#mesa.portab:focus::after{content:"";position:absolute;inset:3px 3px calc(var(--rep) + env(safe-area-inset-bottom) + 3px);border:2px solid #ffcf7a;border-radius:6px;pointer-events:none;z-index:5}
 .wood :focus-visible,.wood:focus-visible,#cajs :focus-visible,#tacho:focus-visible{outline-color:#ffcf7a}#busca:focus-within{outline:2px solid #ffcf7a;outline-offset:1px}#caj .lista:focus-visible{outline:2px solid #ffcf7a;outline-offset:-2px}#marcas .hond :focus-visible{outline-color:#2f62c4}
 .velo h3{margin:12px 0 6px;font:600 16px 'Zilla Slab';opacity:.8}.velo h3:first-child{margin-top:0}.velo .hoja:has(.atajos){width:min(900px,100%)}
 /* los atajos: tres grupos sobre la madera, con las teclas dibujadas */

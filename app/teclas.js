@@ -39,3 +39,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && SEL.size === 1){ const o = S.get([...SEL][0]); if (o?.k === 'f' && !esAudio(o)){ corta(); return seeFile(o); } if (VER && o){ corta(); return o.k === 'f' ? escuchar(o.id) : o.back ? voltear(o.id) : flyItem(o.id); } }
   const d = {ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1]}[e.key]; if (!d) return; corta(); if (SEL.size && !VER){ const p = e.shiftKey ? 1 : 12; return empujar(d[0] * p, d[1] * p); } stopFly(); V.x -= d[0] * 90; V.y -= d[1] * 90; view();
 }, true);
+/* el marco dorado del corcho dice «el teclado está acá»: solo al llegar con Tab, y se va con la próxima tecla o el mouse */
+let conTab = false; addEventListener('keydown', e => { conTab = e.key === 'Tab'; if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) mesa.classList.remove('portab'); }, true);
+addEventListener('keyup', () => conTab = false, true); addEventListener('pointerdown', () => { conTab = false; mesa.classList.remove('portab'); }, true);
+mesa.addEventListener('focus', () => mesa.classList.toggle('portab', conTab)); mesa.addEventListener('blur', () => mesa.classList.remove('portab'));
