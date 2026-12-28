@@ -28,6 +28,7 @@ Hay una sola pantalla: el corcho. Todo pasa ahí, sin vistas ni pestañas. Los l
 - **Block de notas** (`A`) para lo que todavía no es una ficha. Lo que elijas ahí se hace ficha con un botón.
 - **Papelera** en la repisa: arrastrás algo hasta ahí y se hace un bollo. Con un clic ves lo que tiraste y lo recuperás.
 - **Peso y sonidos**: lo que cuelga se balancea al soltarlo, la ficha gira para mostrar el dorso y, si prendés los sonidos en el menú, escribir suena a máquina o a lápiz.
+- **Duplicar** una ficha, una nota, una foto o un documento, desde su menú. La copia queda suelta: cambiar una no cambia la otra.
 - **Bloquear** una cosa, un cartón con todo lo de adentro o el corcho entero, para leer sin mover nada.
 - **Marcas**: banderitas, sellos (con fechador y numerador), lápiz y adhesivos, incluidos los que sumes vos.
 

@@ -269,7 +269,7 @@ body.dibujando #toast{bottom:calc(var(--rep) + 82px)}body.dibujando:has(#pincele
 #hilos .h{stroke-width:max(18px,calc(16px / var(--s,1)))}.cordel svg .h{stroke-width:max(34px,calc(20px / var(--s,1)))}
 #hilos g:is(:hover,.sel)>path:nth-child(2){filter:brightness(1.35);stroke-width:max(5px,calc(3.2px / var(--s,1)))}.cordel:is(:hover,.sel) svg path:nth-child(3),.recuadro:is(:hover,.sel)>svg path:nth-child(2){filter:brightness(1.3) drop-shadow(0 0 3px #ffe9b0)}.cordel svg .h{cursor:pointer}
 .nudo{stroke-linecap:round;pointer-events:none}.far .nudo{display:none}
-.bollo.vuela{position:fixed;z-index:61}
+.vuela{position:fixed;z-index:61;pointer-events:none}.vuela .cas{pointer-events:none}
 /* PDF: hoja suelta, hojas abrochadas, fajo con broche o libro */
 .foto.doc{background:none;box-shadow:none}.hj{position:absolute;inset:0;background:#f8f3e6;box-shadow:0 0 0 .7px #0003,1px 2px 3px #0005;pointer-events:none}.hj:nth-of-type(even){background:#efe8d6}.hj.tapa{background:#fbfaf6;box-shadow:0 0 0 .7px #0003,0 8px 14px -3px var(--sombra)}
 .doc:is(.d2,.d3) .hj:nth-of-type(1){transform:translate(4px,4px) rotate(2deg)}.doc:is(.d2,.d3) .hj:nth-of-type(2){transform:translate(-3px,3px) rotate(-1.2deg)}.doc:is(.d2,.d3) .hj:nth-of-type(3){transform:translate(2px,2px) rotate(1.1deg)}.doc.d3 .hj:nth-of-type(4){transform:translate(-4px,5px) rotate(-1.9deg)}.doc.d3 .hj:nth-of-type(5){transform:translate(5px,6px) rotate(.7deg)}.doc .hj.tapa{transform:none!important}

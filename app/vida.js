@@ -31,26 +31,30 @@ function girar(id, cambia){
   g.style.zIndex = +n.style.zIndex + 1; const p = r => ` perspective(1100px) rotateY(${r}deg)`; const m = g.animate([{transform:a + p(0)}, {transform:a + p(90)}], {duration:140, easing:'ease-in', fill:'forwards'}); m.onfinish = m.oncancel = () => g.remove();
   n.animate([{transform:n.style.transform + p(-90)}, {transform:n.style.transform + p(0)}], {duration:190, delay:140, easing:'ease-out', fill:'backwards'});
 }
-/* lo que se tira se hace un bollo y cae */
+/* lo de papel se hace un bollo y cae; un casete es de plástico y cae entero */
+const ruidoAlTirar = l => { if (l.some(o => !esAudio(o))) suena('bollo'); if (l.some(esAudio)) suena('casete'); };
 function arrugar(l, en){
-  if (en) return embocar(l, en); suena('bollo'); if (QUIETO.matches) return; const vis = l.filter(o => 'cnfg'.includes(o.k) && EL.has(o.id)).slice(0, 8);
+  if (en) return embocar(l, en); ruidoAlTirar(l); if (QUIETO.matches) return; const vis = l.filter(o => 'cnfg'.includes(o.k) && EL.has(o.id)).slice(0, 8);
   vis.forEach((o, i) => { const e = EL.get(o.id).el, [w, h] = dim(o), [x, y] = pos(o), t = i * 60, s = i % 2 ? -1 : 1, d = Math.max(34, Math.min(74, Math.min(w, h) * .42 * V.s)), cx = (x + w / 2) * V.s + V.x, cy = (y + h / 2) * V.s + V.y;
+    if (esAudio(o)) return volar(o, cx, cy, CAS[0] * V.s, t);
     if (anima()){ const g = copia(e), k = d / V.s, base = `translate(${x}px,${y}px)`; g.style.transformOrigin = '50% 50%'; g.style.zIndex = 2147483000; const m = g.animate([{transform:base, borderRadius:'2px', opacity:1}, {transform:base + ` rotate(${9 * s}deg) scale(.7,.62)`, borderRadius:'30%', opacity:1, offset:.55}, {transform:base + ` rotate(${34 * s}deg) scale(${(k / w).toFixed(3)},${(k / h).toFixed(3)})`, borderRadius:'50%', opacity:0}], {duration:210, delay:t, easing:'ease-in', fill:'both'}); m.onfinish = m.oncancel = () => g.remove(); }
     volar(o, cx, cy, d, t + (anima() ? 130 : 0)); });
   if (vis.length) pendulo($('#tacho').firstElementChild, '', 5, 620, 560);
 }
 /* el bollo hace una comba, como cuando se tira un papel, y cae adentro de la papelera */
 function volar(o, x, y, d, delay){
-  const r = $('#tacho').getBoundingClientRect(), X = r.left + r.width / 2, Y = r.top + 8, L = Math.hypot(X - x, Y - y), ax = (x + X) / 2, ay = Math.min(y, Y) - Math.min(260, 70 + L * .28), b = mk('bollo vuela'), K = [];
-  b.style.cssText = `left:${x - d / 2}px;top:${y - d / 2}px;width:${d}px;height:${d}px;--c:${papel(o)}`; document.body.append(b);
-  for (let i = 0; i <= 12; i++){ const u = i / 12, v = 1 - u, px = v * v * x + 2 * u * v * ax + u * u * X, py = v * v * y + 2 * u * v * ay + u * u * Y; K.push({transform:`translate(${(px - x).toFixed(1)}px,${(py - y).toFixed(1)}px) rotate(${Math.round(u * 400) * (X < x ? -1 : 1)}deg) scale(${(1 + (26 / d - 1) * u).toFixed(3)})`, opacity:i ? 1 : .2, offset:u * .92}); }
+  const r = $('#tacho').getBoundingClientRect(), X = r.left + r.width / 2, Y = r.top + 8, L = Math.hypot(X - x, Y - y), ax = (x + X) / 2, ay = Math.min(y, Y) - Math.min(260, 70 + L * .28), cas = esAudio(o), b = cas ? mk('vuela') : mk('bollo vuela'), K = [];
+  if (cas){ b.style.cssText = `left:${x - CAS[0] / 2}px;top:${y - CAS[1] / 2}px;width:${CAS[0]}px;height:${CAS[1]}px`; b.append(casete(o).querySelector('.cas')); }
+  else b.style.cssText = `left:${x - d / 2}px;top:${y - d / 2}px;width:${d}px;height:${d}px;--c:${papel(o)}`;
+  const de = cas ? d / CAS[0] : 1, a_ = cas ? 38 / CAS[0] : 26 / d, vuelta = cas ? 75 : 400; document.body.append(b);
+  for (let i = 0; i <= 12; i++){ const u = i / 12, v = 1 - u, px = v * v * x + 2 * u * v * ax + u * u * X, py = v * v * y + 2 * u * v * ay + u * u * Y; K.push({transform:`translate(${(px - x).toFixed(1)}px,${(py - y).toFixed(1)}px) rotate(${Math.round(u * vuelta) * (X < x ? -1 : 1)}deg) scale(${(de + (a_ - de) * u).toFixed(3)})`, opacity:i || cas ? 1 : .2, offset:u * .92}); }
   K.push({...K[12], transform:K[12].transform.replace(/px\) rotate/, 'px) translateY(16px) rotate'), opacity:0, offset:1});
   const a = b.animate(K, {duration:Math.min(640, 380 + L * .24), delay, fill:'both'}); a.onfinish = a.oncancel = () => b.remove();
 }
 const papel = o => o.k === 'c' ? PAPER[o.paper] || PAPER.blanca : o.k === 'n' ? NOTA[o.color] || '#f3df74' : o.k === 'g' ? deHilo(o) ? HILO[o.pc] || HILO.roja : '#c39a68' : '#f1ece0';
 /* soltado sobre la papelera: el bollo salta de la mano, entra y el canasto se sacude */
 function embocar(l, [x, y]){
-  suena('bollo'); if (QUIETO.matches) return; l.filter(o => 'cnfg'.includes(o.k)).slice(0, 6).forEach((o, i) => volar(o, x, y, 42, i * 60)); pendulo($('#tacho').firstElementChild, '', 5, 620, 370);
+  ruidoAlTirar(l); if (QUIETO.matches) return; l.filter(o => 'cnfg'.includes(o.k)).slice(0, 6).forEach((o, i) => volar(o, x, y, esAudio(o) ? 110 : 42, i * 60)); pendulo($('#tacho').firstElementChild, '', 5, 620, 370);
 }
 /* el sello pega y la ficha acusa el golpe; las demás marcas solo se apoyan */
 function sellar(id, k){
@@ -71,6 +75,7 @@ const SON = {
   papel:(c, t) => { roce(c, t, 1900, 4200, .8, .07, .16); roce(c, t + .11, 3800, 2100, .9, .05, .15, .2); },
   cajon:(c, t) => { roce(c, t, 260, 420, 1.1, .2, .3, .5); golpe(c, t + .28, 125, .17, .12); roce(c, t + .28, 700, 400, 1, .06, .05, .05); },
   bollo:(c, t) => { for (let i = 0; i < 6; i++) roce(c, t + i * .034 + Math.random() * .015, 1500 + Math.random() * 2600, 1200 + Math.random() * 1500, 1.6, .05 + Math.random() * .06, .03 + Math.random() * .03, .1); golpe(c, t + .62, 170, .06, .06); },
+  casete:(c, t) => { for (const [d, f, v] of [[.5, 520, .13], [.56, 760, .07], [.61, 430, .05]]){ golpe(c, t + d, f, v, .05); roce(c, t + d, 2400, 1300, 1.4, v * .6, .025, .05); } },
   sello:(c, t) => { golpe(c, t + .1, 130, .26, .11); roce(c, t + .1, 1100, 500, 1, .1, .05, .05); roce(c, t + .22, 1500, 2300, 1.5, .02, .07, .3); },
   /* la máquina: el tipo contra el papel y, atrás, la palanca; cada tecla un poco distinta */
   tecla:(c, t) => { const v = .85 + Math.random() * .3; roce(c, t, 3300 * v, 1700 * v, 1.6, .13, .028, .05); golpe(c, t + .002, 330 * v, .08, .035); roce(c, t + .045, 1500 * v, 1100, 2, .025, .025, .1); },
