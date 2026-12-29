@@ -31,7 +31,7 @@ Hay una sola pantalla: el corcho, y podés tener los que quieras, uno abierto a 
 - **Block de notas** (`A`) para lo que todavía no es una ficha. Lo que elijas ahí se hace ficha con un botón.
 - **Papelera** en la repisa: arrastrás algo hasta ahí y se hace un bollo (los casetes caen enteros). Con un clic ves lo que tiraste y lo recuperás.
 - **Peso y sonidos**: lo que cuelga se balancea al soltarlo, la ficha gira para mostrar el dorso y, si prendés los sonidos en el menú, escribir suena a máquina o a lápiz.
-- **Duplicar** una ficha, una nota, una foto o un documento, desde su menú. La copia queda suelta: cambiar una no cambia la otra.
+- **Duplicar** (`Ctrl D`) fichas, notas, fotos o documentos, de a uno o varios juntos. También está en su menú. La copia queda suelta: cambiar una no cambia la otra.
 - **Bloquear** una cosa, un cartón con todo lo de adentro o el corcho entero, para leer sin mover nada.
 - **Lupa** (`L`): se pasa por el corcho para leer de lejos, sin mover el zoom. Al soltarla vuelve a la repisa; con un toque queda en la mano. En el celular la llevás con el dedo, y afuera de ella el corcho se mueve y se acerca como siempre; un toque afuera la devuelve.
 - **Cinta de papel** para poner un título corto donde haga falta: es una nota que pasás a cinta desde su menú.
@@ -67,7 +67,7 @@ Busca en el corcho, en el fichero, en el block, en los nombres de las chinches y
 
 ### En el celular y la tablet
 
-La misma página se acomoda a la pantalla. En las dos, la repisa agrupa las herramientas en bandejas: tocás una herramienta para usarla o la arrastrás hasta el corcho. Con dos dedos te acercás y te alejás, y dejando el dedo apretado aparece el menú. Desde ahí, **Elegir varias** te deja tocar varias cosas para moverlas o tirarlas juntas. Después de cada cambio aparece un rato una flechita para deshacerlo. Con **Foto** podés usar la cámara: la foto queda pegada en el corcho.
+La misma página se acomoda a la pantalla. En las dos, la repisa agrupa las herramientas en bandejas: tocás una herramienta para usarla o la arrastrás hasta el corcho. Con dos dedos te acercás y te alejás, y dejando el dedo apretado aparece el menú. Desde ahí, **Elegir varias** te deja tocar varias cosas para moverlas o tirarlas juntas. Después de cada cambio aparece unos segundos un cartelito para deshacerlo. Con **Foto** podés usar la cámara: la foto queda pegada en el corcho.
 
 <p align="center"><img src="docs/celular.jpg" height="520" alt="Corkodex en un celular"> <img src="docs/tablet.jpg" height="520" alt="Corkodex en una tablet"></p>
 
