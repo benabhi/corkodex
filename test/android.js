@@ -8,6 +8,8 @@ const fin=()=>{try{fs.writeFileSync(OUT+'/android-logcat.txt',adb('logcat','-d')
 setTimeout(()=>{bad++;console.log('ERR se colgó');try{foto('colgada');console.log(frente())}catch{}fin()},330000);
 (async()=>{
 let [d]=await _android.devices();console.log(d.model(),sh('getprop','ro.build.version.release').trim());d.setDefaultTimeout(20000);
+/* en el teléfono de mentira los servicios de Google se caen solos y se llevan puesta la app que esté usando sus letras: se apagan antes de empezar */
+for(const x of ['com.google.android.apps.maps','com.google.android.gm','com.google.android.youtube','com.google.android.gms'])try{console.log(sh('pm','disable-user','--user','0',x).trim())}catch(e){console.log('sigue prendido',x)}await w(3000);
 try{sh('pm','uninstall',PKG)}catch{}adb('install','-r',`${RAIZ}/android/salida/Corkodex-prueba.apk`);adb('logcat','-c');
 // tocar algo de Android (no de la app) por su texto o su id
 /* a veces el teléfono de mentira no llega a decir qué hay en pantalla: se le pregunta de nuevo */
