@@ -42,7 +42,8 @@ jobs:
         if: always()
         run: |
           cd test/salida 2>/dev/null || exit 0
-          for f in android-*.png; do echo "CAPTURA $f"; convert "$f" -resize 420x940 -quality 60 jpg:- | base64 -w0; echo; done
+          pip install -q --break-system-packages pillow
+          for f in android-*.png; do echo "CAPTURA $f"; python3 -c "import sys,io,base64;from PIL import Image;i=Image.open(sys.argv[1]).convert('RGB');i.thumbnail((420,940));b=io.BytesIO();i.save(b,'JPEG',quality=60);print(base64.b64encode(b.getvalue()).decode(),end='')" "$f"; echo; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

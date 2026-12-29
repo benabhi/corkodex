@@ -5,9 +5,11 @@ let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++},w=t=>ne
 const adb=(...a)=>execFileSync('adb',a,{encoding:'utf8',maxBuffer:1e8}),sh=(...a)=>adb('shell',...a),foto=n=>fs.writeFileSync(`${OUT}/android-${n}.png`,execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1e8}));
 const frente=()=>(sh('dumpsys','activity','activities').match(/(?:mResumedActivity|topResumedActivity|ResumedActivity)[^\n]*/)||[''])[0],espera=async(f,ms=15000)=>{for(const t=Date.now();Date.now()-t<ms;await w(300))try{if(await f())return true}catch{}return false};
 (async()=>{
-const [d]=await _android.devices();console.log(d.model(),sh('getprop','ro.build.version.release').trim());d.setDefaultTimeout(20000);
+let [d]=await _android.devices();console.log(d.model(),sh('getprop','ro.build.version.release').trim());d.setDefaultTimeout(20000);
 try{sh('pm','uninstall',PKG)}catch{}adb('install','-r',`${RAIZ}/android/salida/Corkodex-prueba.apk`);adb('logcat','-c');
-let p;const abrir=async(...a)=>{sh('am','start','-W','-n',`${PKG}/.MainActivity`,...a);p=await (await d.webView({pkg:PKG})).page();p.on('pageerror',e=>{bad++;console.log('ERR',e.stack)});if(!await espera(()=>p.evaluate(()=>!!window.ready),60000))throw new Error('la app no terminó de abrir')}; /* waitForFunction usa eval, y la app no lo deja */
+// tocar algo de Android (no de la app) por su texto o su id
+const toca=async re=>{for(let i=0;i<12;i++){try{sh('uiautomator','dump','/sdcard/u.xml');const n=(sh('cat','/sdcard/u.xml').match(/<node [^>]*>/g)||[]).find(n=>re.test(n)),b=n&&/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(n);if(b){sh('input','tap',(+b[1]+ +b[3])/2|0,(+b[2]+ +b[4])/2|0);return true}}catch{}await w(700)}console.log('--  no encontré',String(re));return false};
+let p;const abrir=async(...a)=>{sh('am','start','-W','-n',`${PKG}/.MainActivity`,...a);if(p){await d.close().catch(()=>{});[d]=await _android.devices();d.setDefaultTimeout(20000)}p=await (await d.webView({pkg:PKG})).page();p.on('pageerror',e=>{bad++;console.log('ERR',e.stack)});if(!await espera(()=>p.evaluate(()=>!!window.ready),60000))throw new Error('la app no terminó de abrir')}; /* waitForFunction usa eval, y la app no lo deja */
 await abrir();await w(1500);foto('abre');
 const ev=(f,a)=>p.evaluate(f,a);
 console.log(await ev(()=>navigator.userAgent),await ev(()=>[innerWidth,innerHeight,devicePixelRatio].join()));
@@ -18,7 +20,7 @@ const marco=await ev(()=>devicePixelRatio),punto=async s=>{const r=await p.locat
 // grabar: la primera vez Android pide permiso
 await ev(()=>abrirGrab(true));await w(600);let [x,y]=await punto('#grab .habla');sh('input','swipe',x,y,x,y,'900');
 ok(await espera(()=>/ermission/.test(frente()),8000),'la primera vez, Android pregunta por el micrófono');foto('permiso');
-await d.tap({res:'com.android.permissioncontroller:id/permission_allow_foreground_only_button'}).catch(e=>console.log(e.message));await espera(()=>frente().includes(PKG));await w(1200);
+await toca(/permission_allow_foreground_only_button/);await espera(()=>frente().includes(PKG));await w(1200);
 sh('input','swipe',x,y,x,y,'2500');await w(900);const s1=await ev(()=>TAPE?van():0);ok(s1>1.5,'manteniendo apretado graba: '+s1.toFixed(1)+' s');foto('graba');
 sh('input','swipe',x,y,x,y,'1500');await w(900);const s2=await ev(()=>van());ok(s2>s1+.7,'y vuelve a apretar y sigue: '+s2.toFixed(1)+' s');
 // cerrar la app de verdad y volver
@@ -36,7 +38,7 @@ if(t.t)ok(t.r.bottom<=t.h+2&&t.r.top>=0,'y la ficha queda entera arriba del tecl
 await ev(()=>{endEdit();select([])});sh('input','keyevent','111');await w(800);
 // guardar una copia
 await ev(()=>{window.copia=saveCopy()});ok(await espera(()=>/documentsui/.test(frente()),15000),'guardar una copia pregunta dónde');await w(1500);foto('guardar');
-await d.tap({text:/^save$/i}).catch(e=>console.log(e.message));ok(await ev(()=>copia)===true,'y la guarda');
+await toca(/text="save"/i);ok(await ev(()=>copia)===true,'y la guarda');
 const zip=sh('ls','-l','/sdcard/Download/');console.log(zip.trim());ok(/\.zip/.test(zip),'el archivo está en Descargas');
 // cámara y galería
 await ev(()=>{document.addEventListener('click',()=>sacarFoto(middle()),{once:true})});sh('input','tap','500','900');ok(await espera(()=>/camera/i.test(frente()),10000),'Foto abre la cámara');foto('camara');console.log(frente());sh('am','start','-W','-n',`${PKG}/.MainActivity`);sh('input','keyevent','4');await w(1500);
