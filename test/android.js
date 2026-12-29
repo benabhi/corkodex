@@ -7,7 +7,7 @@ const frente=()=>(sh('dumpsys','activity','activities').match(/(?:mResumedActivi
 (async()=>{
 const [d]=await _android.devices();console.log(d.model(),sh('getprop','ro.build.version.release').trim());d.setDefaultTimeout(20000);
 try{sh('pm','uninstall',PKG)}catch{}adb('install','-r',`${RAIZ}/android/salida/Corkodex-prueba.apk`);adb('logcat','-c');
-let p;const abrir=async(...a)=>{sh('am','start','-W','-n',`${PKG}/.MainActivity`,...a);p=await (await d.webView({pkg:PKG})).page();p.on('pageerror',e=>{bad++;console.log('ERR',e.stack)});await p.waitForFunction('window.ready',null,{timeout:60000})};
+let p;const abrir=async(...a)=>{sh('am','start','-W','-n',`${PKG}/.MainActivity`,...a);p=await (await d.webView({pkg:PKG})).page();p.on('pageerror',e=>{bad++;console.log('ERR',e.stack)});if(!await espera(()=>p.evaluate(()=>!!window.ready),60000))throw new Error('la app no terminó de abrir')}; /* waitForFunction usa eval, y la app no lo deja */
 await abrir();await w(1500);foto('abre');
 const ev=(f,a)=>p.evaluate(f,a);
 console.log(await ev(()=>navigator.userAgent),await ev(()=>[innerWidth,innerHeight,devicePixelRatio].join()));

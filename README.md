@@ -10,7 +10,9 @@
 
 **[Bajar para Windows](https://github.com/benabhi/corkodex/releases/latest)**: abrí el archivo que termina en `setup.exe`. Desde la 0.1.2, la app avisa cuando hay una versión nueva y se actualiza con un botón. En el menú del logo, **Acerca de…** dice cuál tenés.
 
-El instalador todavía no está firmado. Si Windows muestra «Windows protegió su PC», tocá «Más información» y después «Ejecutar de todas formas».
+**[Bajar para Android](https://github.com/benabhi/corkodex/raw/main/android/listo/Corkodex.apk)**: abrí el archivo desde el celular. La primera vez, Android pide permiso para instalar apps que no vienen de su tienda. Usa el micrófono, la cámara, los archivos y el botón de atrás del teléfono, y manteniendo apretado el ícono podés ir directo a **Grabar** o a **Ficha nueva**.
+
+El instalador de Windows todavía no está firmado. Si Windows muestra «Windows protegió su PC», tocá «Más información» y después «Ejecutar de todas formas».
 
 ## La idea
 
@@ -68,11 +70,11 @@ La misma página se acomoda a la pantalla. En las dos, la repisa agrupa las herr
 
 ## Tus datos
 
-Todo queda en tu computadora. **Guardar una copia** arma un solo archivo `.zip` con el corcho, sus ficheros y sus fotos, y **Abrir…** lo vuelve a cargar. También abre los respaldos de DevilCards, sin modificarlos.
+Todo queda en tu equipo. **Guardar una copia** arma un solo archivo `.zip` con el corcho, sus ficheros y sus fotos, y **Abrir…** lo vuelve a cargar. También abre los respaldos de DevilCards, sin modificarlos.
 
 **Guardar para mostrar…** arma una página `.html` de solo lectura para pasarle a alguien. Se abre con doble clic en cualquier navegador, sin instalar nada ni tener conexión: se recorre el corcho, se abren los ficheros, se busca, se ven las fotos y los PDF y se escuchan los casetes. El block y la papelera no van.
 
-### El mismo corcho en la web y en Windows
+### El mismo corcho en la web, en Windows y en el celular
 
 Es opcional. En el menú del logo, **Sincronizar con GitHub…** guarda el corcho en un repo privado tuyo. Hace falta el repo y una clave de GitHub que solo pueda escribir ahí; la ventana tiene los links para crear las dos cosas. Se sube solo, funciona sin conexión y, si cambiás lo mismo en dos equipos, combina los cambios sin perder texto. La clave queda en cada equipo y no va en las copias.
 
@@ -105,7 +107,7 @@ Todo se puede hacer sin mouse, también adentro de un fichero abierto. La lista 
 
 ## Para desarrollar
 
-La app es HTML, CSS y JavaScript sin compilar, en `app/`. La versión de Windows la envuelve con [Tauri](https://tauri.app), en `src-tauri/`.
+La app es HTML, CSS y JavaScript sin compilar, en `app/`. La versión de Windows la envuelve con [Tauri](https://tauri.app), en `src-tauri/`, y la de Android con dos clases de Java sin bibliotecas, en `android/`.
 
 ```sh
 npx serve app                      # abrirla en el navegador
@@ -115,6 +117,9 @@ node test/corcho.js                # probar todo
 node test/hilos.js                 # recuadros, nudos, PDF y papelera
 node test/grabadora.js             # seguir un casete, cerrar con uno adentro, copias
 node test/celular.js               # celular, tablet, grabadora y casetes, con toques
+android/armar.sh prueba            # armar la app de Android, con ANDROID_HOME apuntando al SDK
+node test/celu.js                  # lo que cambia en Android, con un teléfono de mentira
+node test/android.js               # la APK, en un teléfono conectado con adb
 node test/teclado.js               # teclado, foco y lectores de pantalla
 node test/muestra.js               # la página de solo lectura
 node test/nube.js                  # probar la sincronización con un GitHub de mentira
