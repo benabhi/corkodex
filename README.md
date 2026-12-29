@@ -55,7 +55,7 @@ Banderitas, sellos, lápiz y más de trescientos adhesivos. Se arrastran hasta u
 
 ### El fichero
 
-Una ficha está en el corcho o guardada en el fichero, nunca en los dos lados. Arrastrala al cajón para guardarla y afuera para sacarla; al pasar el mouse se levanta para que la ojees. Hay uno solo: adentro las ordenás arrastrándolas, y las dividís con separadores de pestaña.
+Una ficha está en el corcho o guardada en el fichero, nunca en los dos lados. Arrastrala al cajón para guardarla y afuera para sacarla (con el dedo, apretala un instante antes de arrastrarla); al pasar el mouse se levanta para que la ojees. Hay uno solo: adentro las ordenás arrastrándolas, y las dividís con separadores de pestaña.
 
 ![El fichero abierto sobre el corcho](docs/fichero.jpg)
 
@@ -67,7 +67,7 @@ Busca en el corcho, en el fichero, en el block, en los nombres de las chinches y
 
 ### En el celular y la tablet
 
-La misma página se acomoda a la pantalla. En las dos, la repisa agrupa las herramientas en bandejas: tocás una herramienta para usarla o la arrastrás hasta el corcho. Con dos dedos te acercás y te alejás, y dejando el dedo apretado aparece el menú. Con **Foto** podés usar la cámara: la foto queda pegada en el corcho.
+La misma página se acomoda a la pantalla. En las dos, la repisa agrupa las herramientas en bandejas: tocás una herramienta para usarla o la arrastrás hasta el corcho. Con dos dedos te acercás y te alejás, y dejando el dedo apretado aparece el menú. Desde ahí, **Elegir varias** te deja tocar varias cosas para moverlas o tirarlas juntas. Después de cada cambio aparece un rato una flechita para deshacerlo. Con **Foto** podés usar la cámara: la foto queda pegada en el corcho.
 
 <p align="center"><img src="docs/celular.jpg" height="520" alt="Corkodex en un celular"> <img src="docs/tablet.jpg" height="520" alt="Corkodex en una tablet"></p>
 
@@ -128,6 +128,8 @@ node test/hilos.js                 # recuadros, nudos, PDF y papelera
 node test/grabadora.js             # seguir un casete, cerrar con uno adentro, copias
 node test/celular.js               # celular, tablet, grabadora y casetes, con toques
 android/armar.sh prueba            # armar la app de Android, con ANDROID_HOME apuntando al SDK
+node test/varias.js                # elegir varias y deshacer, con el dedo
+node test/sacar.js                 # sacar fichas del fichero, con el dedo
 node test/celu.js                  # lo que cambia en Android, con un teléfono de mentira
 node test/android.js               # la APK, en un teléfono conectado con adb
 node test/teclado.js               # teclado, foco y lectores de pantalla

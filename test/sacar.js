@@ -1,0 +1,19 @@
+// Sacar una ficha del fichero arrastrándola con el dedo, en celular y tablet: node test/sacar.js
+const {chromium,devices}=require('playwright'),{spawn}=require('child_process'),path=require('path'),OUT=path.join(__dirname,'salida');require('fs').mkdirSync(OUT,{recursive:true});
+let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
+(async()=>{const s=spawn('python3',['-m','http.server','8166','-d',path.join(__dirname,'../app')],{stdio:'ignore'});await new Promise(r=>setTimeout(r,800));const c=await chromium.launch();
+await Promise.all(['Pixel 7','Pixel 7 landscape','iPad (gen 7)','iPad (gen 7) landscape'].map(async n=>{const {defaultBrowserType,...d}=devices[n],x=await c.newContext(d),p=await x.newPage(),m=t=>`${n}: ${t}`,w=t=>p.waitForTimeout(t),q=(f,a)=>p.evaluate(f,a);p.setDefaultTimeout(8000);p.on('pageerror',e=>{bad++;console.log('ERR',n,e.stack)});
+const cdp=await x.newCDPSession(p),ev=(type,l)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:l.map(([x,y],id)=>({x,y,id}))});
+const lleva=async(a,z,quieto=0,foto)=>{await ev('touchStart',[a]);if(quieto)await w(quieto);for(let i=1;i<=12;i++){await ev('touchMove',[[a[0]+(z[0]-a[0])*i/12,a[1]+(z[1]-a[1])*i/12]]);await w(14)}if(foto){await w(260);await p.screenshot({path:`${OUT}/${foto}-${n.replace(/\W/g,'')}.png`})}await ev('touchEnd',[]);await w(260)};
+await p.goto('http://localhost:8166/');await p.waitForFunction('window.ready');
+const arma=async N=>{await q(N=>{openDrawer('');for(const o of all('c'))wipe?.(o.id);S.forEach((o,k)=>o.k==='c'&&S.delete(k));for(let i=0;i<N;i++)put({id:'c'+i,k:'c',title:'Ficha '+i,text:'Texto',back:'',size:2,paper:'blanca',box:GEN,on:0,x:0,y:0,z:1,mk:[],sto:1000+i,created:1});V.x=0;V.y=0;V.s=1;view(true);openDrawer(GEN)},N);await w(500)};
+const donde=id=>q(id=>{const e=document.querySelector(`#caj .fl[data-id=${id}]`),r=e.getBoundingClientRect();return[r.x+r.width*.4,r.y+20]},id),afuera=await q(()=>innerWidth<=760?[innerWidth/2,innerHeight*.22]:[innerWidth*.16,innerHeight*.45]),cerca=async(id,z)=>q(([id,z])=>{const o=S.get(id),[a,b]=toWorld(...z);return o.on===1&&a>o.x&&a<o.x+dim(o)[0]&&b>o.y-5&&b<o.y+dim(o)[1]},[id,z]);
+await arma(20);
+{const a=await donde('c17'),t=await q(()=>$('#caj .lista').scrollTop);await lleva(a,[a[0],a[1]+120]);ok(await q(t=>$('#caj .lista').scrollTop<t&&S.get('c17').on===0&&!$('.menu'),t),m('deslizar recorre las fichas'));await q(()=>{$('#caj .lista').scrollTop=1e6});await w(350)}
+await lleva(await donde('c17'),afuera,330,'sacar');ok(await cerca('c17',afuera),m('apretar un instante y arrastrar la deja donde la soltás'));ok(await q(()=>$('#caj').hidden===innerWidth<=760&&!$('.fant')&&!TOMADA),m('en el celular el fichero se cierra y se ve la ficha'));await p.screenshot({path:`${OUT}/sacada-${n.replace(/\W/g,'')}.png`});
+await arma(20);{const a=await donde('c18');await p.touchscreen.tap(...a);await w(350);ok(await q(()=>DR.up==='c18'),m('tocarla la levanta'));await lleva(a,afuera);ok(await cerca('c18',afuera),m('ya levantada, se arrastra sin esperar'))}
+await arma(20);{const a=await donde('c18');await lleva(a,afuera,850);ok(await cerca('c18',afuera)&&!await q(()=>$('.menu')),m('si ya salió el menú, moverla lo cierra y la lleva'))}
+await arma(20);{const a=await donde('c18');await ev('touchStart',[a]);await w(850);await ev('touchEnd',[]);await w(150);ok(await q(()=>!!$('.menu')&&S.get('c18').on===0),m('quieta, abre su menú'));await q(()=>closeMenu())}
+await arma(20);{const a=await donde('c18'),b=await donde('c17');await lleva(a,[b[0],b[1]-16],330);ok(await q(()=>{const i=DR.list.findIndex(o=>o.id==='c18');return S.get('c18').on===0&&i<18}),m('adentro, cambia el orden'))}
+await arma(3);await lleva(await donde('c1'),afuera);ok(await cerca('c1',afuera),m('con pocas fichas sale de una'));
+await x.close()}));await c.close();s.kill();console.log(bad?bad+' MAL':'TODO OK');process.exit(bad?1:0)})().catch(e=>{console.log(e);process.exit(1)});

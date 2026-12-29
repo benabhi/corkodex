@@ -85,7 +85,7 @@ const UN = [], RE = []; let batch = null;
 function put(o){ const old = S.get(o.id); if (batch && !batch.has(o.id)) batch.set(o.id, old); S.set(o.id, {...o, updated:Math.max(now(), (old?.updated || 0) + 1)}); touched(o.id); pend.add(o.id); return S.get(o.id); }
 const up = (id, p) => { const o = S.get(id); return o ? put({...o, ...p}) : null; };
 function wipe(id){ if (batch && !batch.has(id)) batch.set(id, S.get(id)); S.delete(id); touched(id); pend.add(id); }
-function act(f){ if (batch) return f(); batch = new Map(); let r; try{ r = f(); } finally { const b = batch; batch = null; if (b.size){ UN.push(b); if (UN.length > 200) UN.shift(); RE.length = 0; } window.repaint?.(); } return r; }
+function act(f){ if (batch) return f(); batch = new Map(); let r; try{ r = f(); } finally { const b = batch; batch = null; if (b.size){ UN.push(b); if (UN.length > 200) UN.shift(); RE.length = 0; window.cambio?.(); } window.repaint?.(); } return r; }
 function swing(from, to){ const b = from.pop(); if (!b) return false; const inv = new Map(); for (const [id, o] of b){ inv.set(id, S.get(id)); if (o) S.set(id, {...o, updated:Math.max(now(), (S.get(id)?.updated || 0) + 1)}); else S.delete(id); touched(id); } to.push(inv); window.repaint?.(); return true; }
 
 /* ---------- archivos: fotos, PDF y audios ---------- */

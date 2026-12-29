@@ -2,7 +2,7 @@
 const enCelu = () => window.CELU;
 /* el botón de atrás cierra lo que esté abierto, de a una cosa; si no hay nada, contesta que no y la app se minimiza */
 window.celuAtras = () => {
-  if (LUPA){ lupaOff(); return true; } const esc_ = () => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', {key:'Escape', bubbles:true, cancelable:true})), v = $('.velo');
+  if (LUPA){ lupaOff(); return true; } if (VARIAS && !$('.menu,.velo')){ varias(false); return true; } const esc_ = () => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', {key:'Escape', bubbles:true, cancelable:true})), v = $('.velo');
   if (v || $('.menu')){ esc_(); return true; }
   if (document.querySelector('.gru.ab')){ cerrarBandeja(); return true; }
   if (DIB || HIL || ED || !$('#res').hidden || !$('#marcas').hidden){ esc_(); return true; }

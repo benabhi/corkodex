@@ -135,7 +135,7 @@ function place(e, o, r){
 /* ---------- lo que se ve ---------- */
 let seen = null;
 function box(){ const m = 260 / V.s; const [a, b] = toWorld(0, 0), [c, d] = toWorld(innerWidth, innerHeight); return [a - m, b - m, c + m, d + m]; }
-function sync(){
+function sync(){ window.variasPinta?.();
   const b = box(); seen = {b, s:V.s}; const keep = new Set();
   /* primero se arma todo lo nuevo y recién después se cuelga: medir la letra con papeles recién puestos obliga al navegador a rehacer la página cada vez */
   const ver = [], van = [];
