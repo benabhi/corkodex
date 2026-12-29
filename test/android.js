@@ -41,7 +41,7 @@ await ev(()=>select([]));sh('input','keyevent','4');ok(await espera(()=>!frente(
 // escribir con el teclado del teléfono
 sh('am','start','-W','-n',`${PKG}/.MainActivity`,'-a',PKG+'.FICHA');ok(await espera(()=>ev(()=>!!ED?.ta),6000),'el atajo Ficha nueva');await w(1200);
 await w(1300);sh('input','text','hola%scorcho');await w(800);foto('escribe');
-ok(await ev(()=>/hola corcho/i.test(document.activeElement.value||'')),'se escribe con el teclado');const t=await ev(()=>({t:document.body.classList.contains('tecl'),h:innerHeight,r:ED?.ta?.closest('.it').getBoundingClientRect().toJSON()}));console.log(JSON.stringify(t));
+ok(await espera(()=>ev(()=>/hola corcho/i.test(document.activeElement.value||'')),8000),'se escribe con el teclado');const t=await ev(()=>({t:document.body.classList.contains('tecl'),h:innerHeight,r:ED?.ta?.closest('.it').getBoundingClientRect().toJSON()}));console.log(JSON.stringify(t));
 if(t.t)ok(t.r.bottom<=t.h+2&&t.r.top>=0,'y la ficha queda entera arriba del teclado');else ok(t.h>700,'sin teclado a la vista, la repisa queda');
 await ev(()=>{endEdit();select([])});sh('input','keyevent','111');await w(800);
 // guardar una copia
@@ -51,7 +51,7 @@ const zip=sh('ls','-l','/sdcard/Download/');console.log(zip.trim());ok(/\.zip/.t
 // cámara y galería
 await ev(()=>{endEdit();select([])});await w(1500);[x,y]=await punto('.gru[data-g=poner] .abre');sh('input','tap',x,y);await w(900);foto('bandeja');[x,y]=await punto('.ob[data-o=f]');sh('input','tap',x,y);await w(900);foto('menu');await toca(/Sacar una foto/);const cam=await espera(()=>/camera/i.test(frente()),10000);ok(cam,'Foto abre la cámara');await w(1500);foto('camara');console.log(frente());sh('am','start','-W','-n',`${PKG}/.MainActivity`);await w(1500);
 // girar no reinicia nada
-[x,y]=await punto('.gru[data-g=poner] .abre');sh('input','tap',x,y);await w(900);[x,y]=await punto('.ob[data-o=f]');sh('input','tap',x,y);await w(900);await toca(/Filmar un video/);ok(await espera(()=>/camera/i.test(frente()),10000)&&/VIDEO_CAPTURE/.test(adb('logcat','-d')),'Filmar un video la abre para filmar');await w(1500);foto('filmar');sh('am','start','-W','-n',`${PKG}/.MainActivity`);await w(1500);
+[x,y]=await punto('.gru[data-g=poner] .abre');sh('input','tap',x,y);await w(900);[x,y]=await punto('.ob[data-o=v]');sh('input','tap',x,y);await w(900);await toca(/Filmar un video/);ok(await espera(()=>/camera/i.test(frente()),10000)&&/VIDEO_CAPTURE/.test(adb('logcat','-d')),'Filmar un video la abre para filmar');await w(1500);foto('filmar');sh('am','start','-W','-n',`${PKG}/.MainActivity`);await w(1500);
 sh('settings','put','system','accelerometer_rotation','0');const m=await ev(()=>window.marca=Math.random());sh('settings','put','system','user_rotation','1');await w(2500);ok(await ev(()=>window.marca)===m&&await ev(()=>innerWidth>innerHeight),'girar el teléfono no reinicia la app');foto('girado');sh('settings','put','system','user_rotation','0');await w(1500);
 // la que se instala de verdad, firmada: que abra y no se caiga
 const lista=`${RAIZ}/android/listo/Corkodex.apk`;if(fs.existsSync(lista)){sh('pm','uninstall',PKG);adb('install',lista);adb('logcat','-c');sh('am','start','-W','-n',`${PKG}/.MainActivity`);if(!await espera(()=>frente().includes(PKG),4000)){console.log('--  la abro otra vez',frente());sh('am','start','-W','-n',`${PKG}/.MainActivity`)}await w(7000);
