@@ -99,11 +99,13 @@ Es opcional. En el menú del logo, adentro de **Este corcho**, **Sincronizar con
 | Mayús y arrastrar en el corcho | Elegir varias cosas |
 | Mayús mientras movés algo | Alinearlo con lo que tiene cerca, con líneas guía |
 | Clic derecho | Menú |
-| `N` · `0` · `G` | Ficha nueva · ver todo · abrir el fichero |
+| `N` · `Mayús N` | Ficha nueva · nota nueva |
+| `0` · `G` | Ver todo · abrir el fichero |
 | Espacio, con un casete elegido | Escucharlo o pausarlo |
 | `F11` · `Esc` | Pantalla completa, solo el corcho · salir |
 | `Ctrl F` · `Ctrl S` | Buscar · guardar ya |
 | `Ctrl Z` · `Ctrl Y` | Deshacer · rehacer |
+| `Ctrl D` | Duplicar lo elegido |
 | `Ctrl A` · `Ctrl B` `I` `U` | Elegir todo · negrita, cursiva y subrayado |
 | `Enter` | Elegir lo más cercano, y después escribir o ver en grande |
 | `Tab` · `Mayús Tab` | Pasar a lo siguiente · a lo anterior |
