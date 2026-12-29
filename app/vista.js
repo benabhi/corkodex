@@ -56,7 +56,7 @@ const chinche = (p, x, y) => `<button class="pin" data-p="${esc(p.id)}" tabindex
 /* las cuatro chinches de las esquinas del cartón también reciben hilos: e0 e1 arriba, e2 e3 abajo */
 const deHilo = o => o.k === 'g' && o.mat === 'hilo'; /* recibe marcas: una ficha, o un cartón macizo */ const conMarcas = o => o?.k === 'c' || o?.k === 'g' && !deHilo(o); /* un cartón puede ser, en vez de cartón, un recuadro de hilo tensado entre cuatro chinches */
 const ESQ = ['e0', 'e1', 'e2', 'e3'], esquina = (o, i) => { const [w, h] = dim(o); if (deHilo(o)) return [i % 2 ? w : 0, i > 1 ? h : 0]; return [i % 2 ? w - 14.5 : 14.5, i > 1 ? h - 14.5 : 14.5]; };
-const anchor = (o, pin) => { if (o.k === 't') return punto(o); const [x, y] = pos(o); if (o.k === 'g' && ESQ.includes(pin)){ const [a, b] = esquina(o, ESQ.indexOf(pin)); return [x + a, y + b]; } const p = esAudio(o) ? clavosDe(o).find(p => p.id === pin) || clavosDe(o)[0] : pin && o.pins?.find(p => p.id === pin); if (p){ const [w, h] = dim(o), [a, dy] = enCosa(o, p), r = giro(o) * Math.PI / 180, dx = a - w / 2; return [x + w / 2 + dx * Math.cos(r) - dy * Math.sin(r), y + dx * Math.sin(r) + dy * Math.cos(r)]; } return [x + dim(o)[0] / 2, y + (o.k === 'g' ? 9 : -3 - alPin(o))]; };
+const anchor = (o, pin) => { if (o.k === 't') return punto(o); const [x, y] = pos(o); if (o.k === 'g' && ESQ.includes(pin)){ const [a, b] = esquina(o, ESQ.indexOf(pin)); return [x + a, y + b]; } const p = esAudio(o) ? clavosDe(o).find(p => p.id === pin) || clavosDe(o)[0] : pin && o.pins?.find(p => p.id === pin); if (p){ const [w, h] = dim(o), [a, dy] = enCosa(o, p), r = giro(o) * Math.PI / 180, dx = a - w / 2; return [x + w / 2 + dx * Math.cos(r) - dy * Math.sin(r), y + dx * Math.sin(r) + dy * Math.cos(r)]; } return [x + dim(o)[0] / 2, y + (o.k === 'g' ? 9 : hangs(o) ? -8 : -3 - alPin(o))]; };
 
 /* ---------- piezas ---------- */
 const alPin = o => o.k === 'f' && ['d3', 'd4'].includes(formaPdf(o)) && !conCinta(o) ? 26 : 0; /* un fajo cuelga de su broche: la chinche queda más arriba */
@@ -173,10 +173,17 @@ function nudo([x, y], r, g, semilla){
   const n = 1 + Math.floor(q() * 2.7); let a = g + s * (.35 + q() * .5); for (let i = 0; i < n; i++){ const l = 5 + q() * 9, rulo = (q() - .5) * 1.3; d += `M${p(g + .1 * s, r)}Q${p(a + rulo, r + l * .55)} ${p(a, r + l, 1 + q() * 5)}`; a += (i % 2 ? 1 : -1) * s * (.7 + q() * .7); }
   return d;
 }
+/* un broche no tiene cabeza: el hilo le da tres vueltas a la madera, sale por el costado hacia donde va, y la punta cuelga del otro lado. Cada hilo se ata a su altura, así dos no se tapan del todo */
+function vueltas([x, y0], c, semilla){
+  const q = dado(semilla), y = y0 + (q() - .5) * 13, g = Math.atan2(c[1] - y, c[0] - x), s = Math.cos(g) < 0 ? 1 : -1, f = v => v.toFixed(1); let d = '';
+  for (let i = -1; i < 2; i++){ const k = y + i * 3, a = (q() - .5) * 1.2; d += `M${f(x - 10)} ${f(k + .8 + a)}Q${f(x)} ${f(k + 1.6)} ${f(x + 10)} ${f(k - .8 + a)}`; }
+  d += `M${f(x - 9.6 * s)} ${f(y + 2.8)}L${f(x + 9.6 * s)} ${f(y - 2.6)}`; const l = 7 + q() * 7, v = 2 + q() * 5; d += `M${f(x + 9.8 * s)} ${f(y - 2)}q${f(s * v * .9)} ${f(l * .25)} ${f(s * v)} ${f(l)}`;
+  return {d, sale:`${f(x + Math.max(-10, Math.min(10, Math.cos(g) * 16)))} ${f(y + (Math.sin(g) > 0 ? 3.2 : -3.2))}`};
+}
 function tpath(o){
   const t = vivo(o), l = tramos(t), n = l.length - 1, xs = l.flat().map(p => p[0]), ys = l.flat().map(p => p[1]);
   /* el hilo da una vuelta a la chinche: r es el radio de cada cabeza */
-  const nudos = [], borde = (l, p, c) => { const o = S.get(t[l]), pin = t[l + 'p'], r = o.k === 'l' ? 12.5 : o.k === 'g' && !o.pins?.some(q => q.id === pin) ? deHilo(o) ? 11.5 : 7 : 10, d = Math.hypot(c[0] - p[0], c[1] - p[1]) || 1, x = p[0] + (c[0] - p[0]) * r / d, y = p[1] + (c[1] - p[1]) * r / d; if (t.suelta !== l) nudos.push(nudo(p, r, Math.atan2(c[1] - p[1], c[0] - p[0]), t.id + l)); return `${x} ${y}`; };
+  const nudos = [], borde = (l, p, c) => { const o = S.get(t[l]), pin = t[l + 'p']; if (t.suelta !== l && !pin && hangs(o)){ const v = vueltas(p, c, t.id + l); nudos.push(v.d); return v.sale; } const r = o.k === 'l' ? 12.5 : o.k === 'g' && !o.pins?.some(q => q.id === pin) ? deHilo(o) ? 11.5 : 7 : 10, d = Math.hypot(c[0] - p[0], c[1] - p[1]) || 1, x = p[0] + (c[0] - p[0]) * r / d, y = p[1] + (c[1] - p[1]) * r / d; if (t.suelta !== l) nudos.push(nudo(p, r, Math.atan2(c[1] - p[1], c[0] - p[0]), t.id + l)); return `${x} ${y}`; };
   const m = n ? l[1][0] : enCurva(l[0], t.lp ?? .5); let f = '';
   if (t.arrow){ /* fp: por dónde del hilo va la flecha; si no se movió, en el tramo más largo */ const fp = t.fp ?? (!n ? .5 : !conPin(t) && (t.lp ?? .5) > .5 ? .25 : .75), i = Math.min(n, Math.floor(fp * (n + 1))), L = l[i], u = fp * (n + 1) - i, [p, q, r] = [u, u - .04, u + .04].map(u => enCurva(L, u)); f = `translate(${p[0]} ${p[1]}) rotate(${Math.atan2(r[1] - q[1], r[0] - q[0]) * 180 / Math.PI + (t.arrow === 2 ? 180 : 0)})`; }
   /* en el cartelito clavado el hilo llega a la chinche, le da la vuelta y sigue */
