@@ -32,6 +32,8 @@ Hay una sola pantalla: el corcho. Todo pasa ahí, sin vistas ni pestañas. Los l
 - **Peso y sonidos**: lo que cuelga se balancea al soltarlo, la ficha gira para mostrar el dorso y, si prendés los sonidos en el menú, escribir suena a máquina o a lápiz.
 - **Duplicar** una ficha, una nota, una foto o un documento, desde su menú. La copia queda suelta: cambiar una no cambia la otra.
 - **Bloquear** una cosa, un cartón con todo lo de adentro o el corcho entero, para leer sin mover nada.
+- **Lupa** (`L`): se pasa por el corcho para leer de lejos, sin mover el zoom. Al soltarla vuelve a la repisa.
+- **Cinta de papel** para poner un título corto donde haga falta: es una nota que pasás a cinta desde su menú.
 - **Marcas**: banderitas, sellos (con fechador y numerador), lápiz y adhesivos, incluidos los que sumes vos.
 
 ### Escribir
@@ -100,6 +102,7 @@ Es opcional. En el menú del logo, **Sincronizar con GitHub…** guarda el corch
 | `Tab` · `Mayús Tab` | Pasar a lo siguiente · a lo anterior |
 | Flechas | Mover lo elegido (con `Mayús`, de a poquito) o el corcho |
 | `Mayús F10` | Menú de lo elegido |
+| `L` | Agarrar o dejar la lupa |
 
 Todo se puede hacer sin mouse, también adentro de un fichero abierto. La lista completa está en **Atajos**, en el menú del logo:
 
@@ -121,6 +124,8 @@ android/armar.sh prueba            # armar la app de Android, con ANDROID_HOME a
 node test/celu.js                  # lo que cambia en Android, con un teléfono de mentira
 node test/android.js               # la APK, en un teléfono conectado con adb
 node test/teclado.js               # teclado, foco y lectores de pantalla
+node test/lupa.js                  # la lupa y la cinta de papel
+node test/nudos.js                 # cada hilo llega justo a su chinche
 node test/muestra.js               # la página de solo lectura
 node test/nube.js                  # probar la sincronización con un GitHub de mentira
 node test/fotos.js                 # rehacer las imágenes de este README
