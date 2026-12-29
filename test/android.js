@@ -42,8 +42,8 @@ await ev(()=>openDrawer(GEN));await w(500);sh('input','keyevent','4');ok(await e
 await ev(()=>select([]));sh('input','keyevent','4');ok(await espera(()=>!frente().includes(PKG),8000),'sin nada abierto, atrás la minimiza');
 // escribir con el teclado del teléfono
 sh('am','start','-W','-n',`${PKG}/.MainActivity`,'-a',PKG+'.FICHA');ok(await espera(()=>ev(()=>!!ED?.ta),6000),'el atajo Ficha nueva');await w(1200);
-await w(1300);sh('input','text','hola%scorcho');await w(800);foto('escribe');
-ok(await espera(()=>ev(()=>/hola corcho/i.test(document.activeElement.value||'')),8000),'se escribe con el teclado');const t=await ev(()=>({t:document.body.classList.contains('tecl'),h:innerHeight,r:ED?.ta?.closest('.it').getBoundingClientRect().toJSON()}));console.log(JSON.stringify(t));
+await w(1300);for(const l of ['h','o','l','a','%s','c','o','r','c','h','o']){sh('input','text',l);await w(120)}await w(800);foto('escribe');
+ok(await espera(()=>ev(()=>/hola corcho/i.test(document.activeElement.value||'')),8000),'se escribe con el teclado');const t=await ev(()=>({v:document.activeElement.value,t:document.body.classList.contains('tecl'),h:innerHeight,r:ED?.ta?.closest('.it').getBoundingClientRect().toJSON()}));console.log(JSON.stringify(t));
 if(t.t)ok(t.r.bottom<=t.h+2&&t.r.top>=0,'y la ficha queda entera arriba del teclado');else ok(t.h>700,'sin teclado a la vista, la repisa queda');
 await ev(()=>{endEdit();select([])});sh('input','keyevent','111');await w(800);
 // guardar una copia
