@@ -33,11 +33,12 @@ function lupaOff(){
   if (!b || matchMedia('(prefers-reduced-motion:reduce)').matches) return L.e.remove(); const r = b.getBoundingClientRect(), q = L.e.getBoundingClientRect(); L.e.classList.add('vuelve');
   L.e.animate([{}, {transform:`translate(${r.x + r.width / 2 - L.D / 2}px,${r.y + r.height / 2 - L.D / 2}px) scale(.1)`, opacity:.5}], {duration:230, easing:'cubic-bezier(.5,0,.8,.6)', fill:'forwards'}).finished.then(() => L.e.remove(), () => L.e.remove());
 }
-/* desde la repisa: arrastrando se usa mientras se sostiene; con un toque queda en la mano */
+/* desde la repisa: arrastrando se usa mientras se sostiene; con un toque queda en la mano. Un clic en el que la mano se corre un poco, o muy rápido, sigue siendo un toque */
 function lupaAgarra(e){
-  if (e.button || LUPA) return; const id = e.pointerId, x0 = e.clientX, y0 = e.clientY, src = e.currentTarget, dedo = e.pointerType === 'touch'; let va = false;
-  const mv = v => { if (v.pointerId !== id) return; if (!va){ if (Math.hypot(v.clientX - x0, v.clientY - y0) < (dedo ? 9 : 5)) return; va = true; try{ src.setPointerCapture(id); }catch(_){} lupaOn(v.clientX, v.clientY, dedo); cerrarBandeja(); } lupaVa(v.clientX, v.clientY); v.preventDefault(); };
-  const end = v => { if (v.pointerId !== id) return; removeEventListener('pointermove', mv); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); if (!va) return; const come = c => c.stopPropagation(); addEventListener('click', come, {capture:true, once:true}); setTimeout(() => removeEventListener('click', come, true), 60); lupaOff(); };
+  if (e.button || LUPA) return; const id = e.pointerId, x0 = e.clientX, y0 = e.clientY, src = e.currentTarget, dedo = e.pointerType === 'touch', t0 = performance.now(); let va = false, lejos = 0;
+  const mv = v => { if (v.pointerId !== id) return; lejos = Math.max(lejos, Math.hypot(v.clientX - x0, v.clientY - y0)); if (!va){ if (Math.hypot(v.clientX - x0, v.clientY - y0) < (dedo ? 9 : 5)) return; va = true; try{ src.setPointerCapture(id); }catch(_){} lupaOn(v.clientX, v.clientY, dedo); cerrarBandeja(); } lupaVa(v.clientX, v.clientY); v.preventDefault(); };
+  const end = v => { if (v.pointerId !== id) return; removeEventListener('pointermove', mv); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); if (!va) return; const come = c => c.stopPropagation(); addEventListener('click', come, {capture:true, once:true}); setTimeout(() => removeEventListener('click', come, true), 60);
+    const L = LUPA; if (!L || v.type !== 'pointerup' || lejos > 60 && performance.now() - t0 > 250) return lupaOff(); if (!dedo) return void (L.fija = true); cancelAnimationFrame(L.raf); L.e.remove(); LUPA = null; lupaMano(true); };
   addEventListener('pointermove', mv, {passive:false}); addEventListener('pointerup', end); addEventListener('pointercancel', end);
 }
 function lupaMano(dedo){
@@ -53,10 +54,10 @@ const come_ = c => { c.stopPropagation(); c.preventDefault(); }, COME = ['click'
 addEventListener('pointerdown', e => {
   const L = LUPA; if (!L || !L.fija && !L.dedo) return; e.preventDefault(); e.stopPropagation(); if (DL.size > 1) return; stopFly(); lupaCome(true); const [cx, cy] = lupaCentro();
   const suya = L.dedo && L.fija && (Math.hypot(e.clientX - cx, e.clientY - cy) < L.D / 2 + 14 || Math.abs(e.clientX - cx) < 34 && e.clientY > cy && e.clientY < cy + L.D / 2 + 190);
-  DL.set(e.pointerId, {x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY, suya, va:DL.size > 0}); if (DL.size === 2){ for (const q of DL.values()) q.va = true; lupaPar = lupaDos(); }
+  DL.set(e.pointerId, {x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY, suya, juego:!L.dedo && e.clientY > innerHeight - shelfH() ? 60 : 7, va:DL.size > 0}); if (DL.size === 2){ for (const q of DL.values()) q.va = true; lupaPar = lupaDos(); }
 }, true);
 addEventListener('pointermove', e => {
-  const q = DL.get(e.pointerId), L = LUPA; if (!q || !L) return; e.stopPropagation(); if (!q.va){ if (Math.hypot(e.clientX - q.x0, e.clientY - q.y0) < 7) return; q.va = true; q.x = e.clientX; q.y = e.clientY; return; }
+  const q = DL.get(e.pointerId), L = LUPA; if (!q || !L) return; e.stopPropagation(); if (!q.va){ if (Math.hypot(e.clientX - q.x0, e.clientY - q.y0) < q.juego) return; q.va = true; q.x = e.clientX; q.y = e.clientY; return; }
   const dx = e.clientX - q.x, dy = e.clientY - q.y; q.x = e.clientX; q.y = e.clientY;
   if (DL.size === 2){ const n = lupaDos(), p = lupaPar; V.x += n.x - p.x; V.y += n.y - p.y; zoomAt(n.x, n.y, n.d / Math.max(20, p.d)); lupaPar = n; } else if (q.suya) lupaVa(L.x + dx, L.y + dy); else { V.x += dx; V.y += dy; viewSoon(); if (!L.dedo) lupaVa(e.clientX, e.clientY); }
 }, true);
