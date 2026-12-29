@@ -1,0 +1,9 @@
+// Los adhesivos: borde troquelado en todos, sin errores: node test/adhesivos.js
+const {chromium}=require('playwright'),{spawn}=require('child_process'),path=require('path');
+let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
+(async()=>{const s=spawn('python3',['-m','http.server','8157','-d',path.join(__dirname,'../app')],{stdio:'ignore'});await new Promise(r=>setTimeout(r,800));const c=await chromium.launch(),p=await c.newPage();p.on('pageerror',e=>{bad++;console.log('ERR',e.stack)});await p.goto('http://localhost:8157/');await p.waitForFunction('window.ready');
+const r=await p.evaluate(async()=>{await needStk();const ids=Object.keys(DC_STK.a),mal=[],t0=performance.now();for(const id of ids)stkUrl(id);while([...STK.values()].some(u=>u===STK0)&&performance.now()-t0<30000)await new Promise(r=>setTimeout(r,50));const t=performance.now()-t0;
+for(const id of ids){const u=STK.get(id);if(!u||u===STK0){mal.push(id);continue}const i=new Image();i.src=u;await i.decode();const c=document.createElement('canvas');c.width=c.height=240;const x=c.getContext('2d');x.drawImage(i,0,0);const d=x.getImageData(0,0,240,240).data;let b=0,n=0,borde=0;for(let k=0;k<d.length;k+=4){if(d[k+3]>250){n++;if(Math.min(d[k],d[k+1],d[k+2])>225)b++}const q=k/4;if((q%240<1||q%240>238||q<240||q>=240*239)&&d[k+3]>40)borde++}if(!n||b/n<.08||borde)mal.push(id+' '+(b/n).toFixed(2)+' '+borde)}return {n:ids.length,mal,t}});
+ok(r.n>=300&&!r.mal.length,`los ${r.n} tienen borde blanco y entran enteros, en ${Math.round(r.t)} ms ${r.mal}`);
+await p.evaluate(()=>{act(()=>newCard(0,0,2,{title:'A',mk:[{k:'j',v:'rocket',x:.8,y:.7,r:5}]}));view(true)});await p.waitForTimeout(500);ok(await p.evaluate(()=>{const i=document.querySelector('.fi .stk');return i?.naturalWidth===240}),'el que está en una ficha se ve');
+await c.close();s.kill();console.log(bad?bad+' MAL':'TODO OK');process.exit(bad?1:0)})().catch(e=>{console.log(e);process.exit(1)});

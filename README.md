@@ -128,6 +128,7 @@ node test/teclado.js               # teclado, foco y lectores de pantalla
 node test/fichero.js               # el fichero, y lo que viene de versiones viejas
 node test/cine.js                  # los videos
 node test/lupa.js                  # la lupa y la cinta de papel
+node test/adhesivos.js             # los adhesivos
 node test/nudos.js                 # cada hilo llega justo a su chinche
 node test/muestra.js               # la página de solo lectura
 node test/nube.js                  # probar la sincronización con un GitHub de mentira
@@ -138,4 +139,4 @@ Al subir a `main` una versión nueva en `src-tauri/`, GitHub compila el instalad
 
 ## Créditos
 
-La mayoría de los adhesivos son de [Twemoji](https://github.com/jdecked/twemoji), © Twitter, Inc. y colaboradores, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Los PDF se leen con [PDF.js](https://mozilla.github.io/pdf.js/) (Apache 2.0). Las letras son de Google Fonts, con licencias abiertas.
+La mayoría de los adhesivos son de [Twemoji](https://github.com/jdecked/twemoji), © Twitter, Inc. y colaboradores, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), con el borde blanco y el relieve agregados por la app. Los PDF se leen con [PDF.js](https://mozilla.github.io/pdf.js/) (Apache 2.0). Las letras son de Google Fonts, con licencias abiertas.

@@ -133,7 +133,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{
 
 .far #hilos>g>path:nth-child(2){stroke-width:calc(2.2px / var(--s,1))}.far #hilos>g>path:nth-child(3){display:none}.far .tag{font-size:calc(9px / var(--s,1));line-height:1.1}.far .tag span{padding:max(20px,.95em) max(10px,.6em) max(9px,.45em)}
 .it .pin{left:50%;top:-3px}.it .broche{left:50%;top:0}.debajo>*{pointer-events:none}
-.mk.h,.mk.j{filter:drop-shadow(0 1px 1px #0004)}.mk.j{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 2px 2px #0006)}.edita .mk{pointer-events:none;opacity:.45}
+.mk.h{filter:drop-shadow(0 1px 1px #0004)}.stk{display:block;width:79px;height:79px;pointer-events:none}#marcas .stk{width:54px;height:54px;margin:-3px -4px}.mk.propio{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 2px 2px #0006)}.edita .mk{pointer-events:none;opacity:.45}
 #hola{position:absolute;left:50%;top:42%;translate:-50% -50%;width:min(360px,86vw);padding:24px 26px;background:#fbfaf4;border-radius:2px;box-shadow:0 8px 16px var(--sombra);text-align:center;pointer-events:none;rotate:-1deg}#hola b{display:block;font:600 21px/26px 'Zilla Slab'}#hola span{display:block;margin-top:8px;line-height:21px;color:#5a5247}
 #sigue{display:flex;gap:8px;align-items:center;padding:7px 9px 7px 14px}
 #rep.hay-ed{z-index:30}
