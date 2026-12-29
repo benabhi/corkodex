@@ -20,7 +20,7 @@ Hay una sola pantalla: el corcho. Todo pasa ahí, sin vistas ni pestañas. Los l
 - **Hilos y chinches.** Arrastrá desde la chinche hasta otra ficha para unirlas. Si soltás en el corcho vacío, nace una ficha ya atada. Cada hilo puede llevar flecha y un cartelito, que se desliza o se clava con su propia chinche para atarle otros hilos. Para llevar un hilo a otra chinche, tomalo cerca de la punta y arrastralo: un aro marca dónde se va a atar. Al pasar el mouse por un papel, los hilos que lo cruzan se aclaran para que puedas leerlo.
 - **Clips, cartones y cordeles** para juntar, agrupar y poner en orden. Para grupos grandes, un **recuadro de hilo** entre cuatro chinches, con cartones adentro.
 - **Notas adhesivas, fotos y PDF.** En las fotos se escribe en el marco, se recorta tirando de los bordes, sin perder el original, y se clavan chinches en un punto de la imagen. Cada chinche puede tener su nombre en un papelito, y se mueve desde su menú.
-- **Casetes.** Con la grabadora grabás tu voz o subís un audio, y queda en un casete clavado en el corcho. Se le escribe la etiqueta y se escucha ahí mismo. Con una chinche cuelga torcido; con dos queda derecho.
+- **Casetes.** En la grabadora mantenés apretado el botón para grabar y lo soltás para parar, las veces que quieras. El casete queda adentro, aunque cierres la app, hasta que lo sacás y se clava en el corcho. Uno ya clavado se puede volver a poner para seguir. También podés subir un audio. Se le escribe la etiqueta y se escucha ahí mismo. Con una chinche cuelga torcido; con dos queda derecho.
 - **Mapa** abajo a la izquierda, con la cantidad de fichas, fotos, documentos y casetes.
 - **Resaltar y dar formato.** Elegí un texto y aparece una barrita: negrita, cursiva, subrayado, cuatro resaltadores y un comentario que se lee al pasar el mouse.
 - **Leer PDF** con zoom, resaltar, comentar y hacer una ficha con lo que elegiste, unida al documento.
@@ -113,6 +113,7 @@ npx @tauri-apps/cli@2 build        # armar el instalador (en Windows)
 npm i --no-save playwright && npx playwright install chromium
 node test/corcho.js                # probar todo
 node test/hilos.js                 # recuadros, nudos, PDF y papelera
+node test/grabadora.js             # seguir un casete, cerrar con uno adentro, copias
 node test/celular.js               # celular, tablet, grabadora y casetes, con toques
 node test/teclado.js               # teclado, foco y lectores de pantalla
 node test/muestra.js               # la página de solo lectura

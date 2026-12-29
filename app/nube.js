@@ -18,7 +18,7 @@ const nube = (() => {
   if (window.claude || VER) return null;
   let db = null, mine = false, ready_ = null; const FS = new Map(), KS = new Map(); /* archivos: id → {sha, up}; de qué tipo era cada cosa, para cuando se borra */
   const tx = (s, m, f) => new Promise((ok, no) => { const t = db.transaction(s, m), r = f(...[].concat(s).map(x => t.objectStore(x))); t.oncomplete = () => ok(r && 'result' in r ? r.result : undefined); t.onerror = t.onabort = () => no(t.error); });
-  const key = o => o.k + ':' + o.id, enUso = () => [...new Set([...S.values()].filter(o => o.k === 'f' && o.file?.id?.startsWith('local-')).map(o => o.file.id))];
+  const key = o => o.k + ':' + o.id, enUso = () => [...new Set([...S.values()].filter(o => o.k === 'f').flatMap(o => piezas(o).map(p => p.id)).filter(id => id?.startsWith('local-')))];
   const abrir = () => ready_ ||= (async () => {
     db = await new Promise((ok, no) => { const r = indexedDB.open('corcho-github', 1); r.onupgradeneeded = () => { for (const s of ['base', 'meta', 'files']) r.result.createObjectStore(s); }; r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => no(r.error); });
     const [k, v] = await Promise.all([tx('files', 'readonly', s => s.getAllKeys()), tx('files', 'readonly', s => s.getAll())]); k.forEach((id, i) => FS.set(id, v[i]));
@@ -40,7 +40,7 @@ const nube = (() => {
   const LUZ = {ok:'ok', wait:'va', push:'va', off:'va', bad:'mal'};
   const pintar = () => { estado(); const n = $('#ghAhora'); if (n){ n.textContent = E.detail || TX() || ''; n.previousSibling.className = LUZ[E.state] || ''; } };
   /* cada cambio de acá pasa por este aviso; sincroniza una sola pestaña */
-  window.onTouch = id => { if (!mine) return; const o = S.get(id), k = o?.k || KS.get(id); if (!k) return; KS.set(id, k); E.local([[k + ':' + id, o || null]]); if (o?.k === 'f' && o.file.id.startsWith('local-') && !FS.get(o.file.id)?.up) E.addFile(o.file.id); };
+  window.onTouch = id => { if (!mine) return; const o = S.get(id), k = o?.k || KS.get(id); if (!k) return; KS.set(id, k); E.local([[k + ':' + id, o || null]]); if (o?.k === 'f') for (const {id} of piezas(o)) if (id.startsWith('local-') && !FS.get(id)?.up) E.addFile(id); };
   const arrancar = async () => { await abrir(); await E.load(); mine = true; pintar(); E.go(); };
   const turno = new Promise(ok => navigator.locks ? navigator.locks.request('corcho-github', () => { ok(); return new Promise(() => {}); }).catch(() => ok()) : ok());
   const URLS = {repo:'https://github.com/new?name=corkodex-datos&visibility=private&description=' + encodeURIComponent('Mi corcho de Corkodex'), clave:'https://github.com/settings/personal-access-tokens/new?name=Corkodex&description=' + encodeURIComponent('Guardar mi corcho') + '&expires_in=365&contents=write'};
