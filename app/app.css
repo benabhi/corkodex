@@ -394,3 +394,4 @@ body.lleva,body.lleva *{cursor:grabbing!important}
 .velo .hoja:has(.acerca){width:min(390px,100%)}.velo .hoja:has(.acerca) h2{text-align:center}.velo .hoja:has(.acerca) .pie{justify-content:center;margin-top:20px}.acerca{text-align:center;min-width:240px}.acerca img{display:block;margin:0 auto 10px;border-radius:14px}.acerca p{margin:0 0 6px}.acerca .v{font-size:20px;font-weight:600}.acerca a{color:#ffcf7a}
 /* Android, con el teclado abierto: la repisa y el mapa dejan su lugar */
 body.tecl{--rep:0px}body.tecl #rep,body.tecl #mapa{display:none}
+.dedos{display:none!important}@media(hover:none) and (pointer:coarse){.raton{display:none!important}#hola .dedos{display:block!important}}

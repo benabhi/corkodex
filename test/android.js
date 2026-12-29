@@ -2,7 +2,7 @@
 const {_android}=require('playwright'),{execFileSync}=require('child_process'),fs=require('fs'),path=require('path');
 const OUT=path.join(__dirname,'salida'),PKG='ar.benabhi.corkodex',RAIZ=path.join(__dirname,'..');fs.mkdirSync(OUT,{recursive:true});
 let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++},w=t=>new Promise(r=>setTimeout(r,t));
-const adb=(...a)=>execFileSync('adb',a,{encoding:'utf8',maxBuffer:1e8}),sh=(...a)=>adb('shell',...a),foto=n=>fs.writeFileSync(`${OUT}/android-${n}.png`,execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1e8}));
+const adb=(...a)=>execFileSync('adb',a,{encoding:'utf8',maxBuffer:1e8,timeout:25000}),sh=(...a)=>adb('shell',...a),foto=n=>fs.writeFileSync(`${OUT}/android-${n}.png`,execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1e8,timeout:25000}));
 const frente=()=>(sh('dumpsys','activity','activities').match(/(?:mResumedActivity|topResumedActivity|ResumedActivity)[^\n]*/)||[''])[0],espera=async(f,ms=15000)=>{for(const t=Date.now();Date.now()-t<ms;await w(300))try{if(await f())return true}catch{}return false};
 const fin=()=>{try{fs.writeFileSync(OUT+'/android-logcat.txt',adb('logcat','-d'));for(const l of adb('logcat','-d').split('\n').filter(l=>/FATAL EXCEPTION|chromium.*(Uncaught|console)|corkodex: /.test(l)).slice(-15))console.log('log',l.slice(0,300))}catch{}console.log(bad?`${bad} MAL`:'TODO OK');process.exit(bad?1:0)};
 setTimeout(()=>{bad++;console.log('ERR se colgó');try{foto('colgada');console.log(frente())}catch{}fin()},330000);
@@ -28,7 +28,7 @@ sh('input','swipe',x,y,x,y,'1500');await w(900);const s2=await ev(()=>van());ok(
 // cerrar la app de verdad y volver
 sh('am','force-stop',PKG);await w(800);await abrir('-a',PKG+'.GRABAR');await w(1200);ok(await ev(()=>!GRAB.hidden&&Math.abs(van()-0)>1.5),'con la app cerrada, el casete sigue adentro, y el atajo Grabar abre la grabadora');foto('sigue');
 await ev(()=>{$('#grab .oir').click()});await w(1200);ok(await ev(()=>vaPor()>.2),'se escucha');await ev(()=>callar());
-[x,y]=await punto('#grab .si');sh('input','tap',x,y);await w(1200);ok(await ev(()=>all('f').length===1&&!TAPE),'Sacar lo clava en el corcho');foto('casete');
+[x,y]=await punto('#grab .si');sh('input','tap',x,y);await w(1200);ok(await ev(()=>all('f').length===1&&!TAPE),'Sacar lo clava en el corcho');await w(1500);foto('casete');
 // atrás
 await ev(()=>openDrawer(GEN));await w(500);sh('input','keyevent','4');ok(await espera(()=>ev(()=>$('#caj').hidden),4000)&&frente().includes(PKG),'atrás cierra el fichero, no la app');
 await ev(()=>select([]));sh('input','keyevent','4');await w(1500);ok(!frente().includes(PKG),'sin nada abierto, atrás la minimiza');
