@@ -395,3 +395,6 @@ body.lleva,body.lleva *{cursor:grabbing!important}
 /* Android, con el teclado abierto: la repisa y el mapa dejan su lugar */
 body.tecl{--rep:0px}body.tecl #rep,body.tecl #mapa{display:none}
 .dedos{display:none!important}@media(pointer:coarse){.raton{display:none!important}#hola .dedos{display:block!important}}
+.android .raton{display:none!important}.android #hola .dedos{display:block!important}
+/* Android viejos: sin color-mix, la chinche va lisa pero de su color */
+@supports not (color:color-mix(in srgb,red,blue)){.pin::before,#pinceles .chin{background:radial-gradient(circle at 34% 28%,#fffc 0 8%,#fff0 28%),radial-gradient(circle at 42% 38%,#0000 46%,#0009 110%),var(--p)}}

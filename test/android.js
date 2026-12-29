@@ -4,14 +4,14 @@ const OUT=path.join(__dirname,'salida'),PKG='ar.benabhi.corkodex',RAIZ=path.join
 let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++},w=t=>new Promise(r=>setTimeout(r,t));
 const adb=(...a)=>execFileSync('adb',a,{encoding:'utf8',maxBuffer:1e8,timeout:25000}),sh=(...a)=>adb('shell',...a),foto=n=>fs.writeFileSync(`${OUT}/android-${n}.png`,execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1e8,timeout:25000}));
 const frente=()=>(sh('dumpsys','activity','activities').match(/(?:mResumedActivity|topResumedActivity|ResumedActivity)[^\n]*/)||[''])[0],espera=async(f,ms=15000)=>{for(const t=Date.now();Date.now()-t<ms;await w(300))try{if(await f())return true}catch{}return false};
-const fin=()=>{try{fs.writeFileSync(OUT+'/android-logcat.txt',adb('logcat','-d'));for(const l of adb('logcat','-d').split('\n').filter(l=>/FATAL EXCEPTION|AndroidRuntime|chromium.*(Uncaught|console)|START u0|Force finishing|has died|W corkodex/.test(l)).slice(-60))console.log('log',l.slice(0,300))}catch{}console.log(bad?`${bad} MAL`:'TODO OK');process.exit(bad?1:0)};
+const fin=()=>{try{fs.writeFileSync(OUT+'/android-logcat.txt',adb('logcat','-d'));for(const l of adb('logcat','-d').split('\n').filter(l=>/FATAL EXCEPTION|E AndroidRuntime|chromium.*(Uncaught|console)|START u0|Force finishing|has died|W corkodex/.test(l)).slice(-60))console.log('log',l.slice(0,300))}catch{}console.log(bad?`${bad} MAL`:'TODO OK');process.exit(bad?1:0)};
 setTimeout(()=>{bad++;console.log('ERR se colgó');try{foto('colgada');console.log(frente())}catch{}fin()},330000);
 (async()=>{
 let [d]=await _android.devices();console.log(d.model(),sh('getprop','ro.build.version.release').trim());d.setDefaultTimeout(20000);
 try{sh('pm','uninstall',PKG)}catch{}adb('install','-r',`${RAIZ}/android/salida/Corkodex-prueba.apk`);adb('logcat','-c');
 // tocar algo de Android (no de la app) por su texto o su id
 const toca=async re=>{for(let i=0;i<12;i++){try{sh('uiautomator','dump','/sdcard/u.xml');const n=(sh('cat','/sdcard/u.xml').match(/<node [^>]*>/g)||[]).find(n=>re.test(n)),b=n&&/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(n);if(b){sh('input','tap',(+b[1]+ +b[3])/2|0,(+b[2]+ +b[4])/2|0);return true}}catch{}await w(700)}console.log('--  no encontré',String(re));return false};
-let p;const abrir=async(...a)=>{sh('am','start','-W','-n',`${PKG}/.MainActivity`,...a);if(p){await d.close().catch(()=>{});[d]=await _android.devices();d.setDefaultTimeout(20000)}p=await (await d.webView({pkg:PKG})).page();p.on('pageerror',e=>{bad++;console.log('ERR',e.stack)});if(!await espera(()=>p.evaluate(()=>!!window.ready),60000))throw new Error('la app no terminó de abrir')}; /* waitForFunction usa eval, y la app no lo deja */
+let p;let vez=0;const abrir=async(...a)=>{vez++;sh('am','start','-W','-n',`${PKG}/.MainActivity`,...a);if(p){await d.close().catch(()=>{});[d]=await _android.devices();d.setDefaultTimeout(20000)}p=await (await d.webView({pkg:PKG})).page();p.on('pageerror',e=>{bad++;console.log('ERR',e.stack)});const lista=()=>Promise.race([p.evaluate(()=>!!window.ready),w(4000)]);/* si se enganchó antes de que la página cargara, engancha de nuevo */if(!await espera(lista,20000)){if(vez>2)throw new Error('la app no terminó de abrir');console.log('--  vuelvo a engancharme');return abrir()}}; /* waitForFunction usa eval, y la app no lo deja */
 sh('settings','put','global','hide_error_dialogs','1');await abrir();await w(1500);foto('abre');
 const ev=(f,a)=>p.evaluate(f,a);
 console.log(await ev(()=>navigator.userAgent),await ev(()=>[innerWidth,innerHeight,devicePixelRatio].join()));
@@ -26,7 +26,7 @@ await toca(/permission_allow_foreground_only_button/);await espera(()=>frente().
 sh('input','swipe',x,y,x,y,'2500');await w(900);const s1=await ev(()=>TAPE?van():0);ok(s1>1.5,'manteniendo apretado graba: '+s1.toFixed(1)+' s');foto('graba');
 sh('input','swipe',x,y,x,y,'1500');await w(900);const s2=await ev(()=>van());ok(s2>s1+.7,'y vuelve a apretar y sigue: '+s2.toFixed(1)+' s');
 // cerrar la app de verdad y volver
-sh('am','force-stop',PKG);await w(800);await abrir('-a',PKG+'.GRABAR');await w(1200);ok(await ev(()=>!GRAB.hidden&&Math.abs(van()-0)>1.5),'con la app cerrada, el casete sigue adentro, y el atajo Grabar abre la grabadora');foto('sigue');
+sh('am','force-stop',PKG);await w(800);vez=0;await abrir('-a',PKG+'.GRABAR');await w(1200);ok(await ev(()=>!GRAB.hidden&&Math.abs(van()-0)>1.5),'con la app cerrada, el casete sigue adentro, y el atajo Grabar abre la grabadora');foto('sigue');
 await ev(()=>{$('#grab .oir').click()});await w(1200);ok(await ev(()=>vaPor()>.2),'se escucha');await ev(()=>callar());
 [x,y]=await punto('#grab .si');sh('input','tap',x,y);await w(1200);ok(await ev(()=>all('f').length===1&&!TAPE),'Sacar lo clava en el corcho');await w(1500);foto('casete');
 // atrás
@@ -48,5 +48,5 @@ await ev(()=>{endEdit();select([])});await w(1500);[x,y]=await punto('.gru[data-
 // girar no reinicia nada
 sh('settings','put','system','accelerometer_rotation','0');const m=await ev(()=>window.marca=Math.random());sh('settings','put','system','user_rotation','1');await w(2500);ok(await ev(()=>window.marca)===m&&await ev(()=>innerWidth>innerHeight),'girar el teléfono no reinicia la app');foto('girado');sh('settings','put','system','user_rotation','0');await w(1500);
 // la que se instala de verdad, firmada: que abra y no se caiga
-const lista=`${RAIZ}/android/listo/Corkodex.apk`;if(fs.existsSync(lista)){sh('pm','uninstall',PKG);adb('install',lista);adb('logcat','-c');sh('am','start','-W','-n',`${PKG}/.MainActivity`);await w(7000);foto('firmada');ok(frente().includes(PKG)&&!/FATAL EXCEPTION|Uncaught/.test(adb('logcat','-d')),'la APK firmada abre')}
+const lista=`${RAIZ}/android/listo/Corkodex.apk`;if(fs.existsSync(lista)){sh('pm','uninstall',PKG);adb('install',lista);adb('logcat','-c');sh('am','start','-W','-n',`${PKG}/.MainActivity`);if(!await espera(()=>frente().includes(PKG),4000)){console.log('--  la abro otra vez',frente());sh('am','start','-W','-n',`${PKG}/.MainActivity`)}await w(7000);foto('firmada');ok(frente().includes(PKG)&&!/FATAL EXCEPTION|Uncaught/.test(adb('logcat','-d')),'la APK firmada abre')}
 })().catch(e=>{bad++;console.log('ERR',e.stack);try{foto('error');console.log(frente())}catch{}}).finally(fin);
