@@ -20,7 +20,7 @@ const tilt = id => { let h = 0; for (let i = 0; i < id.length; i++) h = h * 31 +
 const giro = o => { if (esAudio(o)) return 0; const t = tilt(o.id); return o.k === 'n' ? t * 3 : o.k === 'f' && !o.file.type.endsWith('pdf') ? (t < 0 ? -1 : 1) * (.8 + Math.abs(t) * 3.2) : t; };
 const HANG = 26, sag = w => Math.min(54, w * .03), lineY = (l, cx) => { const t = Math.max(0, Math.min(1, (cx - l.x) / l.w)); return l.y + sag(l.w) * 4 * t * (1 - t); }, hangs = o => o.line && placed(S.get(o.line));
 const toWorld = (cx, cy) => [(cx - V.x) / V.s, (cy - V.y) / V.s];
-const TACTIL = matchMedia('(hover:none) and (pointer:coarse)').matches;
+const TACTIL = !!window.CELU || matchMedia('(pointer:coarse)').matches;
 const shelfH = () => $('#rep').offsetHeight;
 const middle = () => toWorld(innerWidth / 2, (innerHeight - shelfH()) / 2);
 

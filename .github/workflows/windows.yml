@@ -133,4 +133,7 @@ jobs:
         run: |
           V=$(node -p "require('./src-tauri/tauri.conf.json').version")
           if gh release view "v$V" >/dev/null 2>&1; then echo "La $V ya está publicada"; exit 0; fi
-          gh release create "v$V" "salida/Corkodex_${V}_x64-setup.exe" --target "$GITHUB_SHA" --title "Corkodex $V" --notes-file "docs/notas/$V.md"
+          # la de Android ya viene armada y firmada en el repo, con la misma versión
+          test "$(cat android/listo/version.txt)" = "$V" || { echo "android/listo no es la $V"; exit 1; }
+          cp android/listo/Corkodex.apk "salida/Corkodex_$V.apk"
+          gh release create "v$V" "salida/Corkodex_${V}_x64-setup.exe" "salida/Corkodex_$V.apk" --target "$GITHUB_SHA" --title "Corkodex $V" --notes-file "docs/notas/$V.md"

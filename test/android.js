@@ -44,7 +44,7 @@ await ev(()=>{window.copia=saveCopy()});ok(await espera(()=>/documentsui/.test(f
 await toca(/text="save"/i);ok(await ev(()=>copia)===true,'y la guarda');
 const zip=sh('ls','-l','/sdcard/Download/');console.log(zip.trim());ok(/\.zip/.test(zip),'el archivo está en Descargas');
 // cámara y galería
-await ev(()=>{endEdit();select([])});await w(1500);[x,y]=await punto('.gru[data-g=poner] .abre');sh('input','tap',x,y);await w(900);foto('bandeja');[x,y]=await punto('.ob[data-o=f]');sh('input','tap',x,y);await w(900);foto('menu');await toca(/Sacar una foto/);const cam=await espera(()=>/camera/i.test(frente()),10000);ok(cam,'Foto abre la cámara');await w(1500);foto('camara');console.log(frente());sh('am','start','-W','-n',`${PKG}/.MainActivity`);sh('input','keyevent','4');await w(1500);
+await ev(()=>{endEdit();select([])});await w(1500);[x,y]=await punto('.gru[data-g=poner] .abre');sh('input','tap',x,y);await w(900);foto('bandeja');[x,y]=await punto('.ob[data-o=f]');sh('input','tap',x,y);await w(900);foto('menu');await toca(/Sacar una foto/);const cam=await espera(()=>/camera/i.test(frente()),10000);ok(cam,'Foto abre la cámara');await w(1500);foto('camara');console.log(frente());sh('am','start','-W','-n',`${PKG}/.MainActivity`);await w(1500);
 // girar no reinicia nada
 sh('settings','put','system','accelerometer_rotation','0');const m=await ev(()=>window.marca=Math.random());sh('settings','put','system','user_rotation','1');await w(2500);ok(await ev(()=>window.marca)===m&&await ev(()=>innerWidth>innerHeight),'girar el teléfono no reinicia la app');foto('girado');sh('settings','put','system','user_rotation','0');await w(1500);
 // la que se instala de verdad, firmada: que abra y no se caiga
