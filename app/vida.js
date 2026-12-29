@@ -63,17 +63,22 @@ function sellar(id, k){
 }
 
 /* ---------- sonidos: se arman en el momento, sin archivos; vienen apagados ---------- */
-let AU = null, RUIDO = null, SONIDOS = !!store('sonidos');
-function golpe(c, en, f, vol, dura){ const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(f, en); o.frequency.exponentialRampToValueAtTime(f * .55, en + dura); g.gain.setValueAtTime(0, en); g.gain.linearRampToValueAtTime(vol, en + .002); g.gain.exponentialRampToValueAtTime(.0001, en + dura); o.connect(g).connect(c.destination); o.start(en); o.stop(en + dura + .02); }
+/* SONIDOS: 0 apagados, 1 bajo, 2 medio, 3 fuerte. Un tope al final evita que el fuerte sature */
+let AU = null, RUIDO = null, SONIDOS = Math.max(0, Math.min(3, +store('sonidos') || 0)); const FZA = [0, 1.6, 3.6, 7.5];
+function salida(c){
+  if (!c.sale){ const t = c.createDynamicsCompressor(), g = c.sale = c.createGain(); for (const [k, v] of [['threshold', -9], ['knee', 6], ['ratio', 12], ['attack', .001], ['release', .08]]) t[k].value = v; g.connect(t).connect(c.destination); }
+  c.sale.gain.value = FZA[SONIDOS] || 1; return c.sale;
+}
+function golpe(c, en, f, vol, dura){ const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(f, en); o.frequency.exponentialRampToValueAtTime(f * .55, en + dura); g.gain.setValueAtTime(0, en); g.gain.linearRampToValueAtTime(vol, en + .002); g.gain.exponentialRampToValueAtTime(.0001, en + dura); o.connect(g).connect(salida(c)); o.start(en); o.stop(en + dura + .02); }
 function roce(c, en, f0, f1, q, vol, dura, sube = .3){
   if (!RUIDO || RUIDO.sampleRate !== c.sampleRate){ RUIDO = c.createBuffer(1, c.sampleRate, c.sampleRate); const d = RUIDO.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
   const s = c.createBufferSource(), b = c.createBiquadFilter(), g = c.createGain(); s.buffer = RUIDO; s.loop = true; b.type = 'bandpass'; b.Q.value = q; b.frequency.setValueAtTime(f0, en); b.frequency.exponentialRampToValueAtTime(f1, en + dura);
-  g.gain.setValueAtTime(0, en); g.gain.linearRampToValueAtTime(vol, en + dura * sube); g.gain.exponentialRampToValueAtTime(.0001, en + dura); s.connect(b).connect(g).connect(c.destination); s.start(en, Math.random() * .8); s.stop(en + dura + .02);
+  g.gain.setValueAtTime(0, en); g.gain.linearRampToValueAtTime(vol, en + dura * sube); g.gain.exponentialRampToValueAtTime(.0001, en + dura); s.connect(b).connect(g).connect(salida(c)); s.start(en, Math.random() * .8); s.stop(en + dura + .02);
 }
 const SON = {
   chinche:(c, t) => { roce(c, t, 2600, 1500, 1.2, .1, .03, .05); golpe(c, t + .004, 210, .16, .07); },
   /* el hilo se tensa y tira apenas de la chinche */
-  hilo:(c, t) => { roce(c, t, 700, 1500, 1.8, .07, .11, .7); const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(196, t + .1); o.frequency.exponentialRampToValueAtTime(174, t + .3); g.gain.setValueAtTime(0, t + .1); g.gain.linearRampToValueAtTime(.1, t + .104); g.gain.exponentialRampToValueAtTime(.0001, t + .34); o.connect(g).connect(c.destination); o.start(t + .1); o.stop(t + .36); },
+  hilo:(c, t) => { roce(c, t, 700, 1500, 1.8, .07, .11, .7); const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(196, t + .1); o.frequency.exponentialRampToValueAtTime(174, t + .3); g.gain.setValueAtTime(0, t + .1); g.gain.linearRampToValueAtTime(.1, t + .104); g.gain.exponentialRampToValueAtTime(.0001, t + .34); o.connect(g).connect(salida(c)); o.start(t + .1); o.stop(t + .36); },
   /* se despega del papel encerado y se alisa con el dedo */
   pega:(c, t) => { roce(c, t, 2300, 5200, 2.2, .1, .1, .75); golpe(c, t + .12, 150, .1, .05); roce(c, t + .15, 1300, 800, .9, .045, .12, .3); },
   papel:(c, t) => { roce(c, t, 1900, 4200, .8, .07, .16); roce(c, t + .11, 3800, 2100, .9, .05, .15, .2); },
@@ -87,12 +92,15 @@ const SON = {
   tecla:(c, t) => { const v = .85 + Math.random() * .3; roce(c, t, 3300 * v, 1700 * v, 1.6, .13, .028, .05); golpe(c, t + .002, 330 * v, .08, .035); roce(c, t + .045, 1500 * v, 1100, 2, .025, .025, .1); },
   espacio:(c, t) => { roce(c, t, 900, 500, 1.2, .1, .045, .05); golpe(c, t + .002, 150, .13, .06); },
   borra:(c, t) => { roce(c, t, 1500, 900, 1.4, .07, .035, .1); },
-  renglon:(c, t) => { for (const [f, v] of [[2090, .045], [4180, .018]]){ const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + .55); o.connect(g).connect(c.destination); o.start(t); o.stop(t + .57); } roce(c, t + .06, 700, 1300, 1.3, .07, .2, .5); },
+  renglon:(c, t) => { for (const [f, v] of [[2090, .045], [4180, .018]]){ const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .003); g.gain.exponentialRampToValueAtTime(.0001, t + .55); o.connect(g).connect(salida(c)); o.start(t); o.stop(t + .57); } roce(c, t + .06, 700, 1300, 1.3, .07, .2, .5); },
   lapiz:(c, t) => { const v = .8 + Math.random() * .4; roce(c, t, 2700 * v, 3600 * v, 1.1, .035, .06 + Math.random() * .04, .4); },
   cierra:(c, t) => { roce(c, t, 400, 240, 1.1, .17, .2, .4); golpe(c, t + .18, 105, .22, .14); }
 };
 function suena(k){ if (!SONIDOS || REC) return; /* los ruiditos no entran en la grabación */ try{ AU ||= new AudioContext(); if (AU.state === 'suspended') AU.resume(); SON[k](AU, AU.currentTime + .005); }catch(e){ console.warn(e); } }
-function sonidos(){ SONIDOS = !SONIDOS; store('sonidos', SONIDOS ? 1 : 0); suena('chinche'); say(SONIDOS ? 'Sonidos prendidos' : 'Sonidos apagados'); }
+const BOCINA = n => `<svg viewBox="0 0 28 20"><path d="M3 7.500H6.500L11.500 3.500V16.500L6.500 12.500H3Z" fill="currentColor"/>${n ? ['M15 7.500Q17 10 15 12.500', 'M18 5.500Q21.500 10 18 14.500', 'M21 3.500Q26 10 21 16.500'].slice(0, n).map(d => `<path d="${d}"/>`).join('') : '<path d="M16 7L22 13M22 7L16 13"/>'}</svg>`;
+function sonidos(n){ SONIDOS = n; store('sonidos', n); suena('chinche'); }
+/* una sola fila del menú: se toca, se escucha cómo queda y el menú sigue abierto para probar otro */
+const filaSonidos = () => ({t:'Sonidos', queda:1, segs:['Sin sonidos', 'Sonidos bajos', 'Sonidos medios', 'Sonidos fuertes'].map((tip, n) => ({h:BOCINA(n), tip, on:SONIDOS === n, f:() => sonidos(n)}))});
 /* al escribir: a máquina suenan las letras de máquina; las notas y las letras a mano, a lápiz */
 let ultima = 0; document.addEventListener('input', e => {
   if (!SONIDOS || !ED || !e.target.closest('.edita') || !/^(insertText|insertLineBreak|insertCompositionText|deleteContent)/.test(e.inputType || '')) return; const t = performance.now(); if (t - ultima < 28) return; ultima = t; const o = S.get(ED.id);

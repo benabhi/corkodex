@@ -449,3 +449,4 @@ body:has(#toast:not([hidden])) #desha,.eligiendo #desha{bottom:calc(var(--rep) +
 /* la grabadora en el celular acostado: el botón a un lado y lo demás al otro, para que entre entera */
 @media(max-height:500px){#grab{z-index:32;width:min(470px,100vw - 16px);left:calc(50vw - min(235px,50vw - 8px));height:222px}#grab>img{height:200px}#grab .roja{left:87px;bottom:165px;width:26px;height:20px}#grab .hoja2{left:108px;bottom:8px;padding:6px 14px 10px 158px;min-height:208px;box-sizing:border-box}#grab .habla{position:absolute;left:40px;top:52px}#grab .ayu{margin-top:2px}}
 .casete.tac .etq{color:#24303f}.casete.tac .pro{color:#41352a}
+.menu .segs.queda{gap:2px;padding-right:6px}.menu .segs.queda button{width:36px}.menu .segs.queda svg{width:25px;stroke-width:1.8}@media(pointer:coarse){.menu .segs.queda button{width:40px;height:40px}}

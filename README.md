@@ -27,10 +27,10 @@ Hay una sola pantalla: el corcho, y podés tener los que quieras, uno abierto a 
 - **Mapa** abajo a la izquierda, con la cantidad de fichas, fotos, documentos y casetes.
 - **Resaltar y dar formato.** Elegí un texto y aparece una barrita: negrita, cursiva, subrayado, cuatro resaltadores y un comentario que se lee al pasar el mouse.
 - **Leer PDF** con zoom, resaltar, comentar y hacer una ficha con lo que elegiste, unida al documento.
-- **Dibujar encima** de cartones y fotos: lápiz, líneas, flechas, formas, texto y resaltador. Doble clic en una foto la abre en grande, con zoom, para dibujarla o recortarla. Con el cursor elegís lo dibujado para moverlo, girarlo o cambiarle el tamaño, y con la chinche marcás un punto para atarle hilos.
+- **Dibujar encima** de cartones y fotos: lápiz, líneas, flechas, formas, texto y resaltador. Con doble clic en una línea o flecha le agregás un punto para curvarla, y con doble clic en el punto lo sacás. Doble clic en una foto la abre en grande, con zoom, para dibujarla o recortarla. Con el cursor elegís lo dibujado para moverlo, girarlo o cambiarle el tamaño, y con la chinche marcás un punto para atarle hilos.
 - **Block de notas** (`A`) para lo que todavía no es una ficha. Lo que elijas ahí se hace ficha con un botón.
 - **Papelera** en la repisa: arrastrás algo hasta ahí y se hace un bollo (los casetes caen enteros). Con un clic ves lo que tiraste y lo recuperás.
-- **Peso y sonidos**: lo que cuelga se balancea al soltarlo, la ficha gira para mostrar el dorso y, si prendés los sonidos en el menú, escribir suena a máquina o a lápiz.
+- **Peso y sonidos**: lo que cuelga se balancea al soltarlo, la ficha gira para mostrar el dorso y, si prendés los sonidos en el menú, con tres volúmenes para elegir, escribir suena a máquina o a lápiz.
 - **Duplicar** (`Ctrl D`) fichas, notas, fotos o documentos, de a uno o varios juntos. También está en su menú. La copia queda suelta: cambiar una no cambia la otra. Un cartón, un recuadro de hilo o un cordel se copia con todo lo que tiene adentro, para probar cosas sin tocar el original.
 - **Bloquear** una cosa, un cartón con todo lo de adentro o el corcho entero, para leer sin mover nada.
 - **Lupa** (`L`): se pasa por el corcho para leer de lejos, sin mover el zoom. Al soltarla vuelve a la repisa; con un toque queda en la mano. En el celular la llevás con el dedo, y afuera de ella el corcho se mueve y se acerca como siempre; un toque afuera la devuelve.
@@ -131,6 +131,7 @@ node test/hilos.js                 # recuadros, nudos, PDF y papelera
 node test/grabadora.js             # seguir un casete, cerrar con uno adentro, copias
 node test/volumen.js               # volumen parejo en los casetes
 node test/doble.js                 # doble clic que centra y acerca
+node test/curvas.js                # puntos en líneas y flechas dibujadas
 node test/duplicar.js              # copiar un cartón con todo lo que lleva
 node test/celular.js               # celular, tablet, grabadora y casetes, con toques
 android/armar.sh prueba            # armar la app de Android, con ANDROID_HOME apuntando al SDK
