@@ -1,11 +1,11 @@
 {
-  "version": "0.1.26",
-  "notes": "Más cómoda con el dedo, en el celular y la tablet.\n\n**Si ya tenés la 0.1.2 o una posterior en Windows:** la app te avisa al abrir. Tocá «Actualizar» y listo.\n\n**Para instalarla por primera vez en Windows:** bajá `Corkodex_0.1.26_x64-setup.exe` y abrilo. Como el instalador todavía no está firmado para Windows, puede aparecer «Windows protegió su PC»: tocá «Más información» y después «Ejecutar de todas formas».\n\n**Para Android:** si ya tenés la 0.1.21 o una posterior, actualizá desde «Acerca de…». Si no, bajá `Corkodex_0.1.26.apk` desde el celular y abrilo. Si ya tenías Corkodex, instalala encima, sin desinstalar la anterior: tus cosas quedan.\n\n- Las fichas del fichero se arrastran con el dedo hasta el corcho: apretala apenas y llevala. En el celular el cajón baja para dejar lugar. El menú sale solo si la soltás sin moverla.\n- «Elegir varias», en el menú del dedo apretado: tocás varias cosas y las movés o las tirás juntas.\n- Una flechita para deshacer aparece unos segundos después de cada cambio.\n- En el celular acostado, el fichero abierto muestra más fichas.\n- Al soltar el dedo, el menú ya no elige solo la opción que quedaba debajo.\n",
-  "pub_date": "2026-12-29T16:23:54Z",
+  "version": "0.1.27",
+  "notes": "«Deshacer» más a la vista, y dos atajos.\n\n**Si ya tenés la 0.1.2 o una posterior en Windows:** la app te avisa al abrir. Tocá «Actualizar» y listo.\n\n**Para instalarla por primera vez en Windows:** bajá `Corkodex_0.1.27_x64-setup.exe` y abrilo. Como el instalador todavía no está firmado para Windows, puede aparecer «Windows protegió su PC»: tocá «Más información» y después «Ejecutar de todas formas».\n\n**Para Android:** si ya tenés la 0.1.21 o una posterior, actualizá desde «Acerca de…». Si no, bajá `Corkodex_0.1.27.apk` desde el celular y abrilo. Si ya tenías Corkodex, instalala encima, sin desinstalar la anterior: tus cosas quedan.\n\n- En el celular y la tablet, «Deshacer» aparece después de cada cambio como un cartelito color papel, con la palabra escrita.\n- `Ctrl D` duplica lo elegido, o la ficha que estás escribiendo.\n- `Mayús N` hace una nota nueva.\n",
+  "pub_date": "2026-12-29T16:51:18Z",
   "platforms": {
     "windows-x86_64": {
-      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUK0tsa3IydzNuT2x1NUlvSlRqdnNyam40VksvcFJHYmcvWjF2dUpOYlN1MkJxOHpxUUtLaFczN3lIU1d1SGJQbG90NTJzTWI0TzcwL2k4ak44U3NtVGxuSDNnVjRNa3drPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTYxNDM0CWZpbGU6aW5zdGFsYWRvci5leGUKdWg3TEtvSStvVkx0NDBiYUVYVG5oU0EyaVcwUHErd3YyRVVnTjh2RTk0ZWdHTDd3TEhHVmY5YmFxNUdzTlBSUXZWRFVFcGVNQnoyWHg0dnBMUitLQ2c9PQo=",
-      "url": "https://github.com/benabhi/corkodex/releases/download/v0.1.26/Corkodex_0.1.26_x64-setup.exe"
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUK0tsa3IydzNuT3F3dzZnSEROckhlcTZTVDRaWWx1ZlhuejA2TlB2N1VxQWliUzdZODZVUmF4V3RiSlh4THBrWEUwMmwxckdsdWJ6YmxlOGF6R1FrZWkrcWh1VkE0blE4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4NTYzMDc4CWZpbGU6aW5zdGFsYWRvci5leGUKRzVNcG5YTnkxZmRvOVFPRGJwTDdOQU1tN1c4M1BwVDJwbStrSWgzZ25OREM0K2pDNDhQOUsrUFF4dmFmeXNDWExDOVJJL0x6WXU2WFFuVit5N0tIQmc9PQo=",
+      "url": "https://github.com/benabhi/corkodex/releases/download/v0.1.27/Corkodex_0.1.27_x64-setup.exe"
     }
   }
 }
