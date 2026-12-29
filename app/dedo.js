@@ -20,13 +20,13 @@ let fleT = 0; const flechaFuera = () => { clearTimeout(fleT); FLE.hidden = true;
 window.cambio = () => { if (TACTIL && window.ready && !VER) setTimeout(() => { if (ED || DIB || !$('#toast').hidden && /Deshacer/.test($('#toast').textContent)) return flechaFuera(); flechaUnRato(); }); };
 FLE.onclick = () => { undo(); flechaUnRato(); };
 
-/* sacar una ficha del fichero con el dedo: deslizar recorre las fichas, así que para llevarla se la aprieta un instante (o se la toca antes, y ya levantada se la arrastra). Si no se mueve, sale el menú */
+/* sacar una ficha del fichero con el dedo: deslizar recorre las fichas, así que para llevarla se la aprieta apenas (o se la toca antes, y ya levantada se la arrastra). El menú sale recién al soltarla sin haberla movido: mientras está en la mano, nada interrumpe */
 let TOMADA = null;
 function tomar(v, e, abrir){
-  if (v.pointerType !== 'touch' || v.button) return; const x = v.clientX, y = v.clientY; let con = false;
-  const t = setTimeout(() => { TOMADA = e; e.classList.add('tomada'); navigator.vibrate?.(10); }, 240), m = setTimeout(() => { con = true; abrir(x, y); }, 650);
-  const mv = q => { if (q.pointerId !== v.pointerId || Math.hypot(q.clientX - x, q.clientY - y) < 9) return; clearTimeout(t); clearTimeout(m); if (con){ con = false; closeMenu(); } };
-  const off = q => { if (q.pointerId !== v.pointerId) return; clearTimeout(t); clearTimeout(m); TOMADA = null; e.classList.remove('tomada'); removeEventListener('pointermove', mv); removeEventListener('pointerup', off); removeEventListener('pointercancel', off); };
+  if (v.pointerType !== 'touch' || v.button) return; const x = v.clientX, y = v.clientY, t0 = performance.now(); let quieta = true;
+  const t = setTimeout(() => { TOMADA = e; e.classList.add('tomada'); navigator.vibrate?.(10); }, 160);
+  const mv = q => { if (q.pointerId !== v.pointerId || Math.hypot(q.clientX - x, q.clientY - y) < 9) return; clearTimeout(t); quieta = false; };
+  const off = q => { if (q.pointerId !== v.pointerId) return; clearTimeout(t); TOMADA = null; e.classList.remove('tomada'); removeEventListener('pointermove', mv); removeEventListener('pointerup', off); removeEventListener('pointercancel', off); if (quieta && q.type === 'pointerup' && performance.now() - t0 > 420) abrir(x, y); };
   addEventListener('pointermove', mv); addEventListener('pointerup', off); addEventListener('pointercancel', off);
 }
 

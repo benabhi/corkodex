@@ -55,7 +55,7 @@ Banderitas, sellos, lápiz y más de trescientos adhesivos. Se arrastran hasta u
 
 ### El fichero
 
-Una ficha está en el corcho o guardada en el fichero, nunca en los dos lados. Arrastrala al cajón para guardarla y afuera para sacarla (con el dedo, apretala un instante antes de arrastrarla); al pasar el mouse se levanta para que la ojees. Hay uno solo: adentro las ordenás arrastrándolas, y las dividís con separadores de pestaña.
+Una ficha está en el corcho o guardada en el fichero, nunca en los dos lados. Arrastrala al cajón para guardarla y afuera para sacarla (con el dedo, apretala apenas antes de arrastrarla); al pasar el mouse se levanta para que la ojees. Hay uno solo: adentro las ordenás arrastrándolas, y las dividís con separadores de pestaña.
 
 ![El fichero abierto sobre el corcho](docs/fichero.jpg)
 
