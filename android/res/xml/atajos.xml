@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="grabar" android:enabled="true" android:icon="@drawable/a_grabar" android:shortcutShortLabel="@string/grabar">
+        <intent android:action="ar.benabhi.corkodex.GRABAR" android:targetPackage="ar.benabhi.corkodex" android:targetClass="ar.benabhi.corkodex.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="ficha" android:enabled="true" android:icon="@drawable/a_ficha" android:shortcutShortLabel="@string/ficha">
+        <intent android:action="ar.benabhi.corkodex.FICHA" android:targetPackage="ar.benabhi.corkodex" android:targetClass="ar.benabhi.corkodex.MainActivity" />
+    </shortcut>
+</shortcuts>

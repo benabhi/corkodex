@@ -1,0 +1,47 @@
+// La APK en un teléfono (virtual o por cable, con adb): node test/android.js. Antes, android/armar.sh prueba
+const {_android}=require('playwright'),{execFileSync}=require('child_process'),fs=require('fs'),path=require('path');
+const OUT=path.join(__dirname,'salida'),PKG='ar.benabhi.corkodex',RAIZ=path.join(__dirname,'..');fs.mkdirSync(OUT,{recursive:true});
+let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++},w=t=>new Promise(r=>setTimeout(r,t));
+const adb=(...a)=>execFileSync('adb',a,{encoding:'utf8',maxBuffer:1e8}),sh=(...a)=>adb('shell',...a),foto=n=>fs.writeFileSync(`${OUT}/android-${n}.png`,execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1e8}));
+const frente=()=>(sh('dumpsys','activity','activities').match(/(?:mResumedActivity|topResumedActivity|ResumedActivity)[^\n]*/)||[''])[0],espera=async(f,ms=15000)=>{for(const t=Date.now();Date.now()-t<ms;await w(300))try{if(await f())return true}catch{}return false};
+(async()=>{
+const [d]=await _android.devices();console.log(d.model(),sh('getprop','ro.build.version.release').trim());d.setDefaultTimeout(20000);
+try{sh('pm','uninstall',PKG)}catch{}adb('install','-r',`${RAIZ}/android/salida/Corkodex-prueba.apk`);adb('logcat','-c');
+let p;const abrir=async(...a)=>{sh('am','start','-W','-n',`${PKG}/.MainActivity`,...a);p=await (await d.webView({pkg:PKG})).page();p.on('pageerror',e=>{bad++;console.log('ERR',e.stack)});await p.waitForFunction('window.ready',null,{timeout:60000})};
+await abrir();await w(1500);foto('abre');
+const ev=(f,a)=>p.evaluate(f,a);
+console.log(await ev(()=>navigator.userAgent),await ev(()=>[innerWidth,innerHeight,devicePixelRatio].join()));
+ok(await ev(()=>location.origin==='https://appassets.androidplatform.net'&&isSecureContext&&!!G.idb),'abre desde adentro del teléfono y guarda ahí');
+ok(await ev(()=>document.fonts.check('16px "Zilla Slab"')&&[...document.images].every(i=>!i.complete||i.naturalWidth)),'letras e imágenes en su lugar');
+// tocar de verdad: del punto de la página al punto de la pantalla
+const marco=await ev(()=>devicePixelRatio),punto=async s=>{const r=await p.locator(s).first().boundingBox(),v=/Rect\((\d+), (\d+) - /.exec(sh('dumpsys','activity','top').match(/WebView[^\n]*/)?.[0]||''),b=sh('uiautomator','dump','/sdcard/u.xml')&&sh('cat','/sdcard/u.xml').match(/class="android\.webkit\.WebView"[^>]*bounds="\[(\d+),(\d+)\]/)||[0,0,0];return [Math.round(+b[1]+(r.x+r.width/2)*marco),Math.round(+b[2]+(r.y+r.height/2)*marco)]};
+// grabar: la primera vez Android pide permiso
+await ev(()=>abrirGrab(true));await w(600);let [x,y]=await punto('#grab .habla');sh('input','swipe',x,y,x,y,'900');
+ok(await espera(()=>/ermission/.test(frente()),8000),'la primera vez, Android pregunta por el micrófono');foto('permiso');
+await d.tap({res:'com.android.permissioncontroller:id/permission_allow_foreground_only_button'}).catch(e=>console.log(e.message));await espera(()=>frente().includes(PKG));await w(1200);
+sh('input','swipe',x,y,x,y,'2500');await w(900);const s1=await ev(()=>TAPE?van():0);ok(s1>1.5,'manteniendo apretado graba: '+s1.toFixed(1)+' s');foto('graba');
+sh('input','swipe',x,y,x,y,'1500');await w(900);const s2=await ev(()=>van());ok(s2>s1+.7,'y vuelve a apretar y sigue: '+s2.toFixed(1)+' s');
+// cerrar la app de verdad y volver
+sh('am','force-stop',PKG);await w(800);await abrir('-a',PKG+'.GRABAR');await w(1200);ok(await ev(()=>!GRAB.hidden&&Math.abs(van()-0)>1.5),'con la app cerrada, el casete sigue adentro, y el atajo Grabar abre la grabadora');foto('sigue');
+await ev(()=>{$('#grab .oir').click()});await w(1200);ok(await ev(()=>vaPor()>.2),'se escucha');await ev(()=>callar());
+[x,y]=await punto('#grab .si');sh('input','tap',x,y);await w(1200);ok(await ev(()=>all('f').length===1&&!TAPE),'Sacar lo clava en el corcho');foto('casete');
+// atrás
+await ev(()=>openDrawer(GEN));await w(500);sh('input','keyevent','4');ok(await espera(()=>ev(()=>$('#caj').hidden),4000)&&frente().includes(PKG),'atrás cierra el fichero, no la app');
+await ev(()=>select([]));sh('input','keyevent','4');await w(1500);ok(!frente().includes(PKG),'sin nada abierto, atrás la minimiza');
+// escribir con el teclado del teléfono
+sh('am','start','-W','-n',`${PKG}/.MainActivity`,'-a',PKG+'.FICHA');ok(await espera(()=>ev(()=>!!ED?.ta),6000),'el atajo Ficha nueva');await w(1200);
+const r0=await p.locator('#mesa textarea').first().boundingBox(),bb=await punto('#mesa textarea');sh('input','tap',...bb);await w(2500);sh('input','text','hola%scorcho');await w(800);foto('escribe');
+ok(await ev(()=>/hola corcho/i.test(ED?.ta?.value||'')),'se escribe con el teclado');const t=await ev(()=>({t:document.body.classList.contains('tecl'),h:innerHeight,r:ED?.ta?.closest('.it').getBoundingClientRect().toJSON()}));console.log(JSON.stringify(t));
+if(t.t)ok(t.r.bottom<=t.h+2&&t.r.top>=0,'y la ficha queda entera arriba del teclado');else console.log('--  este teléfono virtual no mostró el teclado');
+await ev(()=>{endEdit();select([])});sh('input','keyevent','111');await w(800);
+// guardar una copia
+await ev(()=>{window.copia=saveCopy()});ok(await espera(()=>/documentsui/.test(frente()),15000),'guardar una copia pregunta dónde');await w(1500);foto('guardar');
+await d.tap({text:/^save$/i}).catch(e=>console.log(e.message));ok(await ev(()=>copia)===true,'y la guarda');
+const zip=sh('ls','-l','/sdcard/Download/');console.log(zip.trim());ok(/\.zip/.test(zip),'el archivo está en Descargas');
+// cámara y galería
+await ev(()=>{document.addEventListener('click',()=>sacarFoto(middle()),{once:true})});sh('input','tap','500','900');ok(await espera(()=>/camera/i.test(frente()),10000),'Foto abre la cámara');foto('camara');console.log(frente());sh('am','start','-W','-n',`${PKG}/.MainActivity`);sh('input','keyevent','4');await w(1500);
+// girar no reinicia nada
+sh('settings','put','system','accelerometer_rotation','0');const m=await ev(()=>window.marca=Math.random());sh('settings','put','system','user_rotation','1');await w(2500);ok(await ev(()=>window.marca)===m&&await ev(()=>innerWidth>innerHeight),'girar el teléfono no reinicia la app');foto('girado');sh('settings','put','system','user_rotation','0');await w(1500);
+// la que se instala de verdad, firmada: que abra y no se caiga
+const lista=`${RAIZ}/android/listo/Corkodex.apk`;if(fs.existsSync(lista)){sh('pm','uninstall',PKG);adb('install',lista);adb('logcat','-c');sh('am','start','-W','-n',`${PKG}/.MainActivity`);await w(7000);foto('firmada');ok(frente().includes(PKG)&&!/FATAL EXCEPTION|Uncaught/.test(adb('logcat','-d')),'la APK firmada abre')}
+})().catch(e=>{bad++;console.log('ERR',e.stack);try{foto('error');console.log(frente())}catch{}}).finally(()=>{fs.writeFileSync(OUT+'/android-logcat.txt',adb('logcat','-d'));console.log(bad?`${bad} MAL`:'TODO OK');process.exit(bad?1:0)});

@@ -92,13 +92,13 @@ function empezar(){
   const m = MIC; if (!m) return; try{
     if (m.r) m.r.resume(); else { const t = TIPOS.find(t => MediaRecorder.isTypeSupported(t)), r = m.r = new MediaRecorder(m.st, {...(t && {mimeType:t}), audioBitsPerSecond:64000}); m.type = (r.mimeType || t || 'audio/webm').split(';')[0]; r.ondataavailable = e => { if (e.data.size) m.ch.push(e.data); m.llega?.(); }; r.onerror = () => { sueltaHabla(true); cerrarMic(); }; r.start(1000); }
   }catch(e){ console.warn(e); m.r = null; cerrarMic(); return say('No pude empezar a grabar'); }
-  $('#toast').hidden = true; TAPE ||= {de:'', viejas:[], l:[]}; REC = {t0:performance.now(), iv:setInterval(nivel, 90), g:performance.now()}; navigator.vibrate?.(18); const g = REC; navigator.wakeLock?.request('screen').then(w => REC === g ? g.wl = w : w.release()).catch(() => {}); pintarGrab();
+  $('#toast').hidden = true; TAPE ||= {de:'', viejas:[], l:[]}; REC = {t0:performance.now(), iv:setInterval(nivel, 90), g:performance.now()}; navigator.vibrate?.(18); const g = REC; enCelu()?.prendida(true); navigator.wakeLock?.request('screen').then(w => REC === g ? g.wl = w : w.release()).catch(() => {}); pintarGrab();
 }
 /* al sueltaHabla sigue un instante más, para no comerse el final de la palabra; si se vuelve a apretar enseguida, no se corta */
 function sueltaHabla(ya){ aprieta = false; if (!REC) return; clearTimeout(REC.cola); if (ya === true) return pausar(); REC.cola = setTimeout(pausar, 180); }
 const pideDatos = m => new Promise(r => { const t = setTimeout(r, 900); m.llega = () => { clearTimeout(t); m.llega = null; r(); }; try{ m.r.requestData(); }catch(e){ r(); } });
 async function pausar(){
-  const g = REC, m = MIC; if (!g) return; REC = null; clearInterval(g.iv); g.wl?.release().catch(() => {}); const d = (performance.now() - g.t0) / 1000; m.s += d; navigator.vibrate?.(10); m.ni.fill(0); GRAB.querySelectorAll('.ond i').forEach(e => e.style.height = ''); if (m.r.state === 'recording') m.r.pause();
+  const g = REC, m = MIC; if (!g) return; REC = null; clearInterval(g.iv); g.wl?.release().catch(() => {}); enCelu()?.prendida(false); const d = (performance.now() - g.t0) / 1000; m.s += d; navigator.vibrate?.(10); m.ni.fill(0); GRAB.querySelectorAll('.ond i').forEach(e => e.style.height = ''); if (m.r.state === 'recording') m.r.pause();
   /* un toque corto no es una grabación: si no había nada más, no deja un casete vacío */
   if (d < .5 && van() < .7 && !TAPE.viejas.length){ m.r.ondataavailable = null; try{ m.r.stop(); }catch(e){} m.r = null; m.ch = []; m.s = 0; TAPE = null; pintarGrab(); guardarTape(); ocio(); return say('Mantené apretado mientras hablás'); }
   await pideDatos(m); await guardarTape(); pintarGrab(); if (MIC === m) ocio(); if (van() >= LARGO) say('Se terminó el casete: son 30 minutos');

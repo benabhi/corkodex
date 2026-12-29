@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ar.benabhi.corkodex">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- sin este, el WebView no llega al micrófono aunque la persona lo permita -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
+    <!-- allowBackup apagado: lo guardado puede incluir la clave de GitHub, y no tiene que ir a la copia de Google -->
+    <application
+        android:label="Corkodex"
+        android:icon="@mipmap/icono"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/copias"
+        android:usesCleartextTraffic="false"
+        android:resizeableActivity="true"
+        android:theme="@style/Corcho">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/atajos" />
+        </activity>
+        <!-- le presta a la cámara un solo archivo, donde dejar la foto -->
+        <provider
+            android:name=".Prestado"
+            android:authorities="ar.benabhi.corkodex.prestado"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+    </application>
+</manifest>
