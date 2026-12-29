@@ -13,7 +13,7 @@ window.celuAtras = () => {
   return false;
 };
 /* con el teclado abierto, la repisa se guarda para dejarle lugar a lo que se escribe */
-window.celuTeclado = on => { document.body.classList.toggle('tecl', on); view(true); if (on && ED?.ta) setTimeout(() => ED?.ta && legible(), 60); };
+window.celuTeclado = on => { if (on === document.body.classList.contains('tecl')) return; document.body.classList.toggle('tecl', on); view(true); if (on && ED?.ta) setTimeout(() => ED?.ta && legible(), 60); };
 /* los atajos del ícono: grabar y ficha nueva */
 window.celuAccion = async () => {
   for (let i = 0; i < 200 && !window.ready; i++) await new Promise(r => setTimeout(r, 50));

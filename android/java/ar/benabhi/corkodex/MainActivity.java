@@ -54,7 +54,6 @@ public class MainActivity extends Activity {
     private PermissionRequest pidiendo;
     private File foto;
     private volatile String accion = "";
-    private boolean teclado;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -90,15 +89,12 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 30) {
             Insets i = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
             v.setPadding(i.left, i.top, i.right, i.bottom);
-            t = in.isVisible(WindowInsets.Type.ime());
+            t = in.getInsets(WindowInsets.Type.ime()).bottom > 100 * getResources().getDisplayMetrics().density;
         } else {
             v.setPadding(in.getSystemWindowInsetLeft(), in.getSystemWindowInsetTop(), in.getSystemWindowInsetRight(), in.getSystemWindowInsetBottom());
             t = in.getSystemWindowInsetBottom() > 150 * getResources().getDisplayMetrics().density;
         }
-        if (t != teclado) {
-            teclado = t;
-            js("window.celuTeclado&&window.celuTeclado(" + t + ")");
-        }
+        js("window.celuTeclado&&window.celuTeclado(" + t + ")");
     }
 
     private void js(String s) { web.evaluateJavascript(s, null); }
