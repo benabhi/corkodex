@@ -21,7 +21,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}[hidden]{
 
 #mesa{position:fixed;inset:0;overflow:hidden;overflow:clip;touch-action:none;outline:0;cursor:grab}
 #mesa.mueve{cursor:grabbing}#mesa.hilando,#mesa.hilando *{cursor:crosshair!important}
-#fondo{position:absolute;left:-600px;top:-600px;width:calc(100% + 1200px);height:calc(100% + 1200px);background:var(--cork) 0 0/400px;will-change:transform}
+#fondo{position:absolute;left:0;top:0;width:calc(200% + 400px);height:calc(200% + 400px);transform-origin:0 0;background:var(--cork) 0 0/400px;will-change:transform}
 #w{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
 #hilos{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}#hilos .h{pointer-events:stroke;fill:none;stroke:transparent;stroke-width:14;cursor:grab}body:has(.it textarea) #hilos{opacity:.3}body:has(.it textarea) #hilos .h{pointer-events:none}
 #hilos g.sel>path:nth-child(2){filter:brightness(1.3)}
