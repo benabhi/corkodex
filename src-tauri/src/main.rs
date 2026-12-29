@@ -60,9 +60,13 @@ async fn save_file(app: tauri::AppHandle, window: tauri::Window, request: Reques
 /// Abre en el navegador una de las páginas de GitHub que usa la app: las dos para conectar y las novedades.
 /// Las direcciones son fijas: la interfaz solo elige cuál.
 #[tauri::command]
-fn open_page(page: &str) -> Result<(), String> {
-    let url = match page {
-        "repo" => "https://github.com/new?name=corkodex-datos&visibility=private&description=Mi%20corcho%20de%20Corkodex",
+fn open_page(page: &str, name: Option<String>) -> Result<(), String> {
+    // el nombre del repo sale del nombre del corcho: solo letras, números y guiones
+    let name: String = name.unwrap_or_default().chars().filter(|c| c.is_ascii_alphanumeric() || *c == '-').take(80).collect();
+    let name = if name.is_empty() { "corkodex-datos".to_string() } else { name };
+    let nuevo = format!("https://github.com/new?name={name}&visibility=private&description=Mi%20corcho%20de%20Corkodex");
+    let url: &str = match page {
+        "repo" => &nuevo,
         "clave" => "https://github.com/settings/personal-access-tokens/new?name=Corkodex&description=Guardar%20mi%20corcho&expires_in=365&contents=write",
         "novedades" => "https://github.com/benabhi/corkodex/releases",
         _ => return Err("Página desconocida".into()),

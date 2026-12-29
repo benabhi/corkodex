@@ -16,7 +16,7 @@ El instalador de Windows todavía no está firmado. Si Windows muestra «Windows
 
 ## La idea
 
-Hay una sola pantalla: el corcho. Todo pasa ahí, sin vistas ni pestañas. Los límites son los del papel: una ficha tiene el tamaño que tiene, y ese límite ayuda a resumir.
+Hay una sola pantalla: el corcho, y podés tener los que quieras, uno abierto a la vez. Todo pasa ahí, sin vistas ni pestañas. Los límites son los del papel: una ficha tiene el tamaño que tiene, y ese límite ayuda a resumir.
 
 - **Una ficha que se estira**: nace mediana y, tirando de la esquina, pasa a chica o grande, las medidas de las de verdad (7,5 × 12,5, 10 × 15 y 12,5 × 20 cm). Si tiene algo escrito al dorso, se ve la punta doblada; tocándola se da vuelta. Se escribe directo sobre la ficha. La letra se achica sola, pero nunca por debajo de lo que se lee bien. Cuando una ficha se llena, podés seguir en otra unida con un hilo.
 - **Hilos y chinches.** Arrastrá desde la chinche hasta otra ficha para unirlas. Si soltás en el corcho vacío, nace una ficha ya atada. Cada hilo puede llevar flecha y un cartelito, que se desliza o se clava con su propia chinche para atarle otros hilos. Para llevar un hilo a otra chinche, tomalo cerca de la punta y arrastralo: un aro marca dónde se va a atar. Al pasar el mouse por un papel, los hilos que lo cruzan se aclaran para que puedas leerlo.
@@ -35,7 +35,7 @@ Hay una sola pantalla: el corcho. Todo pasa ahí, sin vistas ni pestañas. Los l
 - **Bloquear** una cosa, un cartón con todo lo de adentro o el corcho entero, para leer sin mover nada.
 - **Lupa** (`L`): se pasa por el corcho para leer de lejos, sin mover el zoom. Al soltarla vuelve a la repisa; con un toque queda en la mano. En el celular la llevás con el dedo, y afuera de ella el corcho se mueve y se acerca como siempre; un toque afuera la devuelve.
 - **Cinta de papel** para poner un título corto donde haga falta: es una nota que pasás a cinta desde su menú.
-- **Marcas**: banderitas, sellos (con fechador y numerador), lápiz y adhesivos, incluidos los que sumes vos.
+- **Marcas**: banderitas, sellos (con fechador y numerador), lápiz y adhesivos, incluidos los que sumes vos. Van en las fichas y en los cartones.
 
 ### Escribir
 
@@ -49,7 +49,7 @@ Se dibuja directo sobre fotos y cartones. Las chinches marcan un punto, llevan s
 
 ### Marcas
 
-Banderitas, sellos, lápiz y más de trescientos adhesivos. Se arrastran hasta la ficha.
+Banderitas, sellos, lápiz y más de trescientos adhesivos. Se arrastran hasta una ficha o un cartón, y los adhesivos quedan apenas torcidos, como pegados a mano.
 
 ![La caja de marcas](docs/marcas.jpg)
 
@@ -71,15 +71,21 @@ La misma página se acomoda a la pantalla. En las dos, la repisa agrupa las herr
 
 <p align="center"><img src="docs/celular.jpg" height="520" alt="Corkodex en un celular"> <img src="docs/tablet.jpg" height="520" alt="Corkodex en una tablet"></p>
 
+### Varios corchos
+
+El menú del logo muestra los últimos cinco, y **Ver los…** abre todos, con un buscador. Cada uno tiene su fichero, su block, su papelera y, si querés, su propio repo de GitHub. Pasar de uno a otro guarda todo antes.
+
+![Tus corchos](docs/corchos.jpg)
+
 ## Tus datos
 
-Todo queda en tu equipo. **Guardar una copia** arma un solo archivo `.zip` con el corcho, el fichero y las fotos, y **Abrir…** lo vuelve a cargar. También abre los respaldos de DevilCards, sin modificarlos.
+Todo queda en tu equipo. **Guardar una copia** arma un solo archivo `.zip` con el corcho, el fichero y las fotos, y **Abrir un archivo…** lo suma a tu lista como otro corcho. También abre los respaldos de DevilCards, sin modificarlos.
 
 **Guardar para mostrar…** arma una página `.html` de solo lectura para pasarle a alguien. Se abre con doble clic en cualquier navegador, sin instalar nada ni tener conexión: se recorre el corcho, se abre el fichero, se busca, se ven las fotos y los PDF y se escuchan los casetes. El block y la papelera no van.
 
 ### El mismo corcho en la web, en Windows y en el celular
 
-Es opcional. En el menú del logo, **Sincronizar con GitHub…** guarda el corcho en un repo privado tuyo. Hace falta el repo y una clave de GitHub que solo pueda escribir ahí; la ventana tiene los links para crear las dos cosas. Se sube solo, funciona sin conexión y, si cambiás lo mismo en dos equipos, combina los cambios sin perder texto. La clave queda en cada equipo y no va en las copias.
+Es opcional. En el menú del logo, adentro de **Este corcho**, **Sincronizar con GitHub…** guarda el corcho en un repo privado tuyo. Hace falta el repo y una clave de GitHub que solo pueda escribir ahí; la ventana tiene los links para crear las dos cosas. Se sube solo, funciona sin conexión y, si cambiás lo mismo en dos equipos, combina los cambios sin perder texto. Cada corcho va en su propio repo; para cambiarlo, desconectás y lo conectás a uno nuevo y vacío. La clave queda en cada equipo y no va en las copias.
 
 <p align="center"><img src="docs/github.jpg" width="520" alt="Conectar GitHub en tres pasos"></p>
 
@@ -130,6 +136,7 @@ node test/cine.js                  # los videos
 node test/lupa.js                  # la lupa y la cinta de papel
 node test/adhesivos.js             # los adhesivos
 node test/nudos.js                 # cada hilo llega justo a su chinche
+node test/corchos.js               # varios corchos, y marcas en el cartón
 node test/muestra.js               # la página de solo lectura
 node test/nube.js                  # probar la sincronización con un GitHub de mentira
 node test/fotos.js                 # rehacer las imágenes de este README

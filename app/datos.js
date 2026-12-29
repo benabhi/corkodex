@@ -3,6 +3,17 @@
    Los objetos no se modifican: put() guarda uno nuevo, así el dibujo compara por referencia. */
 'use strict';
 const APP = 'Corkodex', VER = !!document.getElementById('corcho-datos'); /* VER: es el archivo para mostrar, no la app */
+/* cuál corcho está abierto. El primero es '' y usa las bases de siempre; los demás, «corcho-k…». Cada pestaña recuerda el suyo (corchos.js) */
+const LS = (k, v) => { try{ if (v === undefined) return JSON.parse(localStorage.getItem('corcho-' + k)); localStorage.setItem('corcho-' + k, JSON.stringify(v)); }catch(e){} return null; };
+const MULTI = !VER && !window.claude && (() => { try{ localStorage.setItem('corcho-prueba', '1'); localStorage.removeItem('corcho-prueba'); return !!indexedDB; }catch(e){ return false; } })();
+const CID = !MULTI ? '' : (() => { let s = null; try{ s = sessionStorage.getItem('corcho-este'); }catch(e){} const l = LS('lista'), b = LS('borrar') || [], va = id => typeof id === 'string' && /^(k\w+)?$/.test(id) && !b.includes(id) && (!l?.length || l.some(c => c.id === id)); return va(s) ? s : va(LS('este')) ? LS('este') : va('') ? '' : [...l || []].sort((x, y) => y.at - x.at).find(c => va(c.id))?.id ?? ''; })();
+const elegir = id => { try{ sessionStorage.setItem('corcho-este', id); }catch(e){} LS('este', id); };
+const nomBase = id => 'corcho' + (id && '-' + id), nomGit = id => 'corcho-github' + (id && '-' + id);
+const pide = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const cierra = (t, f) => new Promise((ok, no) => { t.oncomplete = () => ok(); t.onerror = t.onabort = () => no(t.error); f(t); });
+const base = (n, l) => new Promise((ok, no) => { const r = indexedDB.open(n, 1); r.onupgradeneeded = () => { for (const s of l) r.result.createObjectStore(s); }; r.onsuccess = () => { const d = r.result; d.onversionchange = () => d.close(); ok(d); }; r.onerror = r.onblocked = () => no(r.error); });
+/* los corchos borrados se van al arrancar, cuando ya nadie los tiene abiertos */
+function limpiarBorrados(){ for (const id of MULTI ? LS('borrar') || [] : []) Promise.all([nomBase(id), nomGit(id)].map(n => pide(indexedDB.deleteDatabase(n)))).then(() => { for (const k of ['vista', 'hoja']) localStorage.removeItem('corcho-' + (id && id + '-') + k); LS('borrar', (LS('borrar') || []).filter(x => x !== id)); }).catch(e => console.warn('borrar', e)); }
 const S = new Map(), now = () => Date.now(), uid = k => k + now().toString(36) + Math.random().toString(36).slice(2, 7);
 const SZ = {1:[300,180], 2:[360,240], 3:[480,300]}, SZN = {1:'Chica', 2:'Mediana', 3:'Grande'};
 const FONTS = [['remington','Remington',"'Courier Prime'",1], ['olivetti','Olivetti',"'Special Elite'",.98], ['birome','Birome','Kalam',1.02], ['lapiz','Lápiz','Caveat',1.3], ['prolija','Prolija',"'Patrick Hand'",1.12], ['apurada','Apurada',"'Reenie Beanie'",1.42], ['dibujo','Dibujo',"'Architects Daughter'",1], ['fibron','Fibrón',"'Permanent Marker'",.94]];
@@ -22,7 +33,7 @@ const G = {idb:null, db:null, as:null, uid:'', dirty:new Set(), t:0, st:'local',
 const idbTx = (s, m, f) => new Promise((ok, no) => { const t = G.idb.transaction(s, m); const r = f(...[].concat(s).map(x => t.objectStore(x))); t.oncomplete = () => ok(r && 'result' in r ? r.result : undefined); t.onerror = t.onabort = () => no(t.error); });
 async function openStore(){
   try{
-    G.idb = await new Promise((ok, no) => { const r = indexedDB.open('corcho', 1); r.onupgradeneeded = () => { for (const s of ['doc', 'blob', 'meta']) r.result.createObjectStore(s); }; r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => no(r.error); });
+    G.idb = await base(nomBase(CID), ['doc', 'blob', 'meta']); limpiarBorrados();
     for (const o of await idbTx('doc', 'readonly', s => s.getAll())) S.set(o.id, o);
     (await idbTx('meta', 'readonly', s => s.get('dirty')) || []).forEach(id => G.dirty.add(id)); G.synced = await idbTx('meta', 'readonly', s => s.get('synced'));
   }catch(e){ console.warn('sin IndexedDB', e); G.idb = null; }
@@ -131,10 +142,11 @@ async function readFile(f){
 const N = (v, d = 0) => Number.isFinite(+v) ? Math.max(-1e6, Math.min(1e6, +v)) : d, T = (v, n) => String(v ?? '').slice(0, n), has = (t, v, d) => Object.hasOwn(t, v) ? v : d;
 /* un adhesivo propio es una imagen chica que viaja adentro del proyecto */
 const esAdhesivo = v => typeof v === 'string' && v.length < 140000 && /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(v);
+const limpiarMk = l => (Array.isArray(l) ? l : []).slice(0, 40).filter(m => m && 'fsjh'.includes(m.k)).map(m => ({k:m.k, v:T(m.v, 40), c:T(m.c, 12), x:N(m.x, .5), y:N(m.y, .5), r:N(m.r)}));
 function fixItem(o){
   const b = {...o, updated:N(o.updated) || now(), created:Number.isFinite(o.created) ? o.created : now()}; b.updated = Number.isFinite(o.updated) ? o.updated : now(); if (o.del) b.del = +o.del || now(); else delete b.del;
   if ('x' in o) b.x = N(o.x); if ('y' in o) b.y = N(o.y); if ('w' in o) b.w = Math.max(60, N(o.w, 200)); if ('h' in o) b.h = Math.max(40, N(o.h, 200)); b.z = N(o.z);
-  if (o.k === 'c') Object.assign(b, {title:T(o.title, 120), text:T(o.text, 4000), back:T(o.back, 4000), ...(o.mt?.length && {mt:limpiarMarcas(o.mt, T(o.text, 4000))}), ...(o.mb?.length && {mb:limpiarMarcas(o.mb, T(o.back, 4000))}), size:SZ[o.size] ? o.size : 2, box:okId(o.box) ? o.box : GEN, sto:+o.sto || 0, paper:has(PAPER, o.paper, 'blanca'), ink:has(INK, o.ink, 'negra'), font:fontOf(o.font)[0], pc:has(HILO, o.pc, 'roja'), mk:(Array.isArray(o.mk) ? o.mk : []).slice(0, 40).filter(m => m && 'fsjh'.includes(m.k)).map(m => ({k:m.k, v:T(m.v, 40), c:T(m.c, 12), x:N(m.x, .5), y:N(m.y, .5), r:N(m.r)}))});
+  if (o.k === 'c') Object.assign(b, {title:T(o.title, 120), text:T(o.text, 4000), back:T(o.back, 4000), ...(o.mt?.length && {mt:limpiarMarcas(o.mt, T(o.text, 4000))}), ...(o.mb?.length && {mb:limpiarMarcas(o.mb, T(o.back, 4000))}), size:SZ[o.size] ? o.size : 2, box:okId(o.box) ? o.box : GEN, sto:+o.sto || 0, paper:has(PAPER, o.paper, 'blanca'), ink:has(INK, o.ink, 'negra'), font:fontOf(o.font)[0], pc:has(HILO, o.pc, 'roja'), mk:limpiarMk(o.mk)});
   if (o.k === 'n') Object.assign(b, {text:T(o.text, 2000), ...(o.mt?.length && {mt:limpiarMarcas(o.mt, T(o.text, 2000))}), color:has(NOTA, o.color, 'amarilla'), hold:o.hold === 'chinche' ? 'chinche' : '', mat:o.mat === 'cinta' ? 'cinta' : undefined, pc:has(HILO, o.pc, 'roja')}); if (o.k === 'n') for (const [k, a] of [['w', 120], ['h', 100]]) o[k] ? b[k] = Math.max(a, Math.min(600, rnd(N(o[k], 170)))) : delete b[k]; if (o.k === 'b') b.name = T(o.name, 40) || 'Fichero'; if (o.k === 'g' || o.k === 'l' || o.k === 'p') b.name = T(o.name, 60);
   if (o.k === 't') Object.assign(b, {color:has(HILO, o.color, 'roja'), slack:Math.max(0, Math.min(1, N(o.slack, .5))), label:T(o.label, 80), arrow:o.arrow ? 1 : 0, a:String(o.a), b:String(o.b)});
   if (o.k === 's') Object.assign(b, {name:T(o.name, 40) || 'Separador', box:okId(o.box) ? o.box : GEN, sto:+o.sto || b.created});
@@ -146,7 +158,7 @@ function fixItem(o){
   if (o.k === 't') for (const k of ['ap', 'bp']) o[k] ? b[k] = T(o[k], 40) : delete b[k];
   const clavos = f => (Array.isArray(o.pins) ? o.pins : []).slice(0, 40).filter(p => p?.id).map(p => ({id:T(p.id, 40), x:f(p.x), y:f(p.y), c:has(HILO, p.c, 'roja'), ...(T(p.t, 40).trim() && {t:T(p.t, 40).trim()})})); /* en la foto, en proporción; en el cartón, en px */
   if (o.k === 'f'){ const c = o.crop, f = v => Math.max(0, Math.min(1, N(v))); b.txt = T(o.txt, 60); b.pol = o.pol ? 1 : 0; b.hold = o.hold === 'cinta' ? 'cinta' : ''; if (c && f(c.w) > .02 && f(c.h) > .02) b.crop = {x:f(c.x), y:f(c.y), w:f(c.w), h:f(c.h)}; else delete b.crop; b.pins = clavos(f); }
-  if (o.k === 'g'){ b.mat = o.mat === 'hilo' ? 'hilo' : 'kraft'; if (o.mat === 'hilo') b.pc = has(HILO, o.pc, 'roja'); if (o.pins?.length) b.pins = clavos(v => Math.max(0, Math.min(20000, rnd(N(v))))); else delete b.pins; }
+  if (o.k === 'g'){ b.mat = o.mat === 'hilo' ? 'hilo' : 'kraft'; if (o.mat === 'hilo') b.pc = has(HILO, o.pc, 'roja'); if (o.mk?.length) b.mk = limpiarMk(o.mk); else delete b.mk; if (o.pins?.length) b.pins = clavos(v => Math.max(0, Math.min(20000, rnd(N(v))))); else delete b.pins; }
   if (o.k === 'f') if (Array.isArray(o.sub) && o.sub.length) b.sub = o.sub.slice(0, 2000).filter(s => s && Array.isArray(s.r)).map(s => ({id:T(s.id, 40) || uid('s'), p:Math.max(1, Math.round(N(s.p, 1))), r:s.r.slice(0, 80).filter(Array.isArray).map(q => [0, 1, 2, 3].map(i => Math.max(0, Math.min(1, N(q[i]))))), c:has(RESALTA, s.c, 'amarillo'), t:T(s.t, 6000), ...(s.v && {v:T(s.v, 200)})})); else delete b.sub;
   if (o.k === 'f') b.file = {id:String(o.file?.id || ''), type:T(o.file?.type, 60), name:T(o.file?.name, 120), ...(Array.isArray(o.file?.pags) ? {pags:o.file.pags.map(p => T(p, 6000))} : {}), ...(o.file?.n ? {n:N(o.file.n)} : {}), ...(o.file?.s ? {s:Math.max(0, N(o.file.s))} : {}), ...(Array.isArray(o.file?.mas) && o.file.mas.length ? {mas:o.file.mas.slice(0, 500).filter(p => p?.id).map(p => ({id:String(p.id), type:T(p.type, 60), s:Math.max(0, N(p.s))}))} : {}), ...(o.file?.tapa?.id ? {tapa:{id:String(o.file.tapa.id), type:T(o.file.tapa.type, 60)}} : {})};
   return b;
@@ -196,16 +208,17 @@ function fromDevil(d){
   if (L('hist').length) no('Versiones anteriores'); out.forEach(o => { delete o._cl; delete o._reg; });
   out.push({id:'p', k:'p', name:'Mi corcho'}); return {items:out, info};
 }
-/* reemplaza todo el proyecto por lo que trae el archivo; el anterior queda guardado aparte */
-async function loadProject(R, say){
+/* pone en el corcho abierto lo que trae el archivo, en lugar de lo que haya */
+async function traerArchivos(R, say, guarda){
   const map = new Map(); let i = 0, lost = 0; const need = new Set(R.items.filter(o => o.k === 'f').flatMap(o => piezas(o).map(p => p.id)));
-  for (const id of need){ say?.(`Archivo ${++i} de ${need.size}…`); const a = R.assets.find(x => x.id === id), g = a && R.zip?.get(a.path); let ok = false; try{ if (g){ map.set(id, await saveBlob(await g(T(a.type, 60)))); ok = true; } }catch(e){ console.warn(e); } if (!ok) lost++; }
-  await keepPrev(); UN.length = RE.length = 0; for (const id of [...S.keys()]) wipe(id);
-  for (const o of R.items){ if (o.k === 'f'){ const n = id => map.get(id) || id; o.file = {...o.file, id:n(o.file.id), ...(o.file.mas && {mas:o.file.mas.map(p => ({...p, id:n(p.id)}))}), ...(o.file.tapa && {tapa:{...o.file.tapa, id:n(o.file.tapa.id)}})}; } put(o); }
+  for (const id of need){ say?.(`Archivo ${++i} de ${need.size}…`); const a = R.assets.find(x => x.id === id), g = a && R.zip?.get(a.path); let ok = false; try{ if (g){ map.set(id, await guarda(await g(T(a.type, 60)))); ok = true; } }catch(e){ console.warn(e); } if (!ok) lost++; }
+  for (const o of R.items) if (o.k === 'f'){ const n = id => map.get(id) || id; o.file = {...o.file, id:n(o.file.id), ...(o.file.mas && {mas:o.file.mas.map(p => ({...p, id:n(p.id)}))}), ...(o.file.tapa && {tapa:{...o.file.tapa, id:n(o.file.tapa.id)}})}; }
+  return lost;
+}
+async function loadProject(R, say){
+  const lost = await traerArchivos(R, say, saveBlob); UN.length = RE.length = 0; for (const id of [...S.keys()]) wipe(id); for (const o of R.items) put(o);
   if (!S.has('p')) put({id:'p', k:'p', name:'Mi corcho'}); seed(); await flush(); return lost;
 }
-const keepPrev = async () => { if (G.idb && [...S.values()].some(o => o.k !== 'p' && o.k !== 'b')) await idbTx('meta', 'readwrite', m => m.put([...S.values()], 'prev')); };
-const getPrev = async () => G.idb ? await idbTx('meta', 'readonly', m => m.get('prev')) : null;
 /* lo de fábrica no se marca como cambio: así, en un equipo nuevo, no pisa lo que ya está en la cuenta */
 function seed(){ if (!S.has('p')) S.set('p', {id:'p', k:'p', name:'Mi corcho', updated:1}); if (!live(GEN)) S.set(GEN, {id:GEN, k:'b', name:'General', ord:-1, created:1, updated:1}); unFichero(); for (const o of [...S.values()]) if (o.del && now() - o.del > MES) wipe(o.id); }
 /* hay un solo fichero. Los que se crearon antes, o los que trae un respaldo, pasan a ser separadores con su nombre y sus fichas detrás;
