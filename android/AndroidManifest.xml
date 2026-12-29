@@ -30,7 +30,7 @@
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/atajos" />
         </activity>
-        <!-- le presta a la cámara un solo archivo, donde dejar la foto -->
+        <!-- le presta a la cámara un solo archivo, donde dejar la foto o el video -->
         <provider
             android:name=".Prestado"
             android:authorities="ar.benabhi.corkodex.prestado"

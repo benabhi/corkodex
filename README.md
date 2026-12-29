@@ -22,6 +22,7 @@ Hay una sola pantalla: el corcho. Todo pasa ahí, sin vistas ni pestañas. Los l
 - **Hilos y chinches.** Arrastrá desde la chinche hasta otra ficha para unirlas. Si soltás en el corcho vacío, nace una ficha ya atada. Cada hilo puede llevar flecha y un cartelito, que se desliza o se clava con su propia chinche para atarle otros hilos. Para llevar un hilo a otra chinche, tomalo cerca de la punta y arrastralo: un aro marca dónde se va a atar. Al pasar el mouse por un papel, los hilos que lo cruzan se aclaran para que puedas leerlo.
 - **Clips, cartones y cordeles** para juntar, agrupar y poner en orden. Para grupos grandes, un **recuadro de hilo** entre cuatro chinches, con cartones adentro.
 - **Notas adhesivas, fotos y PDF.** En las fotos se escribe en el marco, se recorta tirando de los bordes, sin perder el original, y se clavan chinches en un punto de la imagen. Cada chinche puede tener su nombre en un papelito, y se mueve desde su menú.
+- **Videos.** Se arrastran o se eligen como las fotos, y en el celular se filman con la cámara. Quedan clavados como un pedazo de película y se miran ahí mismo, o en grande desde su menú. Conviene que sean cortos.
 - **Casetes.** En la grabadora mantenés apretado el botón para grabar y lo soltás para parar, las veces que quieras. El casete queda adentro, aunque cierres la app, hasta que lo sacás y se clava en el corcho. Uno ya clavado se puede volver a poner para seguir. También podés subir un audio. Se le escribe la etiqueta y se escucha ahí mismo. Con una chinche cuelga torcido; con dos queda derecho.
 - **Mapa** abajo a la izquierda, con la cantidad de fichas, fotos, documentos y casetes.
 - **Resaltar y dar formato.** Elegí un texto y aparece una barrita: negrita, cursiva, subrayado, cuatro resaltadores y un comentario que se lee al pasar el mouse.
@@ -32,7 +33,7 @@ Hay una sola pantalla: el corcho. Todo pasa ahí, sin vistas ni pestañas. Los l
 - **Peso y sonidos**: lo que cuelga se balancea al soltarlo, la ficha gira para mostrar el dorso y, si prendés los sonidos en el menú, escribir suena a máquina o a lápiz.
 - **Duplicar** una ficha, una nota, una foto o un documento, desde su menú. La copia queda suelta: cambiar una no cambia la otra.
 - **Bloquear** una cosa, un cartón con todo lo de adentro o el corcho entero, para leer sin mover nada.
-- **Lupa** (`L`): se pasa por el corcho para leer de lejos, sin mover el zoom. Al soltarla vuelve a la repisa; con un toque queda en la mano, y en el celular se la lleva deslizando el dedo por cualquier parte.
+- **Lupa** (`L`): se pasa por el corcho para leer de lejos, sin mover el zoom. Al soltarla vuelve a la repisa; con un toque queda en la mano. En el celular la llevás con el dedo, y afuera de ella el corcho se mueve y se acerca como siempre; un toque afuera la devuelve.
 - **Cinta de papel** para poner un título corto donde haga falta: es una nota que pasás a cinta desde su menú.
 - **Marcas**: banderitas, sellos (con fechador y numerador), lápiz y adhesivos, incluidos los que sumes vos.
 
@@ -125,6 +126,7 @@ node test/celu.js                  # lo que cambia en Android, con un teléfono 
 node test/android.js               # la APK, en un teléfono conectado con adb
 node test/teclado.js               # teclado, foco y lectores de pantalla
 node test/fichero.js               # el fichero, y lo que viene de versiones viejas
+node test/cine.js                  # los videos
 node test/lupa.js                  # la lupa y la cinta de papel
 node test/nudos.js                 # cada hilo llega justo a su chinche
 node test/muestra.js               # la página de solo lectura

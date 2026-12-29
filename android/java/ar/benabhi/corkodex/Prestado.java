@@ -11,7 +11,7 @@ import android.provider.OpenableColumns;
 import java.io.File;
 import java.io.FileNotFoundException;
 
-/** Le presta a la cámara un archivo de la caché para que deje la foto. No muestra nada más de la app. */
+/** Le presta a la cámara un archivo de la caché para que deje la foto o el video. No muestra nada más de la app. */
 public class Prestado extends ContentProvider {
     static final String AUTORIDAD = "ar.benabhi.corkodex.prestado";
 
@@ -27,7 +27,7 @@ public class Prestado extends ContentProvider {
 
     private File archivo(Uri u) throws FileNotFoundException {
         String n = u.getLastPathSegment();
-        if (n == null || !n.matches("foto-\\d+\\.jpg")) throw new FileNotFoundException();
+        if (n == null || !n.matches("foto-\\d+\\.(jpg|mp4)")) throw new FileNotFoundException();
         return new File(carpeta(getContext()), n);
     }
 
@@ -37,7 +37,7 @@ public class Prestado extends ContentProvider {
         return ParcelFileDescriptor.open(archivo(u), ParcelFileDescriptor.parseMode(modo));
     }
 
-    @Override public String getType(Uri u) { return "image/jpeg"; }
+    @Override public String getType(Uri u) { return String.valueOf(u.getLastPathSegment()).endsWith(".mp4") ? "video/mp4" : "image/jpeg"; }
 
     @Override public Cursor query(Uri u, String[] cols, String s, String[] a, String o) {
         MatrixCursor c = new MatrixCursor(new String[] {OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE});

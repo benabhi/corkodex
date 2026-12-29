@@ -39,7 +39,7 @@ async function parte(i, t){
   const q = ++cintaQ, a = CINTA.a; if (i !== CINTA.i){ const p = CINTA.l[i]; CINTA.pasa = true; const u = p.b ? p.u ||= URL.createObjectURL(p.b) : await blobUrl(p.id).catch(() => ''); if (q !== cintaQ) return; CINTA.pasa = false; if (!u){ callar(); return say('No encontré el audio'); } CINTA.i = i; a.src = u; }
   if (t || a.currentTime) a.currentTime = t; await arranca();
 }
-async function arranca(){ try{ await CINTA.a.play(); }catch(e){ if (e.name !== 'AbortError'){ callar(); say('Este audio no se puede escuchar en este navegador'); } } }
+async function arranca(){ cineFin(); try{ await CINTA.a.play(); }catch(e){ if (e.name !== 'AbortError'){ callar(); say('Este audio no se puede escuchar en este navegador'); } } }
 const escuchar = (id, donde) => tocar(id, piezas(S.get(id)), donde);
 for (const k of ['play', 'pause', 'timeupdate', 'loadedmetadata']) CINTA.a.addEventListener(k, refrescar);
 CINTA.a.addEventListener('ended', () => CINTA.i + 1 < CINTA.l.length ? parte(CINTA.i + 1, 0) : callar());

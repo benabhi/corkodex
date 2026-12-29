@@ -111,9 +111,9 @@ const okId = s => typeof s === 'string' && /^[\w.-]{1,80}$/.test(s);
 const OKK = {c:1, b:1, n:1, g:1, f:1, l:1, t:1, p:1, s:1, h:1, e:1};
 
 const MESES = ['ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN', 'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC'], fechaDe = t => { const [a, m, d] = t.split('-').map(Number); return `${d} ${MESES[m - 1] || 'ENE'} ${a}`; };
-const EXT = {'image/jpeg':'jpg', 'image/png':'png', 'image/webp':'webp', 'image/gif':'gif', 'application/pdf':'pdf', 'audio/mpeg':'mp3', 'audio/mp4':'m4a', 'audio/ogg':'ogg', 'audio/wav':'wav', 'audio/webm':'weba'};
+const EXT = {'image/jpeg':'jpg', 'image/png':'png', 'image/webp':'webp', 'image/gif':'gif', 'application/pdf':'pdf', 'audio/mpeg':'mp3', 'audio/mp4':'m4a', 'audio/ogg':'ogg', 'audio/wav':'wav', 'audio/webm':'weba', 'video/mp4':'mp4', 'video/webm':'webm', 'video/ogg':'ogv', 'video/3gpp':'3gp', 'video/x-matroska':'mkv'};
 /* los archivos de una foto, un documento o un casete; el casete puede tener varias partes */
-const piezas = o => o?.file ? [{id:o.file.id, type:o.file.type, s:o.file.s}, ...o.file.mas || []] : [];
+const piezas = o => o?.file ? [{id:o.file.id, type:o.file.type, s:o.file.s}, ...o.file.mas || [], ...(o.file.tapa ? [o.file.tapa] : [])] : [];
 async function exportFile(say){
   const files = [], assets = []; let lost = 0, i = 0;
   for (const o of S.values()) if (o.k === 'f') for (const f of piezas(o)) if (!assets.some(a => a.id === f.id)){ say?.(`Guardando archivo ${++i}…`); const b = await getBlob(f.id).catch(() => null); if (!b){ lost++; continue; } const type = f.type || b.type, path = `archivos/${String(i).padStart(3, '0')}.${EXT[type] || 'bin'}`; files.push([path, b]); assets.push({id:f.id, path, type}); }
@@ -148,7 +148,7 @@ function fixItem(o){
   if (o.k === 'f'){ const c = o.crop, f = v => Math.max(0, Math.min(1, N(v))); b.txt = T(o.txt, 60); b.pol = o.pol ? 1 : 0; b.hold = o.hold === 'cinta' ? 'cinta' : ''; if (c && f(c.w) > .02 && f(c.h) > .02) b.crop = {x:f(c.x), y:f(c.y), w:f(c.w), h:f(c.h)}; else delete b.crop; b.pins = clavos(f); }
   if (o.k === 'g'){ b.mat = o.mat === 'hilo' ? 'hilo' : 'kraft'; if (o.mat === 'hilo') b.pc = has(HILO, o.pc, 'roja'); if (o.pins?.length) b.pins = clavos(v => Math.max(0, Math.min(20000, rnd(N(v))))); else delete b.pins; }
   if (o.k === 'f') if (Array.isArray(o.sub) && o.sub.length) b.sub = o.sub.slice(0, 2000).filter(s => s && Array.isArray(s.r)).map(s => ({id:T(s.id, 40) || uid('s'), p:Math.max(1, Math.round(N(s.p, 1))), r:s.r.slice(0, 80).filter(Array.isArray).map(q => [0, 1, 2, 3].map(i => Math.max(0, Math.min(1, N(q[i]))))), c:has(RESALTA, s.c, 'amarillo'), t:T(s.t, 6000), ...(s.v && {v:T(s.v, 200)})})); else delete b.sub;
-  if (o.k === 'f') b.file = {id:String(o.file?.id || ''), type:T(o.file?.type, 60), name:T(o.file?.name, 120), ...(Array.isArray(o.file?.pags) ? {pags:o.file.pags.map(p => T(p, 6000))} : {}), ...(o.file?.n ? {n:N(o.file.n)} : {}), ...(o.file?.s ? {s:Math.max(0, N(o.file.s))} : {}), ...(Array.isArray(o.file?.mas) && o.file.mas.length ? {mas:o.file.mas.slice(0, 500).filter(p => p?.id).map(p => ({id:String(p.id), type:T(p.type, 60), s:Math.max(0, N(p.s))}))} : {})};
+  if (o.k === 'f') b.file = {id:String(o.file?.id || ''), type:T(o.file?.type, 60), name:T(o.file?.name, 120), ...(Array.isArray(o.file?.pags) ? {pags:o.file.pags.map(p => T(p, 6000))} : {}), ...(o.file?.n ? {n:N(o.file.n)} : {}), ...(o.file?.s ? {s:Math.max(0, N(o.file.s))} : {}), ...(Array.isArray(o.file?.mas) && o.file.mas.length ? {mas:o.file.mas.slice(0, 500).filter(p => p?.id).map(p => ({id:String(p.id), type:T(p.type, 60), s:Math.max(0, N(p.s))}))} : {}), ...(o.file?.tapa?.id ? {tapa:{id:String(o.file.tapa.id), type:T(o.file.tapa.type, 60)}} : {})};
   return b;
 }
 
@@ -201,7 +201,7 @@ async function loadProject(R, say){
   const map = new Map(); let i = 0, lost = 0; const need = new Set(R.items.filter(o => o.k === 'f').flatMap(o => piezas(o).map(p => p.id)));
   for (const id of need){ say?.(`Archivo ${++i} de ${need.size}…`); const a = R.assets.find(x => x.id === id), g = a && R.zip?.get(a.path); let ok = false; try{ if (g){ map.set(id, await saveBlob(await g(T(a.type, 60)))); ok = true; } }catch(e){ console.warn(e); } if (!ok) lost++; }
   await keepPrev(); UN.length = RE.length = 0; for (const id of [...S.keys()]) wipe(id);
-  for (const o of R.items){ if (o.k === 'f'){ const n = id => map.get(id) || id; o.file = {...o.file, id:n(o.file.id), ...(o.file.mas && {mas:o.file.mas.map(p => ({...p, id:n(p.id)}))})}; } put(o); }
+  for (const o of R.items){ if (o.k === 'f'){ const n = id => map.get(id) || id; o.file = {...o.file, id:n(o.file.id), ...(o.file.mas && {mas:o.file.mas.map(p => ({...p, id:n(p.id)}))}), ...(o.file.tapa && {tapa:{...o.file.tapa, id:n(o.file.tapa.id)}})}; } put(o); }
   if (!S.has('p')) put({id:'p', k:'p', name:'Mi corcho'}); seed(); await flush(); return lost;
 }
 const keepPrev = async () => { if (G.idb && [...S.values()].some(o => o.k !== 'p' && o.k !== 'b')) await idbTx('meta', 'readwrite', m => m.put([...S.values()], 'prev')); };

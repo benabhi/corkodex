@@ -233,9 +233,10 @@ public class MainActivity extends Activity {
             foto = null;
             Intent i;
             if (p.isCaptureEnabled()) {
-                foto = new File(Prestado.carpeta(MainActivity.this), "foto-" + System.currentTimeMillis() + ".jpg");
+                boolean video = tipos(p.getAcceptTypes())[0].startsWith("video/");
+                foto = new File(Prestado.carpeta(MainActivity.this), "foto-" + System.currentTimeMillis() + (video ? ".mp4" : ".jpg"));
                 Uri u = Prestado.de(foto);
-                i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, u)
+                i = new Intent(video ? MediaStore.ACTION_VIDEO_CAPTURE : MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, u)
                     .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 i.setClipData(ClipData.newRawUri("", u));
             } else {
