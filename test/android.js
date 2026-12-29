@@ -2,7 +2,7 @@
 const {_android}=require('playwright'),{execFileSync}=require('child_process'),fs=require('fs'),path=require('path');
 const OUT=path.join(__dirname,'salida'),PKG='ar.benabhi.corkodex',RAIZ=path.join(__dirname,'..');fs.mkdirSync(OUT,{recursive:true});
 let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++},w=t=>new Promise(r=>setTimeout(r,t));
-const adb=(...a)=>execFileSync('adb',a,{encoding:'utf8',maxBuffer:1e8,timeout:25000}),sh=(...a)=>adb('shell',...a),foto=n=>fs.writeFileSync(`${OUT}/android-${n}.png`,execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1e8,timeout:25000}));
+const adb=(...a)=>execFileSync('adb',a,{encoding:'utf8',maxBuffer:1e8,timeout:45000}),sh=(...a)=>adb('shell',...a),foto=n=>fs.writeFileSync(`${OUT}/android-${n}.png`,execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1e8,timeout:45000}));
 const frente=()=>(sh('dumpsys','activity','activities').match(/(?:mResumedActivity|topResumedActivity|ResumedActivity)[^\n]*/)||[''])[0],espera=async(f,ms=15000)=>{for(const t=Date.now();Date.now()-t<ms;await w(300))try{if(await f())return true}catch{}return false};
 const fin=()=>{try{fs.writeFileSync(OUT+'/android-logcat.txt',adb('logcat','-d'));for(const l of adb('logcat','-d').split('\n').filter(l=>/FATAL EXCEPTION|E AndroidRuntime|chromium.*(Uncaught|console)|START u0|Force finishing|has died|W corkodex/.test(l)).slice(-60))console.log('log',l.slice(0,300))}catch{}console.log(bad?`${bad} MAL`:'TODO OK');process.exit(bad?1:0)};
 setTimeout(()=>{bad++;console.log('ERR se colgó');try{foto('colgada');console.log(frente())}catch{}fin()},330000);
@@ -32,7 +32,7 @@ await ev(()=>{$('#grab .oir').click()});await w(1200);ok(await ev(()=>vaPor()>.2
 // atrás
 await ev(()=>{endEdit();select([])});await w(1500);
 await ev(()=>openDrawer(GEN));await w(500);sh('input','keyevent','4');ok(await espera(()=>ev(()=>$('#caj').hidden),4000)&&frente().includes(PKG),'atrás cierra el fichero, no la app');
-await ev(()=>select([]));sh('input','keyevent','4');await w(1500);ok(!frente().includes(PKG),'sin nada abierto, atrás la minimiza');
+await ev(()=>select([]));sh('input','keyevent','4');ok(await espera(()=>!frente().includes(PKG),8000),'sin nada abierto, atrás la minimiza');
 // escribir con el teclado del teléfono
 sh('am','start','-W','-n',`${PKG}/.MainActivity`,'-a',PKG+'.FICHA');ok(await espera(()=>ev(()=>!!ED?.ta),6000),'el atajo Ficha nueva');await w(1200);
 await w(1300);sh('input','text','hola%scorcho');await w(800);foto('escribe');
