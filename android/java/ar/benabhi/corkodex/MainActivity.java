@@ -65,6 +65,11 @@ public class MainActivity extends Activity {
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         raiz.addView(web, new FrameLayout.LayoutParams(-1, -1));
         setContentView(raiz);
+        // en todas las versiones, la app se encarga de los bordes y del teclado
+        if (Build.VERSION.SDK_INT >= 30) getWindow().setDecorFitsSystemWindows(false);
+        else getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+        getWindow().setStatusBarColor(0);
+        getWindow().setNavigationBarColor(0);
         raiz.setOnApplyWindowInsetsListener((v, in) -> { bordes(v, in); return in.consumeSystemWindowInsets(); });
 
         WebSettings s = web.getSettings();
@@ -94,8 +99,16 @@ public class MainActivity extends Activity {
             v.setPadding(in.getSystemWindowInsetLeft(), in.getSystemWindowInsetTop(), in.getSystemWindowInsetRight(), in.getSystemWindowInsetBottom());
             t = in.getSystemWindowInsetBottom() > 150 * getResources().getDisplayMetrics().density;
         }
-        js("window.celuTeclado&&window.celuTeclado(" + t + ")");
+        teclado = t;
+        decirTeclado();
+        v.removeCallbacks(decir);
+        v.postDelayed(decir, 350); // por si la página no estaba lista
     }
+
+    private boolean teclado;
+    private final Runnable decir = this::decirTeclado;
+
+    private void decirTeclado() { js("window.celuTeclado&&window.celuTeclado(" + teclado + ")"); }
 
     private void js(String s) { web.evaluateJavascript(s, null); }
 
@@ -115,6 +128,11 @@ public class MainActivity extends Activity {
     /** Atrás cierra lo que esté abierto; si no hay nada, la app queda en segundo plano. */
     @Override public void onBackPressed() {
         web.evaluateJavascript("!!(window.celuAtras&&window.celuAtras())", r -> { if (!"true".equals(r)) moveTaskToBack(true); });
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        decirTeclado();
     }
 
     @Override protected void onDestroy() {

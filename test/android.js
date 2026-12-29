@@ -12,7 +12,7 @@ try{sh('pm','uninstall',PKG)}catch{}adb('install','-r',`${RAIZ}/android/salida/C
 // tocar algo de Android (no de la app) por su texto o su id
 const toca=async re=>{for(let i=0;i<12;i++){try{sh('uiautomator','dump','/sdcard/u.xml');const n=(sh('cat','/sdcard/u.xml').match(/<node [^>]*>/g)||[]).find(n=>re.test(n)),b=n&&/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(n);if(b){sh('input','tap',(+b[1]+ +b[3])/2|0,(+b[2]+ +b[4])/2|0);return true}}catch{}await w(700)}console.log('--  no encontré',String(re));return false};
 let p;const abrir=async(...a)=>{sh('am','start','-W','-n',`${PKG}/.MainActivity`,...a);if(p){await d.close().catch(()=>{});[d]=await _android.devices();d.setDefaultTimeout(20000)}p=await (await d.webView({pkg:PKG})).page();p.on('pageerror',e=>{bad++;console.log('ERR',e.stack)});if(!await espera(()=>p.evaluate(()=>!!window.ready),60000))throw new Error('la app no terminó de abrir')}; /* waitForFunction usa eval, y la app no lo deja */
-await abrir();await w(1500);foto('abre');
+sh('settings','put','global','hide_error_dialogs','1');await abrir();await w(1500);foto('abre');
 const ev=(f,a)=>p.evaluate(f,a);
 console.log(await ev(()=>navigator.userAgent),await ev(()=>[innerWidth,innerHeight,devicePixelRatio].join()));
 ok(await ev(()=>location.origin==='https://appassets.androidplatform.net'&&isSecureContext&&!!G.idb),'abre desde adentro del teléfono y guarda ahí');
@@ -37,14 +37,14 @@ await ev(()=>select([]));sh('input','keyevent','4');await w(1500);ok(!frente().i
 sh('am','start','-W','-n',`${PKG}/.MainActivity`,'-a',PKG+'.FICHA');ok(await espera(()=>ev(()=>!!ED?.ta),6000),'el atajo Ficha nueva');await w(1200);
 await w(1300);sh('input','text','hola%scorcho');await w(800);foto('escribe');
 ok(await ev(()=>/hola corcho/i.test(document.activeElement.value||'')),'se escribe con el teclado');const t=await ev(()=>({t:document.body.classList.contains('tecl'),h:innerHeight,r:ED?.ta?.closest('.it').getBoundingClientRect().toJSON()}));console.log(JSON.stringify(t));
-if(t.t)ok(t.r.bottom<=t.h+2&&t.r.top>=0,'y la ficha queda entera arriba del teclado');else console.log('--  este teléfono virtual no mostró el teclado');
+if(t.t)ok(t.r.bottom<=t.h+2&&t.r.top>=0,'y la ficha queda entera arriba del teclado');else ok(t.h>700,'sin teclado a la vista, la repisa queda');
 await ev(()=>{endEdit();select([])});sh('input','keyevent','111');await w(800);
 // guardar una copia
 await ev(()=>{window.copia=saveCopy()});ok(await espera(()=>/documentsui/.test(frente()),15000),'guardar una copia pregunta dónde');await w(1500);foto('guardar');
 await toca(/text="save"/i);ok(await ev(()=>copia)===true,'y la guarda');
 const zip=sh('ls','-l','/sdcard/Download/');console.log(zip.trim());ok(/\.zip/.test(zip),'el archivo está en Descargas');
 // cámara y galería
-await ev(()=>{document.addEventListener('click',()=>sacarFoto(middle()),{once:true})});sh('input','tap','500','900');const cam=await espera(()=>/camera/i.test(frente()),10000);ok(cam,'Foto abre la cámara');await w(1500);foto('camara');console.log(frente());sh('am','start','-W','-n',`${PKG}/.MainActivity`);sh('input','keyevent','4');await w(1500);
+await ev(()=>{endEdit();select([])});await w(1500);[x,y]=await punto('.gru[data-g=poner] .abre');sh('input','tap',x,y);await w(900);foto('bandeja');[x,y]=await punto('.ob[data-o=f]');sh('input','tap',x,y);await w(900);foto('menu');await toca(/Sacar una foto/);const cam=await espera(()=>/camera/i.test(frente()),10000);ok(cam,'Foto abre la cámara');await w(1500);foto('camara');console.log(frente());sh('am','start','-W','-n',`${PKG}/.MainActivity`);sh('input','keyevent','4');await w(1500);
 // girar no reinicia nada
 sh('settings','put','system','accelerometer_rotation','0');const m=await ev(()=>window.marca=Math.random());sh('settings','put','system','user_rotation','1');await w(2500);ok(await ev(()=>window.marca)===m&&await ev(()=>innerWidth>innerHeight),'girar el teléfono no reinicia la app');foto('girado');sh('settings','put','system','user_rotation','0');await w(1500);
 // la que se instala de verdad, firmada: que abra y no se caiga
