@@ -4,6 +4,8 @@ const OUT=path.join(__dirname,'salida'),PKG='ar.benabhi.corkodex',RAIZ=path.join
 let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++},w=t=>new Promise(r=>setTimeout(r,t));
 const adb=(...a)=>execFileSync('adb',a,{encoding:'utf8',maxBuffer:1e8}),sh=(...a)=>adb('shell',...a),foto=n=>fs.writeFileSync(`${OUT}/android-${n}.png`,execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1e8}));
 const frente=()=>(sh('dumpsys','activity','activities').match(/(?:mResumedActivity|topResumedActivity|ResumedActivity)[^\n]*/)||[''])[0],espera=async(f,ms=15000)=>{for(const t=Date.now();Date.now()-t<ms;await w(300))try{if(await f())return true}catch{}return false};
+const fin=()=>{try{fs.writeFileSync(OUT+'/android-logcat.txt',adb('logcat','-d'));for(const l of adb('logcat','-d').split('\n').filter(l=>/FATAL EXCEPTION|chromium.*(Uncaught|console)|corkodex: /.test(l)).slice(-15))console.log('log',l.slice(0,300))}catch{}console.log(bad?`${bad} MAL`:'TODO OK');process.exit(bad?1:0)};
+setTimeout(()=>{bad++;console.log('ERR se colgó');try{foto('colgada');console.log(frente())}catch{}fin()},330000);
 (async()=>{
 let [d]=await _android.devices();console.log(d.model(),sh('getprop','ro.build.version.release').trim());d.setDefaultTimeout(20000);
 try{sh('pm','uninstall',PKG)}catch{}adb('install','-r',`${RAIZ}/android/salida/Corkodex-prueba.apk`);adb('logcat','-c');
@@ -46,4 +48,4 @@ await ev(()=>{document.addEventListener('click',()=>sacarFoto(middle()),{once:tr
 sh('settings','put','system','accelerometer_rotation','0');const m=await ev(()=>window.marca=Math.random());sh('settings','put','system','user_rotation','1');await w(2500);ok(await ev(()=>window.marca)===m&&await ev(()=>innerWidth>innerHeight),'girar el teléfono no reinicia la app');foto('girado');sh('settings','put','system','user_rotation','0');await w(1500);
 // la que se instala de verdad, firmada: que abra y no se caiga
 const lista=`${RAIZ}/android/listo/Corkodex.apk`;if(fs.existsSync(lista)){sh('pm','uninstall',PKG);adb('install',lista);adb('logcat','-c');sh('am','start','-W','-n',`${PKG}/.MainActivity`);await w(7000);foto('firmada');ok(frente().includes(PKG)&&!/FATAL EXCEPTION|Uncaught/.test(adb('logcat','-d')),'la APK firmada abre')}
-})().catch(e=>{bad++;console.log('ERR',e.stack);try{foto('error');console.log(frente())}catch{}}).finally(()=>{fs.writeFileSync(OUT+'/android-logcat.txt',adb('logcat','-d'));console.log(bad?`${bad} MAL`:'TODO OK');process.exit(bad?1:0)});
+})().catch(e=>{bad++;console.log('ERR',e.stack);try{foto('error');console.log(frente())}catch{}}).finally(fin);
