@@ -79,6 +79,8 @@ const SON = {
   papel:(c, t) => { roce(c, t, 1900, 4200, .8, .07, .16); roce(c, t + .11, 3800, 2100, .9, .05, .15, .2); },
   cajon:(c, t) => { roce(c, t, 260, 420, 1.1, .2, .3, .5); golpe(c, t + .28, 125, .17, .12); roce(c, t + .28, 700, 400, 1, .06, .05, .05); },
   bollo:(c, t) => { for (let i = 0; i < 6; i++) roce(c, t + i * .034 + Math.random() * .015, 1500 + Math.random() * 2600, 1200 + Math.random() * 1500, 1.6, .05 + Math.random() * .06, .03 + Math.random() * .03, .1); golpe(c, t + .62, 170, .06, .06); },
+  /* la papelera se da vuelta: los bollos caen de a varios y al final un golpecito del tejido de alambre */
+  vacia:(c, t) => { for (let i = 0; i < 13; i++){ const d = i * .045 + Math.random() * .03; roce(c, t + d, 1200 + Math.random() * 2600, 900 + Math.random() * 1400, 1.4, .05 + Math.random() * .05, .04 + Math.random() * .04, .15); if (i % 3 === 1) golpe(c, t + d + .02, 150 + Math.random() * 60, .05, .06); } golpe(c, t + .7, 620, .035, .09); golpe(c, t + .78, 540, .02, .07); },
   casete:(c, t) => { for (const [d, f, v] of [[.5, 520, .13], [.56, 760, .07], [.61, 430, .05]]){ golpe(c, t + d, f, v, .05); roce(c, t + d, 2400, 1300, 1.4, v * .6, .025, .05); } },
   sello:(c, t) => { golpe(c, t + .1, 130, .26, .11); roce(c, t + .1, 1100, 500, 1, .1, .05, .05); roce(c, t + .22, 1500, 2300, 1.5, .02, .07, .3); },
   /* la máquina: el tipo contra el papel y, atrás, la palanca; cada tecla un poco distinta */

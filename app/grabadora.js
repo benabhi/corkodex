@@ -29,6 +29,29 @@ function marcha(o, e = EL.get(o.id)?.el){
 }
 const refrescar = () => { if (CINTA.id === GRABADORA) return pintarOir(); const o = S.get(CINTA.id); if (!o) return; if (!placed(o)) return callar(); marcha(o); };
 function callar(){ const id = CINTA.id, o = S.get(id); cintaQ++; CINTA.pasa = false; CINTA.a.pause(); CINTA.id = ''; CINTA.a.removeAttribute('src'); if (id === GRABADORA) pintarOir(); else if (o && placed(o)) marcha(o); }
+/* Volumen parejo: al escuchar, cada parte suena más o menos igual de fuerte, y a lo grabado se le achican las subidas y bajadas.
+   Es solo al escuchar: el archivo guardado queda como se grabó. Se mide el primer mega, para no trabar con cintas largas. */
+const FUERTE = new Map(), IGUAL = -20; let FILTRO = null;
+function fuerza(x, hz){
+  const n = Math.max(1, Math.round(hz / 10)), l = []; for (let i = 0; i + n <= x.length; i += n){ let t = 0; for (let j = i; j < i + n; j++) t += x[j] * x[j]; if (t / n > 1e-6) l.push(t / n); }
+  if (!l.length) return 0; const m = l => l.reduce((a, b) => a + b, 0) / l.length, piso = m(l) / 10; return 10 * Math.log10(m(l.filter(v => v >= piso))); /* los silencios no cuentan */
+}
+const medirParte = p => { const k = p.id || p.b; if (!FUERTE.has(k)) FUERTE.set(k, (async () => { try{
+  const b = p.b || await getBlob(p.id), oir = async b => new OfflineAudioContext(1, 1, 16000).decodeAudioData(await b.arrayBuffer()); if (!b) return 1;
+  const a = await oir(b.slice(0, 1048576)).catch(e => { if (b.size <= 1048576 || b.size > 8 * 1048576) throw e; return oir(b); }), f = fuerza(a.getChannelData(0), a.sampleRate); return f ? Math.min(16, Math.max(.25, 10 ** ((IGUAL - f) / 20))) : 1;
+}catch(e){ return 1; } })()); return FUERTE.get(k); };
+/* la página para mostrar, abierta como archivo, no deja pasar el audio por acá: ahí suena tal cual */
+function filtro(){
+  if (FILTRO || location.protocol === 'file:') return FILTRO; try{
+    const cx = new AudioContext(), g = cx.createGain(), c = cx.createDynamicsCompressor(), t = cx.createDynamicsCompressor(), s = cx.createGain(), pone = (n, o) => { for (const k in o) n[k].value = o[k]; };
+    pone(t, {threshold:-6, knee:0, ratio:20, attack:.002, release:.12}); s.gain.value = .8; cx.createMediaElementSource(CINTA.a).connect(g); g.connect(c); c.connect(t); t.connect(s); s.connect(cx.destination); return FILTRO = {cx, g, c, pone, sal:s};
+  }catch(e){ console.warn(e); return null; }
+}
+async function emparejar(q){
+  const F = filtro(), p = CINTA.l[CINTA.i]; if (!F || !p) return; if (F.cx.state !== 'running') F.cx.resume().catch(() => {});
+  const voz = CINTA.id === GRABADORA || /^Grabación \d/.test(S.get(CINTA.id)?.file.name || ''); F.pone(F.c, voz ? {threshold:-42, knee:6, ratio:3, attack:.01, release:.3} : {threshold:0, knee:0, ratio:1, attack:.01, release:.3});
+  const m = medirParte(p).then(v => { if (q === cintaQ) F.g.gain.setTargetAtTime(v * (voz ? .55 : 1), F.cx.currentTime, .015); }); await Promise.race([m, new Promise(r => setTimeout(r, 500))]); if (CINTA.l[CINTA.i + 1]) medirParte(CINTA.l[CINTA.i + 1]);
+}
 /* l: las partes, cada una con su archivo guardado (id) o recién grabado (b); donde: de 0 a 1 en toda la cinta */
 async function tocar(id, l, donde){
   if (REC) return say('Primero soltá el botón de grabar'); const total = suma(l);
@@ -37,9 +60,9 @@ async function tocar(id, l, donde){
 }
 async function parte(i, t){
   const q = ++cintaQ, a = CINTA.a; if (i !== CINTA.i){ const p = CINTA.l[i]; CINTA.pasa = true; const u = p.b ? p.u ||= URL.createObjectURL(p.b) : await blobUrl(p.id).catch(() => ''); if (q !== cintaQ) return; CINTA.pasa = false; if (!u){ callar(); return say('No encontré el audio'); } CINTA.i = i; a.src = u; }
-  if (t || a.currentTime) a.currentTime = t; await arranca();
+  await emparejar(q); if (q !== cintaQ) return; if (t || a.currentTime) a.currentTime = t; await arranca();
 }
-async function arranca(){ cineFin(); try{ await CINTA.a.play(); }catch(e){ if (e.name !== 'AbortError'){ callar(); say('Este audio no se puede escuchar en este navegador'); } } }
+async function arranca(){ cineFin(); if (FILTRO && FILTRO.cx.state !== 'running') FILTRO.cx.resume().catch(() => {}); try{ await CINTA.a.play(); }catch(e){ if (e.name !== 'AbortError'){ callar(); say('Este audio no se puede escuchar en este navegador'); } } }
 const escuchar = (id, donde) => tocar(id, piezas(S.get(id)), donde);
 for (const k of ['play', 'pause', 'timeupdate', 'loadedmetadata']) CINTA.a.addEventListener(k, refrescar);
 CINTA.a.addEventListener('ended', () => CINTA.i + 1 < CINTA.l.length ? parte(CINTA.i + 1, 0) : callar());
@@ -82,15 +105,17 @@ async function apretar(){
   if (aprieta) return; aprieta = true; clearTimeout(MIC?.ocio); if (REC){ clearTimeout(REC.cola); REC.cola = 0; return; } if (van() >= LARGO){ aprieta = false; return say('El casete está lleno: son 30 minutos. Sacalo para empezar otro'); }
   callar(); const nuevo = !MIC; if (nuevo && !await abrirMic()){ aprieta = false; return; } if (!aprieta){ if (nuevo && MIC?.pidio) say('Listo. Ahora mantené apretado y hablá'); return ocio(); } empezar();
 }
+/* sin aclarar nada, el sistema trata al micrófono como en una llamada: sube y baja el volumen solo y corta para que no haya eco */
+const MICRO = {echoCancellation:false, autoGainControl:false, noiseSuppression:true, channelCount:1};
 function abrirMic(){ return abriendo ||= (async () => {
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){ say('Acá no se puede grabar, pero sí subir un audio'); return false; } let st; const t0 = performance.now();
-  try{ st = await navigator.mediaDevices.getUserMedia({audio:true}); }catch(e){ say(e.name === 'NotFoundError' ? 'No encontré un micrófono' : e.name === 'NotAllowedError' ? 'Falta darle permiso al micrófono' : 'No pude usar el micrófono'); return false; }
+  try{ st = await navigator.mediaDevices.getUserMedia({audio:MICRO}); }catch(e){ say(e.name === 'NotFoundError' ? 'No encontré un micrófono' : e.name === 'NotAllowedError' ? 'Falta darle permiso al micrófono' : 'No pude usar el micrófono'); return false; }
   const m = MIC = {st, r:null, ch:[], s:0, ni:Array(30).fill(0), pidio:performance.now() - t0 > 700}; st.getTracks().forEach(t => t.onended = () => { if (MIC === m){ sueltaHabla(true); cerrarMic(); } });
   try{ m.cx = new AudioContext(); m.an = m.cx.createAnalyser(); m.an.fftSize = 512; m.cx.createMediaStreamSource(st).connect(m.an); m.bu = new Uint8Array(512); }catch(e){ console.warn(e); } if (GRAB.hidden){ cerrarMic(); return false; } return true;
 })().finally(() => abriendo = null); }
 function empezar(){
   const m = MIC; if (!m) return; try{
-    if (m.r) m.r.resume(); else { const t = TIPOS.find(t => MediaRecorder.isTypeSupported(t)), r = m.r = new MediaRecorder(m.st, {...(t && {mimeType:t}), audioBitsPerSecond:64000}); m.type = (r.mimeType || t || 'audio/webm').split(';')[0]; r.ondataavailable = e => { if (e.data.size) m.ch.push(e.data); m.llega?.(); }; r.onerror = () => { sueltaHabla(true); cerrarMic(); }; r.start(1000); }
+    if (m.r) m.r.resume(); else { const t = TIPOS.find(t => MediaRecorder.isTypeSupported(t)), r = m.r = new MediaRecorder(m.st, {...(t && {mimeType:t}), audioBitsPerSecond:96000}); m.type = (r.mimeType || t || 'audio/webm').split(';')[0]; r.ondataavailable = e => { if (e.data.size) m.ch.push(e.data); m.llega?.(); }; r.onerror = () => { sueltaHabla(true); cerrarMic(); }; r.start(1000); }
   }catch(e){ console.warn(e); m.r = null; cerrarMic(); return say('No pude empezar a grabar'); }
   $('#toast').hidden = true; TAPE ||= {de:'', viejas:[], l:[]}; REC = {t0:performance.now(), iv:setInterval(nivel, 90), g:performance.now()}; navigator.vibrate?.(18); const g = REC; enCelu()?.prendida(true); navigator.wakeLock?.request('screen').then(w => REC === g ? g.wl = w : w.release()).catch(() => {}); pintarGrab();
 }
@@ -112,7 +137,7 @@ async function cerrarMic(){
 }
 function nivel(){
   const g = REC, m = MIC; if (!g || !m) return; if (van() >= LARGO){ sueltaHabla(true); return; } if (performance.now() - g.g > 20000){ g.g = performance.now(); MIC.s += (g.g - g.t0) / 1000; g.t0 = g.g; guardarTape(); }
-  if (m.an){ m.an.getByteTimeDomainData(m.bu); let n = 0; for (const v of m.bu) n = Math.max(n, Math.abs(v - 128)); m.ni.push(Math.min(1, n / 70)); m.ni.shift(); }
+  if (m.an){ m.an.getByteTimeDomainData(m.bu); let n = 0; for (const v of m.bu) n = Math.max(n, Math.abs(v - 128)); m.ni.push(Math.min(1, Math.sqrt(n / 90))); m.ni.shift(); }
   const h = GRAB.querySelector('[role=timer]'); if (h){ h.textContent = reloj(van()); GRAB.querySelectorAll('.ond i').forEach((e, i) => e.style.height = 8 + m.ni[i] * 92 + '%'); }
 }
 /* lo que hay en la grabadora se guarda aparte del corcho: si la app se cierra, el casete sigue ahí */
@@ -131,7 +156,9 @@ async function seguirGrabando(id){
 function devolver(){ const id = TAPE?.de; TAPE = null; guardarTape(); pintarGrab(); hueco_(); if (id && placed(S.get(id))){ suena('chinche'); mecer([id]); } }
 async function borrarLoNuevo(){
   if (REC || !TAPE) return; if (CINTA.id === GRABADORA) callar(); if (!nuevas().length){ devolver(); return abrirGrab(false); }
-  if (!await confirm_(TAPE.de ? 'Borrar lo nuevo' : 'Borrar lo grabado', TAPE.de ? 'Se borra lo que grabaste desde que lo pusiste en la grabadora. Lo de antes queda como estaba.' : 'Se borra todo lo que grabaste en este casete. No se puede deshacer.', [['Cancelar', ''], ['Borrar', 'si', 1]])) return; await cerrarMic(); devolver(); abrirGrab(false);
+  if (!await confirm_(TAPE.de ? 'Borrar lo nuevo' : 'Borrar lo grabado', TAPE.de ? 'Se borra lo que grabaste desde que lo pusiste en la grabadora. Lo de antes queda como estaba.' : 'Se borra todo lo que grabaste en este casete. No se puede deshacer.', [['Cancelar', ''], ['Borrar', 'si', 1]])) return; await cerrarMic();
+  /* la grabadora queda abierta para empezar de nuevo; si adentro había un casete del corcho, sigue puesto */
+  if (TAPE.de) TAPE.l = []; else TAPE = null; guardarTape(); pintarGrab();
 }
 let sacando = false;
 async function sacarCasete(){

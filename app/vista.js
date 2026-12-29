@@ -229,9 +229,11 @@ function corcho(){
   else { const a = V.s / CO.s, r = u / CO.u, [cx, cy] = foco || [innerWidth / 2, innerHeight / 2]; CO.x = V.x + a * (cx - CO.vx) + (CO.x - cx) * r; CO.y = V.y + a * (cy - CO.vy) + (CO.y - cy) * r; CO.u = u; }
   foco = null; CO.s = V.s; CO.vx = V.x; CO.vy = V.y; const t = 400 * u, m = v => ((v % t) + t) % t - t; fondo.style.transform = `translate(${m(CO.x)}px,${m(CO.y)}px) scale(${u})`;
 }
+/* al terminar de moverse, los textos de los casetes se vuelven a pintar: que nunca quede uno a medio dibujar */
+const repinta = () => { for (const {el} of EL.values()) if (el.classList.contains('casete')) el.classList.toggle('tac'); };
 function view(force){
   W.style.transform = `translate(${V.x}px,${V.y}px) scale(${V.s})`; corcho(); if (force || !raf || V.s === seen?.s) steps(); else if (V.s < .5 !== mesa.classList.contains('far') || V.s < LEJOS !== mesa.classList.contains('lejos') || V.s < MUY !== mesa.classList.contains('muylejos')) steps();
-  if (force || stale()) sync(); W.style.willChange = fondo.style.willChange = 'transform'; clearTimeout(calm); calm = setTimeout(() => { steps(); sync(); W.style.willChange = fondo.style.willChange = 'auto'; store('vista', V); window.onView?.(); }, 160); miniSoon(); window.onView?.();
+  if (force || stale()) sync(); W.style.willChange = fondo.style.willChange = 'transform'; clearTimeout(calm); calm = setTimeout(() => { steps(); sync(); repinta(); W.style.willChange = fondo.style.willChange = 'auto'; store('vista', V); window.onView?.(); }, 160); miniSoon(); window.onView?.();
 }
 let raf = 0; const viewSoon = () => { raf ||= requestAnimationFrame(() => { view(); raf = 0; }); };
 function zoomAt(cx, cy, k){ const s = Math.max(SMIN, Math.min(SMAX, V.s * k)), [x, y] = toWorld(cx, cy); V.s = s; V.x = cx - x * s; V.y = cy - y * s; foco = [cx, cy]; viewSoon(); }

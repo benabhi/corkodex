@@ -23,7 +23,7 @@ Hay una sola pantalla: el corcho, y podés tener los que quieras, uno abierto a 
 - **Clips, cartones y cordeles** para juntar, agrupar y poner en orden. Para grupos grandes, un **recuadro de hilo** entre cuatro chinches, con cartones adentro.
 - **Notas adhesivas, fotos y PDF.** En las fotos se escribe en el marco, se recorta tirando de los bordes, sin perder el original, y se clavan chinches en un punto de la imagen. Cada chinche puede tener su nombre en un papelito, y se mueve desde su menú.
 - **Videos.** Tienen su botón en la repisa: se eligen o se arrastran, y en el celular se filman con la cámara. Quedan clavados como un pedazo de película y se miran ahí mismo, o en grande desde su menú. Conviene que sean cortos.
-- **Casetes.** En la grabadora mantenés apretado el botón para grabar y lo soltás para parar, las veces que quieras. El casete queda adentro, aunque cierres la app, hasta que lo sacás y se clava en el corcho. Uno ya clavado se puede volver a poner para seguir. También podés subir un audio. Se le escribe la etiqueta y se escucha ahí mismo. Con una chinche cuelga torcido; con dos queda derecho.
+- **Casetes.** En la grabadora mantenés apretado el botón para grabar y lo soltás para parar, las veces que quieras. El casete queda adentro, aunque cierres la app, hasta que lo sacás y se clava en el corcho. Uno ya clavado se puede volver a poner para seguir. Al escucharlos, todos suenan a un volumen parecido, sin tocar lo grabado. También podés subir un audio. Se le escribe la etiqueta y se escucha ahí mismo. Con una chinche cuelga torcido; con dos queda derecho.
 - **Mapa** abajo a la izquierda, con la cantidad de fichas, fotos, documentos y casetes.
 - **Resaltar y dar formato.** Elegí un texto y aparece una barrita: negrita, cursiva, subrayado, cuatro resaltadores y un comentario que se lee al pasar el mouse.
 - **Leer PDF** con zoom, resaltar, comentar y hacer una ficha con lo que elegiste, unida al documento.
@@ -31,7 +31,7 @@ Hay una sola pantalla: el corcho, y podés tener los que quieras, uno abierto a 
 - **Block de notas** (`A`) para lo que todavía no es una ficha. Lo que elijas ahí se hace ficha con un botón.
 - **Papelera** en la repisa: arrastrás algo hasta ahí y se hace un bollo (los casetes caen enteros). Con un clic ves lo que tiraste y lo recuperás.
 - **Peso y sonidos**: lo que cuelga se balancea al soltarlo, la ficha gira para mostrar el dorso y, si prendés los sonidos en el menú, escribir suena a máquina o a lápiz.
-- **Duplicar** (`Ctrl D`) fichas, notas, fotos o documentos, de a uno o varios juntos. También está en su menú. La copia queda suelta: cambiar una no cambia la otra.
+- **Duplicar** (`Ctrl D`) fichas, notas, fotos o documentos, de a uno o varios juntos. También está en su menú. La copia queda suelta: cambiar una no cambia la otra. Un cartón, un recuadro de hilo o un cordel se copia con todo lo que tiene adentro, para probar cosas sin tocar el original.
 - **Bloquear** una cosa, un cartón con todo lo de adentro o el corcho entero, para leer sin mover nada.
 - **Lupa** (`L`): se pasa por el corcho para leer de lejos, sin mover el zoom. Al soltarla vuelve a la repisa; con un toque queda en la mano. En el celular la llevás con el dedo, y afuera de ella el corcho se mueve y se acerca como siempre; un toque afuera la devuelve.
 - **Cinta de papel** para poner un título corto donde haga falta: es una nota que pasás a cinta desde su menú.
@@ -94,6 +94,7 @@ Es opcional. En el menú del logo, adentro de **Este corcho**, **Sincronizar con
 | | |
 |---|---|
 | Doble clic | Ficha nueva ahí mismo |
+| Doble clic en una ficha o un casete | Centrarlo y acercarse |
 | Arrastrar la chinche | Atar un hilo |
 | Rueda | Acercar y alejar |
 | Mayús y arrastrar en el corcho | Elegir varias cosas |
@@ -128,6 +129,9 @@ npm i --no-save playwright && npx playwright install chromium
 node test/corcho.js                # probar todo
 node test/hilos.js                 # recuadros, nudos, PDF y papelera
 node test/grabadora.js             # seguir un casete, cerrar con uno adentro, copias
+node test/volumen.js               # volumen parejo en los casetes
+node test/doble.js                 # doble clic que centra y acerca
+node test/duplicar.js              # copiar un cartón con todo lo que lleva
 node test/celular.js               # celular, tablet, grabadora y casetes, con toques
 android/armar.sh prueba            # armar la app de Android, con ANDROID_HOME apuntando al SDK
 node test/varias.js                # elegir varias y deshacer, con el dedo
