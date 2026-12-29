@@ -6,7 +6,7 @@ const aData = async b => (await new Promise((ok, no) => { const r = new FileRead
 async function armarHtml(say){
   const baja = async u => { const r = await fetch(u); if (!r.ok) throw new Error('falta ' + u); return r; }, datos = async u => { const b = await (await baja(u)).blob(), t = {webp:'image/webp', png:'image/png', woff2:'font/woff2'}[u.split('.').pop()]; return (await aData(b)).replace(/^data:[^,]*,/, `data:${t};base64,`); };
   const cambiar = async (t, re) => { const l = [...new Set(t.match(re) || [])], d = await Promise.all(l.map(datos)); return t.replace(re, u => d[l.indexOf(u)]); }, seguro = t => t.replace(/<\/(script|style)/gi, '<\\/$1');
-  /* va lo que está a la vista y en los ficheros; el block de notas y la papelera, no */
+  /* va lo que está a la vista y en el fichero; el block de notas y la papelera, no */
   const usa = new Set([...S.values()].filter(o => o.k === 'c' && !o.del).flatMap(o => o.mk || []).map(m => m.v)), items = [...S.values()].filter(o => 'pcbngflts'.includes(o.k) && !o.del || o.k === 'e' && usa.has('@' + o.id)), adh = items.some(o => o.k === 'c' && o.mk?.some(m => m.k === 'j')), pdf = items.some(o => o.k === 'f' && o.file.type.endsWith('pdf'));
   const doc = new DOMParser().parseFromString(await (await baja('index.html')).text(), 'text/html'), js = [...doc.querySelectorAll('script[src]')].map(s => s.getAttribute('src')).filter(s => /^[\w-]+\.js$/.test(s)); doc.querySelectorAll('script,link,meta').forEach(e => e.remove()); doc.querySelectorAll('#tacho img,#grab img').forEach(e => e.removeAttribute('src'));
   const css = await cambiar(await (await baja('app.css')).text(), /(?:img|fonts)\/[\w-]+\.(?:webp|png|woff2)/g), cuerpo = await cambiar(doc.body.innerHTML, /img\/[\w-]+\.(?:webp|png)/g), partes = [];
@@ -18,7 +18,7 @@ async function armarHtml(say){
   partes.push('</body></html>'); return {blob:new Blob(partes, {type:'text/html'}), lost};
 }
 async function guardarMuestra(){
-  endEdit(); if (!await confirm_('Guardar para mostrar', 'Arma un archivo que se abre en cualquier navegador, sin instalar nada. Quien lo reciba puede recorrer el corcho, pero no cambiarlo.</p><p>Van también las fichas guardadas en los ficheros. No van el block de notas ni la papelera.', [['Cancelar', ''], ['Guardar', 'si', 1]])) return;
+  endEdit(); if (!await confirm_('Guardar para mostrar', 'Arma un archivo que se abre en cualquier navegador, sin instalar nada. Quien lo reciba puede recorrer el corcho, pero no cambiarlo.</p><p>Van también las fichas guardadas en el fichero. No van el block de notas ni la papelera.', [['Cancelar', ''], ['Guardar', 'si', 1]])) return;
   say('Armando el archivo…', '', null, 6e5); try{ const r = await armarHtml(t => say(t, '', null, 6e5)), mb = r.blob.size / 1048576, ok = await saveAs(r.blob, `${proj().name.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'corcho'}.html`); say(!ok ? 'No se guardó el archivo' : r.lost ? `Archivo guardado, pero faltan ${r.lost} cosas que no pude leer` : `Archivo guardado: ${mb < 10 ? mb.toFixed(1).replace('.', ',') : Math.round(mb)} MB`); }catch(e){ console.warn(e); say('No pude armar el archivo'); }
 }
 

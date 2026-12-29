@@ -10,18 +10,20 @@ setTimeout(()=>{bad++;console.log('ERR se colgó');try{foto('colgada');console.l
 let [d]=await _android.devices();console.log(d.model(),sh('getprop','ro.build.version.release').trim());d.setDefaultTimeout(20000);
 try{sh('pm','uninstall',PKG)}catch{}adb('install','-r',`${RAIZ}/android/salida/Corkodex-prueba.apk`);adb('logcat','-c');
 // tocar algo de Android (no de la app) por su texto o su id
-const toca=async re=>{for(let i=0;i<12;i++){try{sh('uiautomator','dump','/sdcard/u.xml');const n=(sh('cat','/sdcard/u.xml').match(/<node [^>]*>/g)||[]).find(n=>re.test(n)),b=n&&/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(n);if(b){sh('input','tap',(+b[1]+ +b[3])/2|0,(+b[2]+ +b[4])/2|0);return true}}catch{}await w(700)}console.log('--  no encontré',String(re));return false};
+/* a veces el teléfono de mentira no llega a decir qué hay en pantalla: se le pregunta de nuevo */
+const mira=()=>{for(let i=0;;i++)try{sh('uiautomator','dump','/sdcard/u.xml');return true}catch(e){if(i>3)throw e;execFileSync('sleep',['2'])}};
+const toca=async re=>{for(let i=0;i<12;i++){try{mira();const n=(sh('cat','/sdcard/u.xml').match(/<node [^>]*>/g)||[]).find(n=>re.test(n)),b=n&&/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(n);if(b){sh('input','tap',(+b[1]+ +b[3])/2|0,(+b[2]+ +b[4])/2|0);return true}}catch{}await w(700)}console.log('--  no encontré',String(re));return false};
 let p;let vez=0;const abrir=async(...a)=>{vez++;sh('am','start','-W','-n',`${PKG}/.MainActivity`,...a);if(p){await d.close().catch(()=>{});[d]=await _android.devices();d.setDefaultTimeout(20000)}p=await (await d.webView({pkg:PKG})).page();p.on('pageerror',e=>{bad++;console.log('ERR',e.stack)});const lista=()=>Promise.race([p.evaluate(()=>!!window.ready),w(4000)]);/* si se enganchó antes de que la página cargara, engancha de nuevo */if(!await espera(lista,20000)){if(vez>2)throw new Error('la app no terminó de abrir');console.log('--  vuelvo a engancharme');return abrir()}}; /* waitForFunction usa eval, y la app no lo deja */
 sh('settings','put','global','hide_error_dialogs','1');await abrir();await w(1500);
 // el teléfono virtual a veces arranca tan cargado que Android avisa que OTRA app no responde, y ese cartel se come los toques. Si la que no responde es Corkodex, está mal
-for(let i=0;i<4;i++){sh('uiautomator','dump','/sdcard/u.xml');const c=/text="([^"]*(?:isn.t responding|isn&#39;t responding|keeps stopping)[^"]*)"/.exec(sh('cat','/sdcard/u.xml'));if(!c)break;console.log('--  cartel de Android:',c[1]);if(/corkodex/i.test(c[1]))ok(false,'Corkodex responde');await toca(/aerr_wait|aerr_close/);await w(2500)}
+for(let i=0;i<4;i++){mira();const c=/text="([^"]*(?:isn.t responding|isn&#39;t responding|keeps stopping)[^"]*)"/.exec(sh('cat','/sdcard/u.xml'));if(!c)break;console.log('--  cartel de Android:',c[1]);if(/corkodex/i.test(c[1]))ok(false,'Corkodex responde');await toca(/aerr_wait|aerr_close/);await w(2500)}
 foto('abre');
 const ev=(f,a)=>p.evaluate(f,a);
 console.log(await ev(()=>navigator.userAgent),await ev(()=>[innerWidth,innerHeight,devicePixelRatio].join()));
 ok(await ev(()=>location.origin==='https://appassets.androidplatform.net'&&isSecureContext&&!!G.idb),'abre desde adentro del teléfono y guarda ahí');
 ok(await ev(()=>document.fonts.check('16px "Zilla Slab"')&&[...document.images].every(i=>!i.complete||i.naturalWidth)),'letras e imágenes en su lugar');
 // tocar de verdad: del punto de la página al punto de la pantalla
-const marco=await ev(()=>devicePixelRatio),punto=async s=>{const r=await p.locator(s).first().boundingBox(),v=/Rect\((\d+), (\d+) - /.exec(sh('dumpsys','activity','top').match(/WebView[^\n]*/)?.[0]||''),b=sh('uiautomator','dump','/sdcard/u.xml')&&sh('cat','/sdcard/u.xml').match(/class="android\.webkit\.WebView"[^>]*bounds="\[(\d+),(\d+)\]/)||[0,0,0];return [Math.round(+b[1]+(r.x+r.width/2)*marco),Math.round(+b[2]+(r.y+r.height/2)*marco)]};
+const marco=await ev(()=>devicePixelRatio),punto=async s=>{const r=await p.locator(s).first().boundingBox(),v=/Rect\((\d+), (\d+) - /.exec(sh('dumpsys','activity','top').match(/WebView[^\n]*/)?.[0]||''),b=mira()&&sh('cat','/sdcard/u.xml').match(/class="android\.webkit\.WebView"[^>]*bounds="\[(\d+),(\d+)\]/)||[0,0,0];return [Math.round(+b[1]+(r.x+r.width/2)*marco),Math.round(+b[2]+(r.y+r.height/2)*marco)]};
 // grabar: la primera vez Android pide permiso
 await ev(()=>abrirGrab(true));await w(600);let [x,y]=await punto('#grab .habla');sh('input','swipe',x,y,x,y,'900');
 ok(await espera(()=>/ermission/.test(frente()),8000),'la primera vez, Android pregunta por el micrófono');foto('permiso');

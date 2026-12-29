@@ -27,7 +27,7 @@ const nube = (() => {
     api:window.NUBE_API,
     async load(){ await abrir(); const rec = new Map(); for (const o of S.values()){ rec.set(key(o), o); KS.set(o.id, o.k); } const [k, v] = await Promise.all([tx('base', 'readonly', s => s.getAllKeys()), tx('base', 'readonly', s => s.getAll())]); return {rec, base:new Map(k.map((x, i) => [x, v[i]])), meta:await tx('meta', 'readonly', s => s.get('meta')), files:enUso().filter(id => !FS.get(id)?.up)}; },
     async save({rec, base, meta, clearBase}){
-      if (rec?.length){ const l = rec.map(([k, o]) => { const id = k.slice(k.indexOf(':') + 1); return [id, o && okId(o.id) && OKK[o.k] ? fixItem(clean(o)) : null]; }); for (const [id, o] of l){ if (o){ S.set(id, o); KS.set(id, o.k); } else S.delete(id); } if (G.idb) await idbTx('doc', 'readwrite', d => { for (const [id, o] of l) o ? d.put(o, id) : d.delete(id); }); }
+      if (rec?.length){ const l = rec.map(([k, o]) => { const id = k.slice(k.indexOf(':') + 1); return [id, o && okId(o.id) && OKK[o.k] ? fixItem(clean(o)) : null]; }); for (const [id, o] of l){ if (o){ S.set(id, o); KS.set(id, o.k); } else S.delete(id); } if (G.idb) await idbTx('doc', 'readwrite', d => { for (const [id, o] of l) o ? d.put(o, id) : d.delete(id); }); /* otro equipo con una versión vieja puede mandar ficheros de más */ if (l.some(([, o]) => o && (o.k === 'b' && o.id !== GEN && !o.del || (o.k === 's' || o.k === 'c' && !o.on) && o.box !== GEN))) setTimeout(() => unFichero() && window.repaint?.(), 400); }
       if (base || meta || clearBase) await tx(['base', 'meta'], 'readwrite', (b, m) => { if (clearBase) b.clear(); for (const [k, o] of base || []) o ? b.put(o, k) : b.delete(k); if (meta) m.put({...meta}, 'meta'); });
     },
     fileIds:async () => enUso(),

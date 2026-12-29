@@ -1,4 +1,4 @@
-/* Todo con el teclado: recorrer el corcho y los ficheros, mover lo elegido y abrir su menú. También lo que dice un lector de pantalla. */
+/* Todo con el teclado: recorrer el corcho y el fichero, mover lo elegido y abrir su menú. También lo que dice un lector de pantalla. */
 'use strict';
 const VOZ = mk('voz'); VOZ.setAttribute('role', 'status'); document.body.append(VOZ);
 const decir = t => { VOZ.textContent = ''; setTimeout(() => VOZ.textContent = t, 30); };

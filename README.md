@@ -1,6 +1,6 @@
 <p align="center"><img src="app/img/icono.png" width="112" alt="Ícono de Corkodex"></p>
 <h1 align="center">Corkodex</h1>
-<p align="center">Una pizarra de corcho infinita para pensar con fichas de papel, hilos, chinches y ficheros.<br>Simple, analógica y sin distracciones.</p>
+<p align="center">Una pizarra de corcho infinita para pensar con fichas de papel, hilos, chinches y un fichero.<br>Simple, analógica y sin distracciones.</p>
 
 ![El corcho](docs/corcho.jpg)
 
@@ -32,7 +32,7 @@ Hay una sola pantalla: el corcho. Todo pasa ahí, sin vistas ni pestañas. Los l
 - **Peso y sonidos**: lo que cuelga se balancea al soltarlo, la ficha gira para mostrar el dorso y, si prendés los sonidos en el menú, escribir suena a máquina o a lápiz.
 - **Duplicar** una ficha, una nota, una foto o un documento, desde su menú. La copia queda suelta: cambiar una no cambia la otra.
 - **Bloquear** una cosa, un cartón con todo lo de adentro o el corcho entero, para leer sin mover nada.
-- **Lupa** (`L`): se pasa por el corcho para leer de lejos, sin mover el zoom. Al soltarla vuelve a la repisa.
+- **Lupa** (`L`): se pasa por el corcho para leer de lejos, sin mover el zoom. Al soltarla vuelve a la repisa; con un toque queda en la mano, y en el celular se la lleva deslizando el dedo por cualquier parte.
 - **Cinta de papel** para poner un título corto donde haga falta: es una nota que pasás a cinta desde su menú.
 - **Marcas**: banderitas, sellos (con fechador y numerador), lápiz y adhesivos, incluidos los que sumes vos.
 
@@ -52,15 +52,15 @@ Banderitas, sellos, lápiz y más de trescientos adhesivos. Se arrastran hasta l
 
 ![La caja de marcas](docs/marcas.jpg)
 
-### Ficheros
+### El fichero
 
-Una ficha está en el corcho o guardada en un fichero, nunca en los dos lados. Arrastrala al cajón para guardarla y afuera para sacarla; al pasar el mouse se levanta para que la ojees. Adentro las ordenás arrastrándolas, y las dividís con separadores de pestaña.
+Una ficha está en el corcho o guardada en el fichero, nunca en los dos lados. Arrastrala al cajón para guardarla y afuera para sacarla; al pasar el mouse se levanta para que la ojees. Hay uno solo: adentro las ordenás arrastrándolas, y las dividís con separadores de pestaña.
 
-![Un fichero abierto sobre el corcho](docs/fichero.jpg)
+![El fichero abierto sobre el corcho](docs/fichero.jpg)
 
 ### Un solo buscador
 
-Busca en el corcho, en los ficheros, en el block, en los nombres de las chinches y adentro de los PDF. No hace falta escribir los acentos.
+Busca en el corcho, en el fichero, en el block, en los nombres de las chinches y adentro de los PDF. No hace falta escribir los acentos.
 
 ![El buscador](docs/buscador.jpg)
 
@@ -72,9 +72,9 @@ La misma página se acomoda a la pantalla. En las dos, la repisa agrupa las herr
 
 ## Tus datos
 
-Todo queda en tu equipo. **Guardar una copia** arma un solo archivo `.zip` con el corcho, sus ficheros y sus fotos, y **Abrir…** lo vuelve a cargar. También abre los respaldos de DevilCards, sin modificarlos.
+Todo queda en tu equipo. **Guardar una copia** arma un solo archivo `.zip` con el corcho, el fichero y las fotos, y **Abrir…** lo vuelve a cargar. También abre los respaldos de DevilCards, sin modificarlos.
 
-**Guardar para mostrar…** arma una página `.html` de solo lectura para pasarle a alguien. Se abre con doble clic en cualquier navegador, sin instalar nada ni tener conexión: se recorre el corcho, se abren los ficheros, se busca, se ven las fotos y los PDF y se escuchan los casetes. El block y la papelera no van.
+**Guardar para mostrar…** arma una página `.html` de solo lectura para pasarle a alguien. Se abre con doble clic en cualquier navegador, sin instalar nada ni tener conexión: se recorre el corcho, se abre el fichero, se busca, se ven las fotos y los PDF y se escuchan los casetes. El block y la papelera no van.
 
 ### El mismo corcho en la web, en Windows y en el celular
 
@@ -104,7 +104,7 @@ Es opcional. En el menú del logo, **Sincronizar con GitHub…** guarda el corch
 | `Mayús F10` | Menú de lo elegido |
 | `L` | Agarrar o dejar la lupa |
 
-Todo se puede hacer sin mouse, también adentro de un fichero abierto. La lista completa está en **Atajos**, en el menú del logo:
+Todo se puede hacer sin mouse, también adentro del fichero abierto. La lista completa está en **Atajos**, en el menú del logo:
 
 ![La ventana de atajos](docs/atajos.jpg)
 
@@ -124,6 +124,7 @@ android/armar.sh prueba            # armar la app de Android, con ANDROID_HOME a
 node test/celu.js                  # lo que cambia en Android, con un teléfono de mentira
 node test/android.js               # la APK, en un teléfono conectado con adb
 node test/teclado.js               # teclado, foco y lectores de pantalla
+node test/fichero.js               # el fichero, y lo que viene de versiones viejas
 node test/lupa.js                  # la lupa y la cinta de papel
 node test/nudos.js                 # cada hilo llega justo a su chinche
 node test/muestra.js               # la página de solo lectura

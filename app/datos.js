@@ -1,4 +1,4 @@
-/* Datos: qué hay en el corcho y en los ficheros, dónde se guarda, el archivo del proyecto y lo que se trae de DevilCards.
+/* Datos: qué hay en el corcho y en el fichero, dónde se guarda, el archivo del proyecto y lo que se trae de DevilCards.
    Cada cosa es un objeto suelto {id, k, updated, …}. k: c ficha, b fichero, n nota, g cartón, f foto/PDF/audio, l cordel, t hilo, s separador, h hoja del block, e adhesivo propio, p proyecto.
    Los objetos no se modifican: put() guarda uno nuevo, así el dibujo compara por referencia. */
 'use strict';
@@ -153,7 +153,7 @@ function fixItem(o){
 }
 
 /* ---------- DevilCards → corcho ----------
-   Cada pila, fichero y tablero pasa a ser un fichero. Lo que estaba clavado en cada pizarra queda en el corcho, una al lado de la otra,
+   Cada pila, fichero y tablero pasa a ser un separador del fichero (unFichero). Lo que estaba clavado en cada pizarra queda en el corcho, una al lado de la otra,
    sobre un cartón con su nombre. Nada se borra del respaldo: esto solo lo lee. */
 /* negrita, cursiva, subrayado y resaltados: rangos sobre el texto */
 const RESALTA = {amarillo:'#ffe24a', verde:'#8ee26b', rosa:'#ff8fc0', celeste:'#6fd3f2'};
@@ -207,7 +207,21 @@ async function loadProject(R, say){
 const keepPrev = async () => { if (G.idb && [...S.values()].some(o => o.k !== 'p' && o.k !== 'b')) await idbTx('meta', 'readwrite', m => m.put([...S.values()], 'prev')); };
 const getPrev = async () => G.idb ? await idbTx('meta', 'readonly', m => m.get('prev')) : null;
 /* lo de fábrica no se marca como cambio: así, en un equipo nuevo, no pisa lo que ya está en la cuenta */
-function seed(){ if (!S.has('p')) S.set('p', {id:'p', k:'p', name:'Mi corcho', updated:1}); if (!live(GEN)) S.set(GEN, {id:GEN, k:'b', name:'General', ord:-1, created:1, updated:1}); for (const o of [...S.values()]) if (o.del && now() - o.del > MES) wipe(o.id); }
+function seed(){ if (!S.has('p')) S.set('p', {id:'p', k:'p', name:'Mi corcho', updated:1}); if (!live(GEN)) S.set(GEN, {id:GEN, k:'b', name:'General', ord:-1, created:1, updated:1}); unFichero(); for (const o of [...S.values()]) if (o.del && now() - o.del > MES) wipe(o.id); }
+/* hay un solo fichero. Los que se crearon antes, o los que trae un respaldo, pasan a ser separadores con su nombre y sus fichas detrás;
+   lo que ya estaba en el principal queda adelante de todo, con su propia pestaña. Los ids salen del fichero viejo: dos equipos llegan a lo mismo */
+function unFichero(){
+  const v = o => o.sto || o.created, g = new Map(), l = [...S.values()]; for (const o of l) if (o.k === 'b' && o.id !== GEN && !o.del) g.set(o.id, []);
+  for (const o of l) if (!o.del && (o.k === 's' || o.k === 'c' && !o.on) && o.box !== GEN && S.get(o.box)?.k === 'b') (g.get(o.box) || g.set(o.box, []).get(o.box)).push(o); if (!g.size) return false;
+  const propias = l.filter(o => !o.del && (o.k === 's' || o.k === 'c' && !o.on) && !g.has(o.box)).sort((a, b) => v(a) - v(b)), nuevas = [], b0 = S.get(GEN);
+  for (const b of [...g.keys()].map(id => S.get(id)).sort((a, b) => a.ord - b.ord || a.created - b.created)){
+    const id = ('s-' + b.id).slice(0, 80), cs = g.get(b.id).sort((a, c) => v(a) - v(c)), s = S.get(id);
+    if (s && !s.del){ const i = propias.indexOf(s), lo = v(s), hi = propias[i + 1] ? v(propias[i + 1]) : lo + cs.length + 1; cs.forEach((o, j) => up(o.id, {box:GEN, sto:lo + (hi - lo) * (j + 1) / (cs.length + 1)})); }
+    else nuevas.push({id, k:'s', name:b.name, created:b.created || now()}, ...cs); if (!b.del) up(b.id, {del:now()});
+  }
+  if (nuevas.length){ const lo = propias.length ? v(propias[0]) : Math.max(...nuevas.map(v)) + nuevas.length + 2; nuevas.forEach((o, i) => put({...o, box:GEN, sto:lo - nuevas.length - 1 + i})); if (!S.has('s-general')) put({id:'s-general', k:'s', name:b0.name, box:GEN, sto:lo - .5, created:now()}); }
+  return true;
+}
 
 /* ---------- cuánto entra en una ficha: la letra se achica hasta un mínimo que siempre se lee ---------- */
 const MIN = 14, MAX = 20, FIT = new Map();

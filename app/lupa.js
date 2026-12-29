@@ -5,7 +5,7 @@ let LUPA = null;
 function lupaOn(X, Y, dedo, fija){
   if (LUPA) return LUPA; endEdit(); closeMenu(); if (DIB) dejarDibujo(); const D = Math.round(Math.min(330, innerWidth * .78, innerHeight * .56)), e = mk('' + (dedo ? 'dedo' : ''), '<i class="mango"></i><i class="arete"></i><div class="vidrio"><div class="lw"><div class="a"></div><div class="b"></div><div class="d"></div><svg></svg><div class="c"></div></div></div><i class="reflejo"></i>');
   e.id = 'lupa'; e.inert = true; e.setAttribute('aria-hidden', 'true'); e.style.setProperty('--d', D + 'px'); e.style.setProperty('--orden', 0); document.body.append(e); document.body.classList.add('lupa');
-  LUPA = {e, D, dedo, fija, x:X, y:Y, W:e.querySelector('.lw'), v:e.querySelector('.vidrio'), c:null, m:new Map(), l:null, raf:0}; if (fija && dedo) e.classList.add('fija'); lupaVe(); suena('papel'); return LUPA;
+  LUPA = {e, D, dedo, fija, x:X, y:Y, W:e.querySelector('.lw'), v:e.querySelector('.vidrio'), c:null, m:new Map(), l:null, raf:0, t:0}; if (fija && dedo) e.classList.add('fija'); lupaVe(); suena('papel'); return LUPA;
 }
 /* el centro del vidrio: con el mouse va en el cursor; con el dedo, arriba, para que la mano no tape */
 const lupaCentro = () => [LUPA.x, LUPA.y - (LUPA.dedo ? LUPA.D / 2 + 64 : 0)];
@@ -16,9 +16,9 @@ function lupaLista(){
 }
 function lupaPinta(){
   const L = LUPA; if (!L) return; L.raf = 0; if (L.seen !== seen || !L.l) lupaLista(); const {D} = L, [cx, cy] = lupaCentro(), z = Math.max(.82, Math.min(2.2, V.s * 1.7)), p = toWorld(cx, cy);
-  /* de muy lejos, un milímetro de mano es media ficha: el vidrio se acomoda solo sobre la que tiene debajo */
-  const iman = Math.max(0, Math.min(.7, (z / V.s - 1.7) / 5)); let t = p; if (iman){ let q = null; for (const [, x, b, o] of L.l) if ('cnf'.includes(o.k)){ const [a, c] = pos(o), [w, h] = dim(o); if (p[0] >= a && p[1] >= c && p[0] <= a + w && p[1] <= c + h && !(q && q.z > x.el.style.zIndex)) q = {z:+x.el.style.zIndex, c:[a + w / 2, c + h / 2]}; } if (q) t = [0, 1].map(i => p[i] + (q.c[i] - p[i]) * iman); }
-  const quieta = matchMedia('(prefers-reduced-motion:reduce)').matches; L.c = !L.c || quieta || !iman ? t : L.c.map((v, i) => v + (t[i] - v) * .3); const [x, y] = L.c, sigue = Math.hypot(t[0] - x, t[1] - y) * z > .4; if (!sigue) L.c = t;
+  /* el vidrio va justo donde va la mano. De muy lejos un píxel de mano son muchos adentro: el dibujo se desliza hasta su lugar, sin escalones, y nunca se acomoda solo */
+  const t = performance.now(), k = z / V.s > 1.8 && L.c && !matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 - Math.exp(-Math.min(50, t - L.t) / 38) : 1; L.t = t; L.c = L.c ? L.c.map((v, i) => v + (p[i] - v) * k) : p;
+  const sigue = Math.hypot(p[0] - L.c[0], p[1] - L.c[1]) * z > .3; if (!sigue) L.c = p; const [x, y] = L.c;
   L.e.style.transform = `translate(${cx - D / 2}px,${cy - D / 2}px)`; L.W.style.transform = `translate(${D / 2 - x * z}px,${D / 2 - y * z}px) scale(${z})`; L.v.style.backgroundSize = 400 * z + 'px'; L.v.style.backgroundPosition = `${(D / 2 - x * z) % (400 * z)}px ${(D / 2 - y * z) % (400 * z)}px`;
   const r = D / 2 / z + 12, B = [x - r, y - r, x + r, y + r], cruza = b => b[0] < B[2] && b[1] < B[3] && b[2] > B[0] && b[3] > B[1], va = new Set(), [ca, cb, cd, , cc] = L.W.children, sv = L.W.children[3];
   for (const [id, q, b, o] of L.l) if (cruza(b)){ va.add(id); const v = L.m.get(id); if (v?.de === q.el) continue; v?.n.forEach(n => n.remove()); const n = q.el.cloneNode(true); n.classList.remove('chiquita', 'sel', 'brilla'); n.querySelectorAll('.gar.va').forEach(g => g.classList.remove('va')); (o.k === 'g' || o.k === 'l' ? ca : cb).append(n); L.m.set(id, {de:q.el, n:[n]}); }
@@ -26,7 +26,8 @@ function lupaPinta(){
   for (const [id, v] of L.m) if (!va.has(id)){ v.n.forEach(n => n.remove()); L.m.delete(id); }
   if (sigue) lupaVe();
 }
-function lupaVa(X, Y){ if (!LUPA) return; LUPA.x = X; LUPA.y = Y; lupaVe(); }
+/* el centro nunca sale del corcho: así no se pierde, y se llega a todos los rincones */
+function lupaVa(X, Y){ const L = LUPA; if (!L) return; const s = L.dedo ? L.D / 2 + 64 : 0; L.x = Math.max(0, Math.min(innerWidth, X)); L.y = Math.max(s, Math.min(innerHeight - shelfH() + s, Y)); lupaVe(); }
 function lupaOff(){
   const L = LUPA; if (!L) return; LUPA = null; cancelAnimationFrame(L.raf); document.body.classList.remove('lupa'); let b = $('.ob[data-o=u]'); if (b && !b.offsetWidth) b = b.closest('.gru')?.firstChild;
   if (!b || matchMedia('(prefers-reduced-motion:reduce)').matches) return L.e.remove(); const r = b.getBoundingClientRect(), q = L.e.getBoundingClientRect(); L.e.classList.add('vuelve');
@@ -44,11 +45,13 @@ function lupaMano(dedo){
   const p = lastXY && overMesa(...lastXY) ? lastXY : [innerWidth / 2, c / 2]; lupaOn(...p, false, true);
 }
 addEventListener('pointermove', e => { if (LUPA?.fija && !LUPA.dedo && e.pointerType !== 'touch') lupaVa(e.clientX, e.clientY); });
-/* en la mano: con el dedo se la arrastra; cualquier otro toque la devuelve, y ese toque no hace nada más */
+/* en la mano: con el dedo se la lleva deslizando por cualquier parte de la pantalla, sin taparla; un toque afuera la devuelve, y ese toque no hace nada más */
 addEventListener('pointerdown', e => {
-  const L = LUPA; if (!L?.fija) return; e.preventDefault(); e.stopPropagation(); const come = c => { c.stopPropagation(); c.preventDefault(); }; for (const t of ['click', 'dblclick', 'contextmenu']) addEventListener(t, come, true); const fin = () => setTimeout(() => { for (const t of ['click', 'dblclick', 'contextmenu']) removeEventListener(t, come, true); }, 60);
-  const [cx, cy] = lupaCentro(), dx = e.clientX - cx, dy = e.clientY - cy, encima = L.dedo && e.pointerType === 'touch' && (Math.hypot(dx, dy) < L.D / 2 + 14 || Math.abs(dx) < 34 && dy > 0 && dy < L.D / 2 + 150); if (!encima){ lupaOff(); return addEventListener('pointerup', fin, {once:true}); }
-  const id = e.pointerId, ox = L.x - e.clientX, oy = L.y - e.clientY, mv = v => { if (v.pointerId === id) lupaVa(v.clientX + ox, v.clientY + oy); }, up = v => { if (v.pointerId !== id) return; removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); fin(); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  const L = LUPA; if (!L?.fija) return; e.preventDefault(); e.stopPropagation(); if (L.id !== undefined) return; const come = c => { c.stopPropagation(); c.preventDefault(); }, T = ['click', 'dblclick', 'contextmenu']; for (const t of T) addEventListener(t, come, true);
+  const fin = () => setTimeout(() => { for (const t of T) removeEventListener(t, come, true); }, 60); if (!L.dedo || e.pointerType !== 'touch'){ lupaOff(); return addEventListener('pointerup', fin, {once:true}); }
+  const id = L.id = e.pointerId, x0 = e.clientX, y0 = e.clientY, [cx, cy] = lupaCentro(), encima = Math.hypot(x0 - cx, y0 - cy) < L.D / 2 + 14 || Math.abs(x0 - cx) < 34 && y0 > cy && y0 < cy + L.D / 2 + 180; let ux = x0, uy = y0, va = false;
+  const mv = v => { if (v.pointerId !== id) return; if (!va && Math.hypot(v.clientX - x0, v.clientY - y0) < 7) return; if (!va){ va = true; ux = v.clientX; uy = v.clientY; return; } lupaVa(L.x + v.clientX - ux, L.y + v.clientY - uy); ux = v.clientX; uy = v.clientY; };
+  const up = v => { if (v.pointerId !== id) return; removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); L.id = undefined; fin(); if (!va && !encima && v.type === 'pointerup' && LUPA === L) lupaOff(); }; addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }, true);
 addEventListener('keydown', e => { if (LUPA && e.key === 'Escape'){ e.preventDefault(); e.stopImmediatePropagation(); lupaOff(); } }, true);
 addEventListener('resize', () => lupaOff()); addEventListener('blur', () => lupaOff());
