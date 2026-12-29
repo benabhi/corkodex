@@ -7,6 +7,7 @@ import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
@@ -215,6 +216,9 @@ public class MainActivity extends Activity {
 
     /* ---------- micrófono, cámara y archivos ---------- */
     private class Permisos extends WebChromeClient {
+        /** Mientras un video no tiene un cuadro listo, Android dibuja un ▷ gris gigante: en su lugar, nada. */
+        @Override public Bitmap getDefaultVideoPoster() { return Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888); }
+
         @Override public void onPermissionRequest(PermissionRequest r) {
             boolean mic = SITIO.equals(r.getOrigin().getHost());
             for (String x : r.getResources()) mic &= PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(x);
