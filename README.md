@@ -79,7 +79,7 @@ El menú del logo muestra los últimos cinco, y **Ver los…** abre todos, con u
 
 ## Tus datos
 
-Todo queda en tu equipo. **Guardar una copia** arma un solo archivo `.zip` con el corcho, el fichero y las fotos, y **Abrir un archivo…** lo suma a tu lista como otro corcho. También abre los respaldos de DevilCards, sin modificarlos.
+Todo queda en tu equipo. **Guardar una copia** arma un solo archivo `.zip` con el corcho, el fichero y las fotos, y **Abrir un archivo…** lo suma a tu lista como otro corcho. También abre los respaldos de la app anterior, sin modificarlos.
 
 **Guardar para mostrar…** arma una página `.html` de solo lectura para pasarle a alguien. Se abre con doble clic en cualquier navegador, sin instalar nada ni tener conexión: se recorre el corcho, se abre el fichero, se busca, se ven las fotos y los PDF y se escuchan los casetes. El block y la papelera no van.
 

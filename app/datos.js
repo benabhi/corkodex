@@ -1,4 +1,4 @@
-/* Datos: qué hay en el corcho y en el fichero, dónde se guarda, el archivo del proyecto y lo que se trae de DevilCards.
+/* Datos: qué hay en el corcho y en el fichero, dónde se guarda, el archivo del proyecto y lo que se trae de la app anterior.
    Cada cosa es un objeto suelto {id, k, updated, …}. k: c ficha, b fichero, n nota, g cartón, f foto/PDF/audio, l cordel, t hilo, s separador, h hoja del block, e adhesivo propio, p proyecto.
    Los objetos no se modifican: put() guarda uno nuevo, así el dibujo compara por referencia. */
 'use strict';
@@ -132,9 +132,9 @@ async function exportFile(say){
   for (const o of S.values()) if (o.k === 'f') for (const f of piezas(o)) if (!assets.some(a => a.id === f.id)){ say?.(`Guardando archivo ${++i}…`); const b = await getBlob(f.id).catch(() => null); if (!b){ lost++; continue; } const type = f.type || b.type, path = `archivos/${String(i).padStart(3, '0')}.${EXT[type] || 'bin'}`; files.push([path, b]); assets.push({id:f.id, path, type}); }
   files.unshift(['datos.json', JSON.stringify({app:'corcho', v:1, at:now(), items:[...S.values()], assets})]); return {blob:await zip(files), lost};
 }
-/* lee un archivo del corcho o un respaldo de DevilCards y devuelve {items, assets, zip, notas} */
+/* lee un archivo del corcho o un respaldo de la app anterior y devuelve {items, assets, zip, notas} */
 async function readFile(f){
-  let z = null, d; const bad = new Error('no es un corcho guardado ni un respaldo de DevilCards');
+  let z = null, d; const bad = new Error('no es un corcho guardado ni un respaldo de la app anterior');
   try{ z = await unzip(f); d = JSON.parse(await (await z.get('datos.json')()).text()); }catch(e){ try{ d = JSON.parse(await f.text()); }catch(x){ throw bad; } }
   const assets = (Array.isArray(d?.assets) ? d.assets : []).filter(a => a && typeof a.id === 'string' && typeof a.path === 'string');
   if (d?.app === 'corcho' && Array.isArray(d.items)) return {items:clean(d.items).filter(o => o && okId(o.id) && OKK[o.k]).map(fixItem), assets, zip:z, info:null};
@@ -166,7 +166,7 @@ function fixItem(o){
   return b;
 }
 
-/* ---------- DevilCards → corcho ----------
+/* ---------- app anterior → corcho ----------
    Cada pila, fichero y tablero pasa a ser un separador del fichero (unFichero). Lo que estaba clavado en cada pizarra queda en el corcho, una al lado de la otra,
    sobre un cartón con su nombre. Nada se borra del respaldo: esto solo lo lee. */
 /* negrita, cursiva, subrayado y resaltados: rangos sobre el texto */
