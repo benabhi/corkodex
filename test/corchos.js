@@ -25,6 +25,8 @@ const {chromium, devices} = require('playwright'), {spawn, execSync} = require('
   await p.evaluate(() => act(() => newCard(0, 0, 1, {id:'sur', title:'Valija'}))); await w(500); await p.reload(); await listo(p); ok(await p.evaluate(id => CID === id && !!S.get('sur'), idV), 'al recargar sigue abierto el mismo');
   // cambiar justo después de escribir, sin esperar
   await ir(p, () => { act(() => up('sur', {text:'recién escrito'})); irA(''); }); ok(await foto(p) === a0, 'nada del nuevo aparece en el primero'); await ir(p, id => irA(id), idV); ok(await p.evaluate(() => S.get('sur').text === 'recién escrito'), 'lo escrito justo antes de cambiar se guardó');
+  // el fundido al cambiar, y que nunca queden escondidos
+  p.evaluate(() => irA('')).catch(() => {}); await w(120); const f0 = await p.evaluate(() => +getComputedStyle(W).opacity).catch(() => 0); await listo(p); await w(300); ok(f0 < 1 && await p.evaluate(() => getComputedStyle(W).opacity === '1' && !document.body.classList.contains('cambia')), 'los papeles se funden al cambiar ' + f0); await ir(p, id => irA(id), idV); await w(300);
   // el menú
   await p.click('#logo'); ok(await p.evaluate(() => { const l = [...document.querySelectorAll('.menu .corc')].map(e => e.textContent.trim()); return l[0] === 'Viaje al sur' && l.length === 3 && document.querySelector('.menu .este').textContent.includes('Viaje al sur'); }), 'el menú tiene los corchos, el abierto primero'); await p.locator('.menu .corc', {hasText:'La casa del faro'}).click(); await listo(p); ok(await p.evaluate(() => CID === ''), 'tocar uno lo abre');
   // copia y volver a traerla

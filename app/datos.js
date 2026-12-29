@@ -8,6 +8,8 @@ const LS = (k, v) => { try{ if (v === undefined) return JSON.parse(localStorage.
 const MULTI = !VER && !window.claude && (() => { try{ localStorage.setItem('corcho-prueba', '1'); localStorage.removeItem('corcho-prueba'); return !!indexedDB; }catch(e){ return false; } })();
 const CID = !MULTI ? '' : (() => { let s = null; try{ s = sessionStorage.getItem('corcho-este'); }catch(e){} const l = LS('lista'), b = LS('borrar') || [], va = id => typeof id === 'string' && /^(k\w+)?$/.test(id) && !b.includes(id) && (!l?.length || l.some(c => c.id === id)); return va(s) ? s : va(LS('este')) ? LS('este') : va('') ? '' : [...l || []].sort((x, y) => y.at - x.at).find(c => va(c.id))?.id ?? ''; })();
 const elegir = id => { try{ sessionStorage.setItem('corcho-este', id); }catch(e){} LS('este', id); };
+/* al pasar de un corcho a otro, el corcho queda y los papeles se funden: los nuevos aparecen cuando ya están todos */
+if (MULTI) try{ if (sessionStorage.getItem('corcho-cambia')){ sessionStorage.removeItem('corcho-cambia'); document.body.classList.add('cambia'); } }catch(e){}
 const nomBase = id => 'corcho' + (id && '-' + id), nomGit = id => 'corcho-github' + (id && '-' + id);
 const pide = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const cierra = (t, f) => new Promise((ok, no) => { t.oncomplete = () => ok(); t.onerror = t.onabort = () => no(t.error); f(t); });

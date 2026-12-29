@@ -30,7 +30,7 @@ async function irA(id, aviso = '', antes){
   for (let i = 0; i < 100 && (G.busy || G.dirty.size); i++){ if (!G.busy) await flush(); else await new Promise(r => setTimeout(r, 30)); if (G.st === 'err') break; }
   if (G.st === 'err' || G.dirty.size) return say('No se pudo guardar este corcho, así que no lo cierro. Bajá una copia para no perder nada.', 'Guardar copia', saveCopy, 12000);
   await tapeQ; if (nube?.E.cfg && nube.E.pending() && navigator.onLine){ say('Subiendo a GitHub…', '', null, 6e4); await Promise.race([nube.E.sync(), new Promise(r => setTimeout(r, 6000))]).catch(() => {}); } /* lo que no llegó a subir sube la próxima vez que se abra */
-  anotar(); YENDO = true; clearTimeout(calm); store('vista', V); if (aviso) try{ sessionStorage.setItem('corcho-aviso', aviso); }catch(e){} antes?.(); elegir(id); location.reload();
+  anotar(); YENDO = true; document.body.classList.add('cambia'); if (!QUIETO.matches) await new Promise(r => setTimeout(r, 190)); clearTimeout(calm); store('vista', V); if (aviso) try{ sessionStorage.setItem('corcho-aviso', aviso); }catch(e){} try{ sessionStorage.setItem('corcho-cambia', '1'); }catch(e){} antes?.(); elegir(id); location.reload();
 }
 const enBlanco = () => isEmpty() && !nube?.E.cfg;
 async function fresh(){

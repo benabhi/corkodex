@@ -436,3 +436,4 @@ body.tecl{--rep:0px}body.tecl #rep,body.tecl #mapa{display:none}
 @media(max-width:760px){.corchos .lis{grid-template-columns:minmax(0,1fr);gap:11px}.velo .hoja:has(.corchos){padding-inline:14px}}
 @media(prefers-reduced-motion:reduce){.corchos .lis button{transition:none}}
 /* marcas en un cartón: de lejos siguen a la vista, porque ahí ayudan a reconocer el grupo */.far .carton>.mk{opacity:1}.far .carton>.mk.s{opacity:.78}.dibuja .mk{pointer-events:none}
+#w,#hola,#mapa canvas{transition:opacity .2s}.cambia :is(#w,#hola,#mapa canvas){opacity:0}@media(prefers-reduced-motion:reduce){#w,#hola,#mapa canvas{transition:none}}
