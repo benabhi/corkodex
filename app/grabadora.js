@@ -55,7 +55,7 @@ async function emparejar(q){
 }
 /* l: las partes, cada una con su archivo guardado (id) o recién grabado (b); donde: de 0 a 1 en toda la cinta */
 async function tocar(id, l, donde){
-  if (REC) return say('Primero soltá el botón de grabar'); const total = suma(l);
+  if (REC) return say('Primero soltá el botón de grabar'); const total = suma(l); if (donde === undefined) suena('boton');
   if (CINTA.id === id && donde === undefined){ if (sonando(id)) return CINTA.a.pause(); return arranca(); }
   if (CINTA.id !== id){ callar(); CINTA.id = id; CINTA.l = l; CINTA.i = -1; } let i = 0, t = donde !== undefined && total ? donde * total : 0; while (i < l.length - 1 && t >= (l[i].s || 0)) t -= l[i++].s || 0; await parte(i, t);
 }
@@ -82,7 +82,7 @@ const nuevas = () => TAPE ? [...TAPE.l, enCurso()].filter(Boolean) : [], cinta =
 const van = () => (TAPE ? suma(TAPE.viejas) + suma(TAPE.l) : 0) + (MIC?.r ? MIC.s : 0) + (REC ? (performance.now() - REC.t0) / 1000 : 0);
 
 function abrirGrab(si = GRAB.hidden){
-  if (!si && REC) return; GRAB.hidden = !si; $('.ob[data-o=a]')?.classList.toggle('on', si); if (si){ endEdit(); pintarGrab(); } else { if (CINTA.id === GRABADORA) callar(); cerrarMic(); }
+  if (!si && REC) return; if (GRAB.hidden === !!si) suena('apoya'); GRAB.hidden = !si; $('.ob[data-o=a]')?.classList.toggle('on', si); if (si){ endEdit(); pintarGrab(); } else { if (CINTA.id === GRABADORA) callar(); cerrarMic(); }
 }
 function pintarGrab(){
   for (const e of document.querySelectorAll('.ob[data-o=a],.gru[data-g=poner]>.abre')) e.classList.toggle('con', !!TAPE); if (GRAB.hidden) return;

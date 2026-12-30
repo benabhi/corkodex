@@ -15,13 +15,13 @@ function alSobre(ids, sid){
   l.forEach((o, i) => up(o.id, {sob:sid, so:t + i + 1, clip:'', line:'', fijo:undefined, ...(o.k === 'c' && {on:1})})); return n;
 }
 function meterEnSobre(ids, sid){
-  let l = ids.map(live).filter(cabeEnSobre); if (!live(sid) || l.some(o => o.on !== 0 && quieto(o)) && !(l = libres(l)).length || !l.length) return; endEdit(); let n = 0; act(() => n = alSobre(l.map(o => o.id), sid)); SEL.clear(); sync(); mecer([sid]); suena('papel'); navigator.vibrate?.(12);
+  let l = ids.map(live).filter(cabeEnSobre); if (!live(sid) || l.some(o => o.on !== 0 && quieto(o)) && !(l = libres(l)).length || !l.length) return; endEdit(); let n = 0; act(() => n = alSobre(l.map(o => o.id), sid)); SEL.clear(); sync(); mecer([sid]); suena('entraSobre'); navigator.vibrate?.(12);
   say((l.length === 1 ? 'Guardado en el sobre' : `${l.length} cosas guardadas en el sobre`) + (n ? n === 1 ? '. Se cortó su hilo' : `. Se cortaron ${n} hilos` : ''), 'Deshacer', undo, n ? 6500 : 4200);
 }
 /* las cosas elegidas pasan a un sobre nuevo, que queda donde estaban ellas */
 function ensobrar(ids){
   let l = [...new Set(ids.flatMap(i => juntas(i)))].map(live).filter(cabeEnSobre); if (l.some(quieto) && !(l = libres(l)).length || !l.length) return; endEdit(); const m = (f, k, d) => f(...l.map(o => o[k] + (d === undefined ? 0 : dim(o)[d]))), x = (m(Math.min, 'x') + m(Math.max, 'x', 0)) / 2, y = (m(Math.min, 'y') + m(Math.max, 'y', 1)) / 2; let id;
-  act(() => { id = make('e', x, y); alSobre(l.map(o => o.id), id); }); select([id]); suena('papel'); edit(id);
+  act(() => { id = make('e', x, y, 0, true); alSobre(l.map(o => o.id), id); }); select([id]); suena('entraSobre'); edit(id);
 }
 /* al duplicar un sobre se duplica lo de adentro */
 const copiaDentro = (de, a) => dentroDe(de).forEach(o => { const {updated, ...x} = o; put({...structuredClone(x), id:uid(o.k), sob:a, created:now()}); });
@@ -36,7 +36,7 @@ function abrirSobre(id, ver){
   v.onkeydown = e => { if (/^Arrow/.test(e.key) && !e.target.closest('.cosita') && !ABRE.grande){ e.preventDefault(); v.querySelector('.cosita')?.focus(); } };
   v.addEventListener('pointerdown', e => { if (performance.now() - ABRE.t < 300) e.stopPropagation(); }, true);
   v.querySelector('.in').onclick = e => { if (!e.target.closest('.cosita,.grande_')) ABRE.grande ? achicar() : elegirCosa(''); };
-  document.body.append(v); $('#toast').hidden = true; suena('papel'); pintarSobre(); v.focus({preventScroll:true}); cuandoEste(v, () => { if (ABRE?.v !== v) return; ABRE.t = performance.now(); v.classList.remove('espera'); const f = ver && ABRE.el.get(ver); if (f){ f.scrollIntoView({block:'center'}); elegirCosa(ver); f.focus({preventScroll:true}); } });
+  document.body.append(v); $('#toast').hidden = true; suena('abreSobre'); pintarSobre(); v.focus({preventScroll:true}); cuandoEste(v, () => { if (ABRE?.v !== v) return; ABRE.t = performance.now(); v.classList.remove('espera'); const f = ver && ABRE.el.get(ver); if (f){ f.scrollIntoView({block:'center'}); elegirCosa(ver); f.focus({preventScroll:true}); } });
 }
 /* sale recién cuando está armado: el papel y las fotos que se van a ver ya cargadas. Si algo tarda, a lo sumo medio segundo */
 function cuandoEste(v, f){
@@ -48,7 +48,7 @@ const papelDe = (t, c) => { const e = mk('s-' + c); document.body.append(e); con
 const PAPELES = []; let tibio = '';
 setTimeout(() => cuandoPueda(() => { for (const t of 'ctp') for (const c in SOBRE){ const i = new Image(); i.src = papelDe(t, c); PAPELES.push(i); } }), 900);
 for (const t of ['pointerover', 'pointerdown']) mesa.addEventListener(t, e => { const id = e.target.closest?.('.sobre')?.dataset.id; if (!id || id === tibio && t === 'pointerover') return; tibio = id; for (const o of dentroDe(id).slice(0, 12)) if (o.k === 'f' && /^image/.test(o.file.type)) blobUrl(o.file.id).catch(() => {}); }, {passive:true});
-function cerrarSobre(){ const A = ABRE; if (!A) return; ABRE = null; A.v.remove(); refrescar(); if (S.get(A.id)?.on !== 0) mesa.focus({preventScroll:true}); }
+function cerrarSobre(){ const A = ABRE; if (!A) return; ABRE = null; A.v.remove(); suena('cierraSobre'); refrescar(); if (S.get(A.id)?.on !== 0) mesa.focus({preventScroll:true}); }
 const elegirCosa = id => { if (!ABRE) return; ABRE.elegida = id; for (const [i, e] of ABRE.el) e.classList.toggle('on', i === id); botones(); };
 function botones(){
   const {v, id, elegida} = ABRE, o = S.get(id), B = v.querySelector('.bts'), n = ABRE.el.size, foco = B.contains(document.activeElement) && document.activeElement.dataset.b; B.innerHTML = ''; const b = (k, t, f, tip = t) => { const e = mk('', t, 'button'); e.dataset.b = k; e.title = tip; e.onclick = f; B.append(e); };

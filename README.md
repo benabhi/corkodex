@@ -13,7 +13,7 @@
 - **Fotos, PDF, videos y notas de voz** clavados en el mismo corcho.
 - **Dibujo** a mano sobre fotos y cartones.
 - **Notas adhesivas, sellos, banderitas y más de 300 adhesivos.**
-- **Un fichero** para guardar lo que no querés a la vista, y un block para borradores.
+- **Un fichero y sobres** para guardar lo que no querés a la vista, y un block para borradores.
 - **Un solo buscador** para todo, incluido el texto de los PDF.
 - **Varios corchos**, cada uno con lo suyo.
 - **En la compu, la tablet y el celular**, con mouse, teclado o dedos.
@@ -22,7 +22,7 @@
 <tr><td width="33%"><img src="docs/leer.jpg" alt="Un PDF abierto con el block al lado" title="Un PDF abierto con el block al lado"></td><td width="33%"><img src="docs/marcadores.jpg" alt="Un libro con marcadores que asoman de sus páginas" title="Un libro con marcadores que asoman de sus páginas"></td><td width="33%"><img src="docs/grabadora.jpg" alt="La grabadora y dos casetes" title="La grabadora y dos casetes"></td></tr>
 <tr><td width="33%"><img src="docs/mapa.jpg" alt="Un mapa con chinches, dibujos e hilos" title="Un mapa con chinches, dibujos e hilos"></td><td width="33%"><img src="docs/tres-celulares.jpg" alt="Corkodex en el celular: el corcho, el block y el fichero" title="Corkodex en el celular: el corcho, el block y el fichero"></td><td width="33%"><img src="docs/cordel.jpg" alt="Fichas colgadas de un cordel y otras en un clip" title="Fichas colgadas de un cordel y otras en un clip"></td></tr>
 <tr><td width="33%"><img src="docs/fichero.jpg" alt="El fichero abierto, con separadores" title="El fichero abierto, con separadores"></td><td width="33%"><img src="docs/marcas.jpg" alt="La caja de marcas: sellos, banderitas y adhesivos" title="La caja de marcas: sellos, banderitas y adhesivos"></td><td width="33%"><img src="docs/fotos.jpg" alt="Una foto, un video y la lupa" title="Una foto, un video y la lupa"></td></tr>
-<tr><td width="33%"><img src="docs/buscador.jpg" alt="El buscador" title="El buscador"></td><td width="33%"><img src="docs/tablet-y-celular.jpg" alt="El mismo corcho en la tablet y en el celular" title="El mismo corcho en la tablet y en el celular"></td><td width="33%"><img src="docs/corchos.jpg" alt="La lista de corchos" title="La lista de corchos"></td></tr>
+<tr><td width="33%"><img src="docs/buscador.jpg" alt="El buscador" title="El buscador"></td><td width="33%"><img src="docs/tablet-y-celular.jpg" alt="El mismo corcho en la tablet y en el celular" title="El mismo corcho en la tablet y en el celular"></td><td width="33%"><img src="docs/sobre.jpg" alt="Un sobre abierto, con una foto, un casete y fichas" title="Un sobre abierto, con una foto, un casete y fichas"></td></tr>
 </table>
 
 ## Tus datos

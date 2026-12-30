@@ -31,8 +31,10 @@ function girar(id, cambia){
   g.style.zIndex = +n.style.zIndex + 1; const p = r => ` perspective(1100px) rotateY(${r}deg)`; const m = g.animate([{transform:a + p(0)}, {transform:a + p(90)}], {duration:140, easing:'ease-in', fill:'forwards'}); m.onfinish = m.oncancel = () => g.remove();
   n.animate([{transform:n.style.transform + p(-90)}, {transform:n.style.transform + p(0)}], {duration:190, delay:140, easing:'ease-out', fill:'backwards'});
 }
+/* el hilo cortado se afloja y cae */
+function caeHilo(id){ const g = TH.get(id)?.g; if (!g || !anima()) return; const c = g.cloneNode(true); c.style.pointerEvents = 'none'; c.removeAttribute('data-id'); g.parentNode.append(c); const a = c.animate([{translate:'0 0', opacity:1}, {translate:`0 ${rnd(46 / V.s)}px`, opacity:0}], {duration:300, easing:'cubic-bezier(.5,0,.9,.6)'}); a.onfinish = a.oncancel = () => c.remove(); }
 /* lo de papel se hace un bollo y cae; un casete es de plástico y cae entero */
-const ruidoAlTirar = l => { if (l.some(o => !esAudio(o))) suena('bollo'); if (l.some(esAudio)) suena('casete'); };
+const ruidoAlTirar = l => { if (l.some(o => o.k === 't')) suena('tijera'); if (l.some(o => o.k !== 't' && !esAudio(o))) suena('bollo'); if (l.some(esAudio)) suena('casete'); };
 function arrugar(l, en){
   if (en) return embocar(l, en); ruidoAlTirar(l); if (QUIETO.matches) return; const vis = l.filter(o => 'cnfg'.includes(o.k) && EL.has(o.id)).slice(0, 8);
   vis.forEach((o, i) => { const e = EL.get(o.id).el, [w, h] = dim(o), [x, y] = pos(o), t = i * 60, s = i % 2 ? -1 : 1, d = Math.max(34, Math.min(74, Math.min(w, h) * .42 * V.s)), cx = (x + w / 2) * V.s + V.x, cy = (y + h / 2) * V.s + V.y;
@@ -86,6 +88,21 @@ const SON = {
   zafa:(c, t) => { roce(c, t, 2200, 5200, .9, .11, .12); golpe(c, t + .01, 900, .07, .04); },
   clip:(c, t) => { golpe(c, t, 1700, .08, .03); golpe(c, t + .06, 1100, .1, .05); roce(c, t + .02, 2600, 1700, 1, .04, .08); },
   papel:(c, t) => { roce(c, t, 1900, 4200, .8, .07, .16); roce(c, t + .11, 3800, 2100, .9, .05, .15, .2); },
+  /* el sobre: el cordel se desenrosca del botón y la solapa se levanta; al cerrarlo, la solapa baja y el cordel da una vuelta; al guardar, el papel entra y toca el fondo */
+  abreSobre:(c, t) => { roce(c, t, 900, 1700, 2.2, .06, .07, .5); roce(c, t + .07, 1000, 1900, 2.2, .06, .07, .5); roce(c, t + .15, 1300, 3600, .8, .1, .2, .6); golpe(c, t + .3, 240, .05, .05); },
+  cierraSobre:(c, t) => { roce(c, t, 3200, 1300, .8, .09, .15, .3); golpe(c, t + .13, 165, .13, .07); roce(c, t + .2, 1800, 950, 2.2, .055, .08, .5); },
+  entraSobre:(c, t) => { roce(c, t, 3400, 1200, .9, .1, .2, .5); golpe(c, t + .19, 150, .11, .07); },
+  /* el block: la tapa, una hoja que pasa y una que se arranca por el troquel */
+  tapa:(c, t) => { roce(c, t, 900, 2100, .9, .08, .13, .5); golpe(c, t + .11, 190, .1, .06); },
+  hoja:(c, t) => { roce(c, t, 1500, 4600, .8, .09, .17, .6); roce(c, t + .15, 3300, 1500, .9, .06, .12, .2); },
+  arranca:(c, t) => { for (let i = 0; i < 11; i++) roce(c, t + i * .019, 2300 + i * 130 + Math.random() * 500, 1700 + i * 110, 1.8, .06 + Math.random() * .04, .02, .1); roce(c, t + .2, 2200, 4800, .8, .08, .15, .4); },
+  tijera:(c, t) => { roce(c, t, 3400, 5600, 2, .08, .06, .6); golpe(c, t + .055, 1900, .05, .03); },
+  guarda:(c, t) => { roce(c, t, 3000, 1500, .9, .08, .14, .4); golpe(c, t + .13, 210, .1, .06); },
+  /* la tecla del grabador, algo que se apoya en la madera, la lata de las marcas y un documento que se abre o se cierra */
+  boton:(c, t) => { golpe(c, t, 480, .1, .035); roce(c, t, 2100, 1300, 1.5, .05, .02, .05); golpe(c, t + .045, 300, .06, .04); },
+  apoya:(c, t) => { golpe(c, t, 185, .13, .07); roce(c, t, 900, 500, 1.1, .05, .04, .05); },
+  lata:(c, t) => { golpe(c, t, 1240, .045, .09); golpe(c, t + .012, 830, .05, .07); roce(c, t, 2600, 1800, 1.6, .05, .04, .1); },
+  libro:(c, t) => { roce(c, t, 800, 2400, .8, .09, .2, .5); golpe(c, t + .17, 135, .11, .09); },
   cajon:(c, t) => { roce(c, t, 260, 420, 1.1, .2, .3, .5); golpe(c, t + .28, 125, .17, .12); roce(c, t + .28, 700, 400, 1, .06, .05, .05); },
   bollo:(c, t) => { for (let i = 0; i < 6; i++) roce(c, t + i * .034 + Math.random() * .015, 1500 + Math.random() * 2600, 1200 + Math.random() * 1500, 1.6, .05 + Math.random() * .06, .03 + Math.random() * .03, .1); golpe(c, t + .62, 170, .06, .06); },
   /* la papelera se da vuelta: los bollos caen de a varios y al final un golpecito del tejido de alambre */
@@ -100,8 +117,10 @@ const SON = {
   lapiz:(c, t) => { const v = .8 + Math.random() * .4; roce(c, t, 2700 * v, 3600 * v, 1.1, .035, .06 + Math.random() * .04, .4); },
   cierra:(c, t) => { roce(c, t, 400, 240, 1.1, .17, .2, .4); golpe(c, t + .18, 105, .22, .14); }
 };
-function suena(k){ if (!SONIDOS || REC) return; /* los ruiditos no entran en la grabación */ try{ AU ||= new AudioContext(); if (AU.state === 'suspended') AU.resume(); SON[k](AU, AU.currentTime + .005); }catch(e){ console.warn(e); } }
+function suena(k){ if (!SONIDOS || REC || navigator.userActivation?.hasBeenActive === false) return; /* los ruiditos no entran en la grabación */ try{ AU ||= new AudioContext(); if (AU.state === 'suspended') AU.resume(); SON[k](AU, AU.currentTime + .005); }catch(e){ console.warn(e); } }
 const BOCINA = n => `<svg viewBox="0 0 28 20"><path d="M3 7.500H6.500L11.500 3.500V16.500L6.500 12.500H3Z" fill="currentColor"/>${n ? ['M15 7.500Q17 10 15 12.500', 'M18 5.500Q21.500 10 18 14.500', 'M21 3.500Q26 10 21 16.500'].slice(0, n).map(d => `<path d="${d}"/>`).join('') : '<path d="M16 7L22 13M22 7L16 13"/>'}</svg>`;
+/* lo que se mira en grande también suena al cerrarlo, se cierre como se cierre */
+function alCerrar(v, k){ const q = v.remove; v.remove = () => { if (v.isConnected) suena(k); q.call(v); }; }
 function sonidos(n){ SONIDOS = n; store('sonidos', n); suena('chinche'); }
 /* una sola fila del menú: se toca, se escucha cómo queda y el menú sigue abierto para probar otro */
 const filaSonidos = () => ({t:'Sonidos', queda:1, segs:['Sin sonidos', 'Sonidos bajos', 'Sonidos medios', 'Sonidos fuertes'].map((tip, n) => ({h:BOCINA(n), tip, on:SONIDOS === n, f:() => sonidos(n)}))});

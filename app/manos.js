@@ -10,7 +10,7 @@ function select(ids){ SEL.clear(); for (const i of ids) SEL.add(i); sync(); }
 /* ---------- crear ---------- */
 const lastC = store('ficha') || {};
 function newCard(x, y, size, p = {}){ return put({id:uid('c'), k:'c', title:'', text:'', back:'', size, paper:lastC.paper in PAPER ? lastC.paper : 'blanca', font:fontOf(lastC.font)[0], ink:lastC.ink in INK ? lastC.ink : 'negra', box:GEN, on:1, x:rnd(x), y:rnd(y), z:++topZ, pc:'roja', mk:[], created:now(), ...p}); }
-function make(kind, x, y, size){
+function make(kind, x, y, size, mudo){
   let id; act(() => {
     if (kind === 'c'){ const [w, h] = SZ[size || 2]; id = newCard(x - w / 2, y - Math.min(h / 2, 90), size || 2).id; hook(id); }
     if (kind === 'n') id = put({id:uid('n'), k:'n', text:'', color:store('nota') in NOTA ? store('nota') : 'amarilla', x:rnd(x - 85), y:rnd(y - 60), z:++topZ, created:now()}).id;
@@ -18,7 +18,7 @@ function make(kind, x, y, size){
     if (kind === 'r') id = put({id:uid('g'), k:'g', name:'', mat:'hilo', pc:'roja', x:rnd(x - 520), y:rnd(y - 320), w:1040, h:640, z:0, created:now()}).id;
     if (kind === 'g') id = put({id:uid('g'), k:'g', name:'', mat:'kraft', x:rnd(x - 330), y:rnd(y - 190), w:660, h:380, z:0, created:now()}).id;
     if (kind === 'l') id = put({id:uid('l'), k:'l', name:'', x:rnd(x - 350), y:rnd(y), w:700, h:60, z:0, created:now()}).id;
-  }); return id;
+  }); if (!mudo) suena(kind === 'g' ? 'papel' : 'rl'.includes(kind) ? 'hilo' : 'chinche'); return id;
 }
 /* de estas cosas, las que no están bloqueadas */
 function libres(l){ const r = l.filter(o => !quieto(o)); if (r.length < l.length) say(proj().fijo ? 'El corcho está bloqueado' : r.length ? 'Lo bloqueado quedó en su lugar' : 'Está bloqueado', ...(proj().fijo ? ['Desbloquear', trabar] : [])); return r; }
@@ -44,7 +44,7 @@ const say = (t, b, f, ms = 4200) => { const e = $('#toast'); say.f = f; e.innerH
 const undo = () => { endEdit(); if (!swing(UN, RE)) say('No hay nada más para deshacer'); }, redo = () => { endEdit(); swing(RE, UN); };
 function trash(ids, tacho){
   endEdit(); let l = ids.map(live).filter(Boolean); if (l.some(o => o.on !== 0 && quieto(o))) l = libres(l); if (!l.length) return; const n = l.filter(o => o.k !== 't').length;
-  arrugar(l, tacho); act(() => l.forEach(o => { if (o.k === 't') cortar(o.id); else up(o.id, {del:now(), clip:''}); })); SEL.clear(); sync(); { const s = l.length === 1 && esSobre(l[0]) && dentroDe(l[0].id).length; if (s) return say(`El sobre quedó en la papelera, con ${cosas(s)} adentro`, 'Deshacer', undo, 6500); } say(n ? (n === 1 ? 'Quedó en la papelera' : `${n} cosas quedaron en la papelera`) : 'Hilo cortado', 'Deshacer', undo);
+  arrugar(l, tacho); act(() => l.forEach(o => { if (o.k === 't'){ caeHilo(o.id); cortar(o.id); } else up(o.id, {del:now(), clip:''}); })); SEL.clear(); sync(); { const s = l.length === 1 && esSobre(l[0]) && dentroDe(l[0].id).length; if (s) return say(`El sobre quedó en la papelera, con ${cosas(s)} adentro`, 'Deshacer', undo, 6500); } say(n ? (n === 1 ? 'Quedó en la papelera' : `${n} cosas quedaron en la papelera`) : 'Hilo cortado', 'Deshacer', undo);
 }
 const colorDe = o => { const c = o.k === 't' ? o.color : o.pc; return c in HILO ? c : 'roja'; };
 /* la punta de un hilo pasa a otra chinche: el hilo es el mismo, con su cartelito, su color y lo que tenga atado */
@@ -58,9 +58,9 @@ let BL = null; const blanco = id => { const e = id && (EL.get(id)?.el || TH.get(
 function tie(a, b, ap = '', bp = ''){ if (!a || !b || a === b) return; if (THREADS.some(t => t.a === a && t.b === b && (t.ap || '') === ap && (t.bp || '') === bp || t.a === b && t.b === a && (t.ap || '') === bp && (t.bp || '') === ap)) return say('Ya están unidas por un hilo'); for (const i of [a, b]) if (S.get(i).k === 't' && !conPin(S.get(i))) return say('Para atarle un hilo, el cartelito necesita una chinche', 'Clavarlo', () => { const p = punto(S.get(i)); act(() => up(i, {px:rnd(p[0]), py:rnd(p[1])})); }); const c = S.get(a); act(() => put({id:uid('t'), k:'t', a, b, ...(ap && {ap}), ...(bp && {bp}), color:colorDe(c), slack:.5, label:'', arrow:0, created:now()})); suena('hilo'); }
 function clipUp(ids){
   const l = [...new Set(ids.flatMap(i => { const o = S.get(i); return o?.k === 'c' && o.on ? (CLIPS.get(o.clip) || [o]).map(x => x.id) : []; }))]; if (l.length < 2) return say('Poné una ficha sobre otra y soltá el clip ahí');
-  const k = uid('k'), top = S.get(l.map(i => S.get(i)).sort((a, b) => b.z - a.z)[0].id); act(() => l.map(i => S.get(i)).sort((a, b) => b.z - a.z).forEach((o, i) => up(o.id, {clip:k, cz:i, cp:i ? 0 : 1, x:top.x, y:top.y, line:top.line || '', z:top.z}))); SEL.clear(); sync(); if (!store('dijoClip3')){ store('dijoClip3', 1); say('Para sacar la de adelante, tirá de la punta doblada. Para sumar otra, apoyala encima', '', null, 9000); }
+  const k = uid('k'), top = S.get(l.map(i => S.get(i)).sort((a, b) => b.z - a.z)[0].id); act(() => l.map(i => S.get(i)).sort((a, b) => b.z - a.z).forEach((o, i) => up(o.id, {clip:k, cz:i, cp:i ? 0 : 1, x:top.x, y:top.y, line:top.line || '', z:top.z}))); SEL.clear(); sync(); suena('clip'); if (!QUIETO.matches) EL.get(top.id)?.el.querySelector('.clip')?.animate([{translate:'0 -18px', rotate:'16deg'}, {translate:'0 3px', rotate:'3deg', offset:.7}, {translate:'0 0', rotate:'4deg'}], {duration:210, easing:'ease-in'}); if (!store('dijoClip3')){ store('dijoClip3', 1); say('Para sacar la de adelante, tirá de la punta doblada. Para sumar otra, apoyala encima', '', null, 9000); }
 }
-function unclip(k){ const l = CLIPS.get(k); if (l) act(() => l.forEach((o, i) => up(o.id, {clip:'', x:o.x + i * 44, y:o.y + i * 52, z:topZ + l.length - i, line:i ? '' : o.line}))); }
+function unclip(k){ const l = CLIPS.get(k); if (!l) return; suena('zafa'); act(() => l.forEach((o, i) => up(o.id, {clip:'', x:o.x + i * 44, y:o.y + i * 52, z:topZ + l.length - i, line:i ? '' : o.line}))); }
 /* sacar una sola: las demás siguen con su clip, y si queda una, ya no hace falta */
 function deUnClip(id){ const k = S.get(id).clip, l = ITEMS.filter(p => p.id !== id && p.clip === k); up(id, {clip:'', line:''}); if (l.length === 1) up(l[0].id, {clip:''}); }
 function sacarDelClip(id){
@@ -132,7 +132,7 @@ function sumarAlClip(id, k){ const l = ITEMS.filter(o => o.clip === k && o.id !=
 let pasada = -1e4;
 function clipNext(k){ const l = CLIPS.get(k); if (l) clipTo(l[1].id); }
 function clipTo(id){
-  const k = S.get(id)?.clip, l = [...CLIPS.get(k) || []], i = l.findIndex(o => o.id === id); if (i < 1) return; endEdit(); pasada = performance.now(); document.querySelectorAll('.pasa').forEach(e => e.remove()); l.forEach(o => EL.get(o.id)?.el.style.removeProperty('visibility'));
+  const k = S.get(id)?.clip, l = [...CLIPS.get(k) || []], i = l.findIndex(o => o.id === id); if (i < 1) return; suena('hoja'); endEdit(); pasada = performance.now(); document.querySelectorAll('.pasa').forEach(e => e.remove()); l.forEach(o => EL.get(o.id)?.el.style.removeProperty('visibility'));
   const was = new Map(l.map(o => [o.id, EL.get(o.id)?.el.style.transform])), top = EL.get(l[0].id)?.el, g = top?.cloneNode(true), z = l[l.length - 1].cz; act(() => l.slice(0, i).forEach((o, j) => up(o.id, {cz:z + 1 + j}))); UN.pop(); sync();
   if (!g || matchMedia('(prefers-reduced-motion:reduce)').matches) return; g.classList.add('pasa'); g.removeAttribute('data-id'); g.querySelectorAll('.pin,.clip,.pes,.broche').forEach(e => e.remove()); LI.append(g);
   const o = l[0], real = EL.get(o.id)?.el, a = was.get(o.id), fin = real?.style.transform || a, [w] = dim(o), top2 = +EL.get(id).el.style.zIndex; g.style.zIndex = top2 + 1; if (real) real.style.visibility = 'hidden';
@@ -142,9 +142,9 @@ function clipTo(id){
 }
 function clipAt(x, y, cx, cy){ const id = idAt(cx, cy), o = S.get(id); if (o?.k !== 'c') return say('Poné una ficha sobre otra y soltá el clip ahí'); const [w, h] = dim(o), hit = onCork().filter(p => { const [a, b] = dim(p), ox = Math.min(p.x + a, o.x + w) - Math.max(p.x, o.x), oy = Math.min(p.y + b, o.y + h) - Math.max(p.y, o.y); return ox > 24 && oy > 24; }); clipUp(hit.map(p => p.id)); }
 /* un hilo une cosas que están en el corcho: al guardar una ficha en el fichero, los suyos se cortan. Devuelve cuántos */
-function cortarHilos(ids){ const l = all('t').filter(t => !t.del && (ids.includes(t.a) || ids.includes(t.b))); l.forEach(t => cortar(t.id)); return l.length; }
+function cortarHilos(ids){ const l = all('t').filter(t => !t.del && (ids.includes(t.a) || ids.includes(t.b))); l.forEach(t => { caeHilo(t.id); cortar(t.id); }); if (l.length) suena('tijera'); return l.length; }
 const vaAlFichero = o => o?.k === 'c' || esSobre(o);
-function store_(ids, j = -1){ let l = ids.map(live).filter(vaAlFichero); if (l.some(o => o.on && quieto(o)) && !(l = libres(l)).length) return; if (!l.length) return say('En el fichero van las fichas y los sobres'); endEdit(); let n = 0; act(() => { n = cortarHilos(l.map(o => o.id)); l.forEach((o, i) => up(o.id, {on:0, box:GEN, sto:now() + i, clip:'', line:'', fijo:undefined})); if (j >= 0 && j < DR.list.length) meter(l.map(o => S.get(o.id)), j); }); SEL.clear(); sync(); say((l.length === 1 ? esSobre(l[0]) ? 'Sobre guardado en el fichero' : 'Guardada en el fichero' : `${l.length} ${l.some(esSobre) ? 'cosas' : 'fichas'} guardadas`) + (n ? n === 1 ? '. Se cortó su hilo' : `. Se cortaron ${n} hilos` : ''), 'Deshacer', undo, n ? 6500 : 4200); }
+function store_(ids, j = -1){ let l = ids.map(live).filter(vaAlFichero); if (l.some(o => o.on && quieto(o)) && !(l = libres(l)).length) return; if (!l.length) return say('En el fichero van las fichas y los sobres'); endEdit(); let n = 0; act(() => { n = cortarHilos(l.map(o => o.id)); l.forEach((o, i) => up(o.id, {on:0, box:GEN, sto:now() + i, clip:'', line:'', fijo:undefined})); if (j >= 0 && j < DR.list.length) meter(l.map(o => S.get(o.id)), j); }); SEL.clear(); sync(); suena('guarda'); say((l.length === 1 ? esSobre(l[0]) ? 'Sobre guardado en el fichero' : 'Guardada en el fichero' : `${l.length} ${l.some(esSobre) ? 'cosas' : 'fichas'} guardadas`) + (n ? n === 1 ? '. Se cortó su hilo' : `. Se cortaron ${n} hilos` : ''), 'Deshacer', undo, n ? 6500 : 4200); }
 function takeOut(id, x, y, glow, tecla){ const o = live(id); if (!o) return; const [w, h] = dim(o), elige = x === undefined && !tecla; if (x === undefined){ [x, y] = middle(); x -= w / 2; y -= h / 2; for (let i = 0; i < 12 && ITEMS.some(p => Math.abs(p.x - x) < 24 && Math.abs(p.y - y) < 24); i++){ x += 36; y += 36; } } act(() => { if (o.sob || !o.on && vaAlFichero(o)) cortarHilos([id]); /* los que quedaron de versiones anteriores */ up(id, {...(vaAlFichero(o) && {on:1}), sob:undefined, x:rnd(x), y:rnd(y), z:++topZ}); hook(id); }); mecer([id]); suena('papel'); if (elige && PUNTERO && !PUNTERO.dedo && ponerDonde([id])) return; if (glow) flyItem(id); if (elige) ponerDonde([id]); }
 
 /* ---------- escribir en el lugar ---------- */

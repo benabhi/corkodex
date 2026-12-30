@@ -29,7 +29,7 @@ function lupaPinta(){
 /* el centro nunca sale del corcho: así no se pierde, y se llega a todos los rincones */
 function lupaVa(X, Y){ const L = LUPA; if (!L) return; const s = L.dedo ? L.D / 2 + 64 : 0; L.x = Math.max(0, Math.min(innerWidth, X)); L.y = Math.max(s, Math.min(innerHeight - shelfH() + s, Y)); lupaVe(); }
 function lupaOff(){
-  const L = LUPA; if (!L) return; LUPA = null; cancelAnimationFrame(L.raf); document.body.classList.remove('lupa'); let b = $('.ob[data-o=u]'); if (b && !b.offsetWidth) b = b.closest('.gru')?.firstChild;
+  const L = LUPA; if (!L) return; LUPA = null; suena('apoya'); cancelAnimationFrame(L.raf); document.body.classList.remove('lupa'); let b = $('.ob[data-o=u]'); if (b && !b.offsetWidth) b = b.closest('.gru')?.firstChild;
   if (!b || matchMedia('(prefers-reduced-motion:reduce)').matches) return L.e.remove(); const r = b.getBoundingClientRect(), q = L.e.getBoundingClientRect(); L.e.classList.add('vuelve');
   L.e.animate([{}, {transform:`translate(${r.x + r.width / 2 - L.D / 2}px,${r.y + r.height / 2 - L.D / 2}px) scale(.1)`, opacity:.5}], {duration:230, easing:'cubic-bezier(.5,0,.8,.6)', fill:'forwards'}).finished.then(() => L.e.remove(), () => L.e.remove());
 }
