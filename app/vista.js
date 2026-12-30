@@ -118,10 +118,12 @@ function enlaces(t){
 function abrirEnlace(u){ if (!/^https?:\/\//.test(u)) return; const T = window.__TAURI__?.core; if (T) return T.invoke('open_link', {url:u}).catch(() => say('No pude abrir el enlace')); const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; document.body.append(a); a.click(); a.remove(); }
 /* el texto con sus marcas y sus enlaces */
 function rico(t, l){
-  const en = enlaces(t); if (en.length) l = [...l || [], ...en.map(x => ({...x, t:'e'}))]; if (!l?.length) return esc(t); const c = [...new Set([0, t.length, ...l.flatMap(m => [Math.min(m.a, t.length), Math.min(m.b, t.length)])])].sort((a, b) => a - b); let r = '';
-  for (let i = 0; i < c.length - 1; i++){ const a = c[i], b = c[i + 1], q = l.filter(m => m.a <= a && m.b >= b); if (!q.length){ r += esc(t.slice(a, b)); continue; } const h = q.find(m => m.t === 'r'), e = q.find(m => m.t === 'e'); r += `<span class="m ${q.map(m => 'm' + m.t).join(' ')}${h?.v && h.b === b ? ' fin' : ''}"${h ? ` style="--m:${RESALTA[h.c] || RESALTA.amarillo}"${h.v ? ` data-v="${esc(h.v)}"` : ''}` : ''}${e ? ` data-u="${esc(e.u)}" title="Abrir ${esc(e.u.length > 90 ? e.u.slice(0, 89) + '…' : e.u)}"` : ''}>${esc(t.slice(a, b))}</span>`; }
+  const en = enlaces(t).filter(x => !l?.some(m => m.t === 'l' && m.a < x.b && m.b > x.a)); if (en.length) l = [...l || [], ...en.map(x => ({...x, t:'e'}))]; if (!l?.length) return esc(t); const c = [...new Set([0, t.length, ...l.flatMap(m => [Math.min(m.a, t.length), Math.min(m.b, t.length)])])].sort((a, b) => a - b); let r = '';
+  for (let i = 0; i < c.length - 1; i++){ const a = c[i], b = c[i + 1], q = l.filter(m => m.a <= a && m.b >= b); if (!q.length){ r += esc(t.slice(a, b)); continue; } const h = q.find(m => m.t === 'r'), e = q.find(m => m.t === 'l' || m.t === 'e'); r += `<span class="m ${q.map(m => 'm' + m.t).join(' ')}${h?.v && h.b === b ? ' fin' : ''}${e ? (e.t === 'l' ? ' me' : '') + (e.b === b ? ' sale' : '') : ''}"${h ? ` style="--m:${RESALTA[h.c] || RESALTA.amarillo}"${h.v ? ` data-v="${esc(h.v)}"` : ''}` : ''}${e ? ` data-u="${esc(e.u)}" title="Abrir ${esc(e.u.length > 90 ? e.u.slice(0, 89) + '…' : e.u)}"` : ''}>${esc(t.slice(a, b))}</span>`; }
   return r;
 }
+/* los escritos en el texto y los que tienen nombre, en orden */
+const todosEnlaces = (t, l) => [...enlaces(t), ...(l || []).filter(m => m.t === 'l')].sort((a, b) => a.a - b.a);
 const gist = o => o.title || o.text.trim().slice(0, 70);
 function cardHtml(o, r){
   const b = FLIP.has(o.id), t = b ? o.back : o.text, top = r === 0;
