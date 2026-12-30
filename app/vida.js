@@ -81,6 +81,10 @@ const SON = {
   hilo:(c, t) => { roce(c, t, 700, 1500, 1.8, .07, .11, .7); const o = c.createOscillator(), g = c.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(196, t + .1); o.frequency.exponentialRampToValueAtTime(174, t + .3); g.gain.setValueAtTime(0, t + .1); g.gain.linearRampToValueAtTime(.1, t + .104); g.gain.exponentialRampToValueAtTime(.0001, t + .34); o.connect(g).connect(salida(c)); o.start(t + .1); o.stop(t + .36); },
   /* se despega del papel encerado y se alisa con el dedo */
   pega:(c, t) => { roce(c, t, 2300, 5200, 2.2, .1, .1, .75); golpe(c, t + .12, 150, .1, .05); roce(c, t + .15, 1300, 800, .9, .045, .12, .3); },
+  /* un tironcito contra el clip, cuando por fin zafa, y el alambre que se cierra */
+  tiron:(c, t) => { roce(c, t, 1500, 2600, 1.6, .09, .06); },
+  zafa:(c, t) => { roce(c, t, 2200, 5200, .9, .11, .12); golpe(c, t + .01, 900, .07, .04); },
+  clip:(c, t) => { golpe(c, t, 1700, .08, .03); golpe(c, t + .06, 1100, .1, .05); roce(c, t + .02, 2600, 1700, 1, .04, .08); },
   papel:(c, t) => { roce(c, t, 1900, 4200, .8, .07, .16); roce(c, t + .11, 3800, 2100, .9, .05, .15, .2); },
   cajon:(c, t) => { roce(c, t, 260, 420, 1.1, .2, .3, .5); golpe(c, t + .28, 125, .17, .12); roce(c, t + .28, 700, 400, 1, .06, .05, .05); },
   bollo:(c, t) => { for (let i = 0; i < 6; i++) roce(c, t + i * .034 + Math.random() * .015, 1500 + Math.random() * 2600, 1200 + Math.random() * 1500, 1.6, .05 + Math.random() * .06, .03 + Math.random() * .03, .1); golpe(c, t + .62, 170, .06, .06); },
