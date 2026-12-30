@@ -31,6 +31,7 @@ node test/fichero.js               # el fichero, y lo que viene de versiones vie
 node test/cine.js                  # los videos
 node test/llega.js                 # archivos que se arrastran al corcho
 node test/mano.js                  # elegir dónde va lo que se duplica o se saca
+node test/juntos.js                # elegir varias cosas dibujadas
 node test/lupa.js                  # la lupa y la cinta de papel
 node test/adhesivos.js             # los adhesivos
 node test/nudos.js                 # cada hilo llega justo a su chinche

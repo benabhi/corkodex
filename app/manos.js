@@ -79,7 +79,7 @@ function clipCerca(cx, cy, t, dedo){
 /* con el dedo, la esquina de agrandar se toma desde bastante más lejos, y le gana a la chinche que tiene al lado: arrastrar agranda, y un toque en la chinche sigue sacando el hilo */
 function esquinaCerca(cx, cy, t){
   if (t.closest('textarea,.clip,.punta,.tag')) return null; const it = t.closest('.it')?.dataset.id, q = [...new Set([it, ...SEL])].filter(i => i && EL.has(i) && (!it || it === i)); let r = null, m = 1/0;
-  for (const i of q){ const o = S.get(i), z = EL.get(i).el.querySelector(':scope>.rz'); if (!z || o.fijo) continue; const b = z.getBoundingClientRect(), d = Math.hypot(b.x + b.width / 2 - cx, b.y + b.height / 2 - cy), [w, h] = dim(o); if (d < m && d < Math.min(SEL.has(i) ? 40 : 28, Math.min(w, h) * V.s * .42)){ m = d; r = z; } }
+  for (const i of q){ const o = S.get(i), z = EL.get(i).el.querySelector(':scope>.rz'); if (!z || o.fijo) continue; const b = z.getBoundingClientRect(), d = Math.hypot(b.x + b.width / 2 - cx, b.y + b.height / 2 - cy), [w, h] = dim(o); if (d < m && d < Math.min(SEL.has(i) ? 40 : 28, (esTira(o) ? w * .6 : Math.min(w, h)) * V.s * .42)){ m = d; r = z; } }
   return r;
 }
 /* lo demás que es chico llega a unos 44 puntos para la yema del dedo, sin comerse el papel cuando está lejos: las orejas, la tecla del casete, los bordes de una foto elegida y los clavos del cordel. Si el dedo cayó en el corcho, vale el cartelito, el hilo o el cordel que esté pegado */
@@ -193,7 +193,7 @@ function onText(){
     const old = ED.last, e = ta.selectionStart, add = t.length - old.length, a = Math.max(0, e - Math.max(add, 0)), ins = t.slice(a, e), head = t.slice(0, a), tail = t.slice(e); let lo = 0, hi = ins.length; while (lo < hi){ const m = (lo + hi + 1) >> 1; ok(head + ins.slice(0, m) + tail) ? lo = m : hi = m - 1; }
     if (lo && lo < ins.length){ const sp = ins.slice(0, lo + 1).search(/\s\S*$/); if (sp > lo * .6) lo = sp; } t = ok(head + ins.slice(0, lo) + tail) ? head + ins.slice(0, lo) + tail : old; rest = ins.slice(lo).replace(/^\s+/, ''); ta.value = t; ta.setSelectionRange(a + lo, a + lo); shake(); if (!note) ED.rest = {text:rest, full:head + ins + tail};
   } else ED.rest = null;
-  ED.mar = correr(ED.mar, ED.last, t, ta.selectionStart); ED.last = t; const e = EL.get(ED.id)?.el; if (tira) e.style.width = anchoTira(t) + 'px'; else if (note){ const f = fitNote(t, o.w, o.h); ta.parentNode.style.fontSize = f.fs + 'px'; ta.parentNode.style.lineHeight = f.lh + 'px'; } else { const f = fit(t, o.size, o.font, back); e.style.setProperty('--fs', f.fs + 'px'); e.style.setProperty('--l', f.lh + 'px'); }
+  ED.mar = correr(ED.mar, ED.last, t, ta.selectionStart); ED.last = t; const e = EL.get(ED.id)?.el; if (tira) e.style.width = dim({...o, text:t})[0] + 'px'; else if (note){ const f = fitNote(t, o.w, o.h); ta.parentNode.style.fontSize = f.fs + 'px'; ta.parentNode.style.lineHeight = f.lh + 'px'; } else { const f = fit(t, o.size, o.font, back); e.style.setProperty('--fs', f.fs + 'px'); e.style.setProperty('--l', f.lh + 'px'); }
   ta.scrollTop = 0; soon({[back ? 'back' : 'text']:t, [marcaDe(ED)]:ED.mar}); pintarCapa(); tools();
 }
 function endEdit(){
@@ -333,6 +333,8 @@ mesa.addEventListener('pointermove', e => {
     if (g.lado === 'w') x = Math.max(0, Math.min(x2 - mx, x + ux)); if (g.lado === 'e') x2 = Math.min(1, Math.max(x + mx, x2 + ux)); if (g.lado === 'n') y = Math.max(0, Math.min(y2 - my, y + uy)); if (g.lado === 's') y2 = Math.min(1, Math.max(y + my, y2 + uy));
     const n = {x, y, w:x2 - x, h:y2 - y}, q = g.nue = {crop:n, x:rnd(o.x + (x - c.x) * W), y:rnd(o.y + (y - c.y) * H), w:rnd(n.w * W) + 18, h:rnd(n.h * H) + 9 + pieH(o)}, e = EL.get(g.id).el; e.classList.add('corriendo'); e.style.width = q.w + 'px'; e.style.height = q.h + 'px'; e.querySelector('img').style.cssText = corte(n); place(e, {...o, ...q}, 0); }
   else if (g.on === 'talla'){ const o = S.get(g.id), [w0, h0] = SZ[o.size], q = w0 + (dx / V.s + dy / V.s * w0 / h0) / 2, cerca = [1, 2, 3].reduce((a, n) => Math.abs(SZ[n][0] - q) < Math.abs(SZ[a][0] - q) ? n : a), n = [1, 2, 3].find(n => n >= cerca && (n >= o.size || entra(o, n))); g.poco = n > cerca; talla(g.id, n); }
+  else if (g.on === 'medida' && esTira(S.get(g.id))){ /* la cinta crece pareja, con su letra */
+    const o = S.get(g.id), el = EL.get(g.id).el, [w, h] = dim(o), r = -giro(o) * Math.PI / 180, ux = (dx * Math.cos(r) - dy * Math.sin(r)) / V.s, uy = (dx * Math.sin(r) + dy * Math.cos(r)) / V.s, k = Math.max(.5, Math.min(5, (o.tz || 1) * (1 + (ux * w + uy * h) / (w * w + h * h)))); g.tz = Math.round(k * 100) / 100; const [W, H] = dim({...o, tz:g.tz}); el.style.setProperty('--k', g.tz); el.style.width = W + 'px'; el.style.height = H + 'px'; }
   else if (g.on === 'medida' && S.get(g.id).k === 'n'){ /* el texto se reacomoda mientras se estira, y no se achica más de lo que entra */
     const o = S.get(g.id), el = EL.get(g.id).el, [w0, h0] = dim(o), r = -giro(o) * Math.PI / 180, ux = (dx * Math.cos(r) - dy * Math.sin(r)) / V.s, uy = (dx * Math.sin(r) + dy * Math.cos(r)) / V.s; let w = rnd(Math.max(120, Math.min(600, w0 + ux))), h = rnd(Math.max(100, Math.min(600, h0 + uy))), f = fitNote(o.text, w, h);
     if (!f.ok){ while (!f.ok && h < 600) f = fitNote(o.text, w, h = Math.min(600, h + 10)); if (!f.ok) return; } g.wh = [w, h]; el.style.width = w + 'px'; el.style.height = h + 'px'; const x = el.querySelector('.tx'); x.style.fontSize = f.fs + 'px'; x.style.lineHeight = f.lh + 'px'; }
@@ -356,6 +358,7 @@ function up_(e){
   else if (g.on === 'marca'){ const m = S.get(g.id).mk[g.i]; dropMark(m, e.clientX, e.clientY, g.id, g.i); }
   else if (g.on === 'borde' && g.nue){ const c = g.nue.crop; act(() => up(g.id, {...g.nue, crop:c.w > .995 && c.h > .995 ? undefined : c})); }
   else if (g.on === 'talla' && TALLA){ const n = TALLA.n; TALLA = null; EL.get(g.id)?.el.classList.remove('estira'); if (n !== S.get(g.id).size) setCard(g.id, {size:n}); else talla(g.id, 0); if (g.poco) say('Más chica no puede ser: el texto no entraría entero'); }
+  else if (g.on === 'medida' && g.tz){ act(() => up(g.id, {tz:g.tz})); }
   else if (g.on === 'medida' && g.wh){ act(() => up(g.id, {w:g.wh[0], h:g.wh[1]})); }
   else if (g.on === 'clavo' && g.xw){ act(() => { up(g.id, {x:rnd(g.xw[0]), w:rnd(g.xw[1])}); acomodar(g.id); }); }
   cancelG();
