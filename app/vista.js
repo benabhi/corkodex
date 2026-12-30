@@ -230,21 +230,25 @@ function steps(){ const q = 1.3 ** Math.round(Math.log(V.s) / Math.log(1.3)); if
   for (const l of [LT, LC]) V.s < MUY ? l.style.setProperty('--s', V.s) : l.style.removeProperty('--s'); }
 function stale(){ if (!seen) return true; const m = 40 / V.s, [a, b] = toWorld(0, 0), [c, d] = toWorld(innerWidth, innerHeight), n = seen.b; return a - m < n[0] || b - m < n[1] || c + m > n[2] || d + m > n[3] || V.s > seen.s * 1.8; }
 /* el corcho se acerca y se aleja pegado a las cosas. Por debajo del 50 % deja de achicarse (se vería la repetición), y queda quieto bajo los dedos */
-let CO = null, foco = null, capa = 0, nitido = 0;
+let CO = null, foco = null;
 function corcho(){
   const u = Math.max(.5, V.s); if (!CO) CO = {x:V.x, y:V.y, u};
   else { const a = V.s / CO.s, r = u / CO.u, [cx, cy] = foco || [innerWidth / 2, innerHeight / 2]; CO.x = V.x + a * (cx - CO.vx) + (CO.x - cx) * r; CO.y = V.y + a * (cy - CO.vy) + (CO.y - cy) * r; CO.u = u; }
-  /* la capa mide lo justo para tapar la pantalla: una enorme, de cerca, le saca memoria al teléfono y titila */
-  if (u < capa || u > capa * 1.7){ capa = Math.max(.5, u * .8); fondo.style.setProperty('--u', capa); }
-  foco = null; CO.s = V.s; CO.vx = V.x; CO.vy = V.y; const t = 400 * u, m = v => ((v % t) + t) % t - t; fondo.style.transform = `translate(${m(CO.x)}px,${m(CO.y)}px) scale(${u})`;
+  foco = null; CO.s = V.s; CO.vx = V.x; CO.vy = V.y; pintaCorcho();
 }
-/* el corcho conserva su capa entre un movimiento y otro; se rehace solo si cambió el tamaño, para que quede nítido */
-function afilar(){ if (nitido === CO.u) return; nitido = CO.u; fondo.style.willChange = 'auto'; requestAnimationFrame(() => requestAnimationFrame(() => fondo.style.willChange = '')); }
+/* el corcho es un lienzo del tamaño de la pantalla que se pinta entero en cada cuadro. Como capa que se desliza, en los teléfonos quedaba con pedazos sin pintar: titilaba, o se le veía otra textura */
+const LZ = fondo.getContext('2d'), TRAMA = $('#trama'); let trama = null;
+function pintaCorcho(){
+  if (!CO || !(trama ||= TRAMA.complete && TRAMA.naturalWidth ? LZ.createPattern(TRAMA, 'repeat') : null)) return;
+  const r = Math.min(devicePixelRatio || 1, 2), w = Math.round(innerWidth * r), h = Math.round(innerHeight * r), k = CO.u * r, t = 400 * k, m = v => ((v * r % t) + t) % t - t, x = m(CO.x), y = m(CO.y); if (fondo.width !== w || fondo.height !== h){ fondo.width = w; fondo.height = h; }
+  LZ.imageSmoothingQuality = 'medium'; LZ.setTransform(k, 0, 0, k, x, y); LZ.fillStyle = trama; LZ.fillRect(-x / k, -y / k, w / k, h / k);
+}
+TRAMA.addEventListener('load', pintaCorcho); fondo.addEventListener('contextrestored', () => { trama = null; pintaCorcho(); }); document.addEventListener('visibilitychange', () => document.hidden || pintaCorcho());
 /* al terminar de moverse, los textos de los casetes se vuelven a pintar: que nunca quede uno a medio dibujar */
 const repinta = () => { for (const {el} of EL.values()) if (el.classList.contains('casete')) el.classList.toggle('tac'); };
 function view(force){
   W.style.transform = `translate(${V.x}px,${V.y}px) scale(${V.s})`; corcho(); if (force || !raf || V.s === seen?.s) steps(); else if (V.s < .5 !== mesa.classList.contains('far') || V.s < LEJOS !== mesa.classList.contains('lejos') || V.s < MUY !== mesa.classList.contains('muylejos')) steps();
-  if (force || stale()) sync(); W.style.willChange = 'transform'; clearTimeout(calm); calm = setTimeout(() => { steps(); sync(); repinta(); W.style.willChange = 'auto'; afilar(); store('vista', V); window.onView?.(); }, 160); miniSoon(); window.onView?.();
+  if (force || stale()) sync(); W.style.willChange = 'transform'; clearTimeout(calm); calm = setTimeout(() => { steps(); sync(); repinta(); W.style.willChange = 'auto'; store('vista', V); window.onView?.(); }, 160); miniSoon(); window.onView?.();
 }
 let raf = 0; const viewSoon = () => { raf ||= requestAnimationFrame(() => { view(); raf = 0; }); };
 function zoomAt(cx, cy, k){ const s = Math.max(SMIN, Math.min(SMAX, V.s * k)), [x, y] = toWorld(cx, cy); V.s = s; V.x = cx - x * s; V.y = cy - y * s; foco = [cx, cy]; viewSoon(); }
