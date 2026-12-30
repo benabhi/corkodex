@@ -1,0 +1,41 @@
+# Desarrollar Corkodex
+
+La app es HTML, CSS y JavaScript sin compilar, en `app/`. La versión de Windows la envuelve con [Tauri](https://tauri.app), en `src-tauri/`, y la de Android con dos clases de Java sin bibliotecas, en `android/`.
+
+```sh
+npx serve app                      # abrirla en el navegador
+npx @tauri-apps/cli@2 build        # armar el instalador (en Windows)
+npm i --no-save playwright && npx playwright install chromium
+node test/corcho.js                # probar todo
+node test/hilos.js                 # recuadros, nudos, PDF y papelera
+node test/grabadora.js             # seguir un casete, cerrar con uno adentro, copias
+node test/volumen.js               # volumen parejo en los casetes
+node test/doble.js                 # doble clic que centra y acerca
+node test/curvas.js                # puntos en líneas y flechas dibujadas
+node test/duplicar.js              # copiar un cartón con todo lo que lleva
+node test/celular.js               # celular, tablet, grabadora y casetes, con toques
+android/armar.sh prueba            # armar la app de Android, con ANDROID_HOME apuntando al SDK
+node test/varias.js                # elegir varias y deshacer, con el dedo
+node test/deshacer.js              # todo lo que cambia el corcho deja «Deshacer» a mano
+node test/sacar.js                 # sacar fichas del fichero, con el dedo
+node test/esquina.js               # agrandar desde la esquina, con el dedo
+node test/cordel.js                # el nombre del cordel, en su papelito
+node test/broche.js                # el nudo quieto en el broche mientras se mueve la vista
+node test/dedos.js                 # lugares chicos con el dedo, copia, pestaña del clip y brújula
+node test/marcas.js                # la caja de marcas en el celular
+node test/lugares.js               # nada cambia de lugar entre celular, tablet y compu
+node test/celu.js                  # lo que cambia en Android, con un teléfono de mentira
+node test/android.js               # la APK, en un teléfono conectado con adb
+node test/teclado.js               # teclado, foco y lectores de pantalla
+node test/fichero.js               # el fichero, y lo que viene de versiones viejas
+node test/cine.js                  # los videos
+node test/lupa.js                  # la lupa y la cinta de papel
+node test/adhesivos.js             # los adhesivos
+node test/nudos.js                 # cada hilo llega justo a su chinche
+node test/corchos.js               # varios corchos, y marcas en el cartón
+node test/muestra.js               # la página de solo lectura
+node test/nube.js                  # probar la sincronización con un GitHub de mentira
+node test/fotos.js                 # rehacer las imágenes del README
+```
+
+Al subir a `main` una versión nueva en `src-tauri/`, GitHub compila el instalador, lo prueba en Windows y lo publica con las notas de `docs/notas/X.Y.Z.md`. Después, `herramientas/anunciar.sh X.Y.Z` lo firma y lo anuncia en `docs/windows.json`, que es lo que miran las apps instaladas.
