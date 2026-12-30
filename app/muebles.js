@@ -306,6 +306,7 @@ let warned = 0; window.onSaved = s => { estado(); if (s === 'off' && now() - war
   await Promise.all([...FONTS.flatMap(f => [`16px ${f[2]}`, `700 16px ${f[2]}`]), '500 16px "Zilla Slab"', '600 16px "Zilla Slab"'].map(f => document.fonts.load(f).catch(() => {}))); colgar(); repaint(); view(true); if (!v && ITEMS.length) seeAll(); if (store('blockabierto') && innerWidth > 760) abrirBlock(true, false); window.ready = true;
   if (!G.idb && !window.claude && !VER) say('Este navegador no guarda datos en esta ventana. Guardá una copia antes de cerrar.', 'Entendido', () => {}, 12000);
   if (!VER) await volverTape().catch(e => console.warn('casete', e));
+  if (!VER) setTimeout(() => preparar(stkT), 1500);
   setTimeout(() => barrer().catch(e => console.warn('barrer', e)), 8000);
   document.body.classList.remove('cambia');
   nube?.arrancar().catch(e => console.warn('github', e));

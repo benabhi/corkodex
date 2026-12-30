@@ -75,6 +75,14 @@ function stkUrl(id){
   if (STK.has(id)) return STK.get(id); STK.set(id, STK0); const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(stkSvg(DC_STK.a[id]));
   i.decode().then(() => { const c = document.createElement('canvas'); c.width = c.height = 240; c.getContext('2d').drawImage(i, 0, 0, 240, 240); return new Promise(r => c.toBlob(r)); }).then(b => { const u = URL.createObjectURL(b); STK.set(id, u); document.querySelectorAll(`img[data-s="${id}"]`).forEach(e => e.src = u); }).catch(() => STK.delete(id)); return STK0;
 }
+/* los adhesivos se van dibujando de fondo, de a uno y solo cuando no se está haciendo nada, para que la caja de marcas abra ya lista: primero el tema elegido */
+const cuandoPueda = f => window.requestIdleCallback ? requestIdleCallback(f) : setTimeout(() => f({timeRemaining:() => 50}), 60);
+let tocado = 0; for (const t of ['pointerdown', 'pointermove', 'wheel', 'keydown']) addEventListener(t, () => tocado = performance.now(), {passive:true, capture:true});
+async function preparar(tema = 0){
+  await needStk(); if (!window.DC_STK) return; for (const u of ['madera-roble', 'kraft', 'crepe']) new Image().src = `img/${u}.webp`;
+  const c = DC_STK.c, l = [...(c[tema] || c[0])[2], ...c.flatMap(x => x[2])].map(x => x[0]);
+  const uno = d => { if (document.hidden || W.style.willChange === 'transform' || ED || performance.now() - tocado < 900 || d.timeRemaining() < 8) return setTimeout(() => cuandoPueda(uno), 250); while (l.length && (STK.has(l[0]) || !DC_STK.a[l[0]])) l.shift(); if (!l.length) return window.marcasListas = true; stkUrl(l.shift()); setTimeout(() => cuandoPueda(uno), 40); }; cuandoPueda(uno);
+}
 const FECHADO = /^\d{1,2} [A-Z]{3} \d{4}$/, NUMERADO = /^N\.º (\d+)$/;
 function markHtml(m, i){
   const at = `data-m="${i}" style="left:${(m.x * 100).toFixed(1)}%;top:${(m.y * 100).toFixed(1)}%;`;
@@ -247,17 +255,17 @@ TRAMA.addEventListener('load', pintaCorcho); fondo.addEventListener('contextrest
 /* al terminar de moverse, los textos de los casetes se vuelven a pintar: que nunca quede uno a medio dibujar */
 const repinta = () => { for (const {el} of EL.values()) if (el.classList.contains('casete')) el.classList.toggle('tac'); };
 function view(force){
-  W.style.transform = `translate(${V.x}px,${V.y}px) scale(${V.s})`; corcho(); if (force || !raf || V.s === seen?.s) steps(); else if (V.s < .5 !== mesa.classList.contains('far') || V.s < LEJOS !== mesa.classList.contains('lejos') || V.s < MUY !== mesa.classList.contains('muylejos')) steps();
+  W.style.transform = `translate(${V.x}px,${V.y}px) scale(${V.s})`; corcho(); if (force || !raf && !volando || V.s === seen?.s) steps(); else if (V.s < .5 !== mesa.classList.contains('far') || V.s < LEJOS !== mesa.classList.contains('lejos') || V.s < MUY !== mesa.classList.contains('muylejos')) steps();
   if (force || stale()) sync(); W.style.willChange = 'transform'; clearTimeout(calm); calm = setTimeout(() => { steps(); sync(); repinta(); W.style.willChange = 'auto'; store('vista', V); window.onView?.(); }, 160); miniSoon(); window.onView?.();
 }
 let raf = 0; const viewSoon = () => { raf ||= requestAnimationFrame(() => { view(); raf = 0; }); };
 function zoomAt(cx, cy, k){ const s = Math.max(SMIN, Math.min(SMAX, V.s * k)), [x, y] = toWorld(cx, cy); V.s = s; V.x = cx - x * s; V.y = cy - y * s; foco = [cx, cy]; viewSoon(); }
-let flying = 0;
+let flying = 0, volando = false; /* en vuelo, los detalles que dependen del zoom esperan a llegar */
 function flyTo(x, y, s, then){
   cancelAnimationFrame(flying); const a = {...V}, t0 = performance.now(), T = matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 380, c0 = toWorld(innerWidth / 2, innerHeight / 2), c1 = [(innerWidth / 2 - x) / s, (innerHeight / 2 - y) / s];
-  const step = n => { const k = Math.max(0, Math.min(1, (n - t0) / T)), e = 1 - (1 - k) ** 3; V.s = a.s * (s / a.s) ** e; const cx = c0[0] + (c1[0] - c0[0]) * e, cy = c0[1] + (c1[1] - c0[1]) * e; V.x = innerWidth / 2 - cx * V.s; V.y = innerHeight / 2 - cy * V.s; view(k === 1); if (k < 1) flying = requestAnimationFrame(step); else then?.(); }; flying = requestAnimationFrame(step);
+  const step = n => { const k = Math.max(0, Math.min(1, (n - t0) / T)), e = 1 - (1 - k) ** 3; V.s = a.s * (s / a.s) ** e; const cx = c0[0] + (c1[0] - c0[0]) * e, cy = c0[1] + (c1[1] - c0[1]) * e; V.x = innerWidth / 2 - cx * V.s; V.y = innerHeight / 2 - cy * V.s; volando = k < 1; view(k === 1); if (k < 1) flying = requestAnimationFrame(step); else then?.(); }; flying = requestAnimationFrame(step);
 }
-const stopFly = () => cancelAnimationFrame(flying);
+const stopFly = () => { cancelAnimationFrame(flying); volando = false; };
 function flyItem(id, glow = true){ const o = S.get(id); if (!placed(o)) return; const [w, h] = dim(o), s = Math.min(Math.max(V.s < .7 ? 1 : V.s, .7), (innerWidth - 24) / w, 1.3), H = innerHeight - shelfH(); flyTo(innerWidth / 2 - (o.x + w / 2) * s, H / 2 - (o.y + h / 2) * s + 15, s, () => { if (!glow) return; const e = EL.get(id)?.el; e?.classList.add('brilla'); setTimeout(() => EL.get(id)?.el.classList.remove('brilla'), 1700); }); }
 function seeAll(){
   if (!ITEMS.length) return; let a = 1/0, b = 1/0, c = -1/0, d = -1/0; for (const o of ITEMS){ const [w, h] = dim(o); a = Math.min(a, o.x); b = Math.min(b, o.y); c = Math.max(c, o.x + w); d = Math.max(d, o.y + h); }
