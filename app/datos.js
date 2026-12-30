@@ -144,7 +144,10 @@ async function readFile(f){
 const N = (v, d = 0) => Number.isFinite(+v) ? Math.max(-1e6, Math.min(1e6, +v)) : d, T = (v, n) => String(v ?? '').slice(0, n), has = (t, v, d) => Object.hasOwn(t, v) ? v : d;
 /* un adhesivo propio es una imagen chica que viaja adentro del proyecto */
 const esAdhesivo = v => typeof v === 'string' && v.length < 140000 && /^data:image\/(webp|png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(v);
-const limpiarMk = l => (Array.isArray(l) ? l : []).slice(0, 40).filter(m => m && 'fsjh'.includes(m.k)).map(m => ({k:m.k, v:T(m.v, 40), c:T(m.c, 12), x:N(m.x, .5), y:N(m.y, .5), r:N(m.r)}));
+/* marcadores de un PDF: p página, a altura en la página, y altura en el corcho si se corrió a mano */
+const limpiarMar = l => l.slice(0, 60).filter(m => m && m.id).map(m => ({id:T(m.id, 40), p:Math.max(1, Math.round(N(m.p, 1))), a:Math.max(0, Math.min(1, N(m.a))), c:has(PAPELITO, m.c, 'amarillo'), t:T(m.t, 40), ...(m.y != null && {y:Math.max(0, Math.min(1, N(m.y)))})}));
+const PAPELITO = {amarillo:'#f2c230', coral:'#ef7f6d', celeste:'#79b8dd', verde:'#8fc06a', lila:'#b9a0dc'};
+const limpiarMk = l => (Array.isArray(l) ? l : []).slice(0, 40).filter(m => m && 'fsjh'.includes(m.k)).map(m => ({k:m.k, v:T(m.v, 40), c:T(m.c, 12), x:N(m.x, .5), y:N(m.y, .5), r:N(m.r), ...(m.k !== 'f' && m.t && +m.t !== 1 && {t:Math.max(.5, Math.min(8, N(m.t, 1)))})}));
 function fixItem(o){
   const b = {...o, updated:N(o.updated) || now(), created:Number.isFinite(o.created) ? o.created : now()}; b.updated = Number.isFinite(o.updated) ? o.updated : now(); if (o.del) b.del = +o.del || now(); else delete b.del;
   if ('x' in o) b.x = N(o.x); if ('y' in o) b.y = N(o.y); if ('w' in o) b.w = Math.max(60, N(o.w, 200)); if ('h' in o) b.h = Math.max(40, N(o.h, 200)); b.z = N(o.z);
@@ -162,6 +165,7 @@ function fixItem(o){
   if (o.k === 'f'){ const c = o.crop, f = v => Math.max(0, Math.min(1, N(v))); b.txt = T(o.txt, 60); b.pol = o.pol ? 1 : 0; b.hold = o.hold === 'cinta' ? 'cinta' : ''; if (c && f(c.w) > .02 && f(c.h) > .02) b.crop = {x:f(c.x), y:f(c.y), w:f(c.w), h:f(c.h)}; else delete b.crop; b.pins = clavos(f); }
   if (o.k === 'g'){ b.mat = o.mat === 'hilo' ? 'hilo' : 'kraft'; if (o.mat === 'hilo') b.pc = has(HILO, o.pc, 'roja'); if (o.mk?.length) b.mk = limpiarMk(o.mk); else delete b.mk; if (o.pins?.length) b.pins = clavos(v => Math.max(0, Math.min(20000, rnd(N(v))))); else delete b.pins; }
   if (o.k === 'f') if (Array.isArray(o.sub) && o.sub.length) b.sub = o.sub.slice(0, 2000).filter(s => s && Array.isArray(s.r)).map(s => ({id:T(s.id, 40) || uid('s'), p:Math.max(1, Math.round(N(s.p, 1))), r:s.r.slice(0, 80).filter(Array.isArray).map(q => [0, 1, 2, 3].map(i => Math.max(0, Math.min(1, N(q[i]))))), c:has(RESALTA, s.c, 'amarillo'), t:T(s.t, 6000), ...(s.v && {v:T(s.v, 200)})})); else delete b.sub;
+  if (o.k === 'f') if (Array.isArray(o.mar) && o.mar.length) b.mar = limpiarMar(o.mar); else delete b.mar;
   if (o.k === 'f') b.file = {id:String(o.file?.id || ''), type:T(o.file?.type, 60), name:T(o.file?.name, 120), ...(Array.isArray(o.file?.pags) ? {pags:o.file.pags.map(p => T(p, 6000))} : {}), ...(o.file?.n ? {n:N(o.file.n)} : {}), ...(o.file?.s ? {s:Math.max(0, N(o.file.s))} : {}), ...(Array.isArray(o.file?.mas) && o.file.mas.length ? {mas:o.file.mas.slice(0, 500).filter(p => p?.id).map(p => ({id:String(p.id), type:T(p.type, 60), s:Math.max(0, N(p.s))}))} : {}), ...(o.file?.tapa?.id ? {tapa:{id:String(o.file.tapa.id), type:T(o.file.tapa.type, 60)}} : {})};
   return b;
 }

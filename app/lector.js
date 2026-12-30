@@ -2,7 +2,7 @@
    el documento del corcho como {id, p:página, r:[[x, y, ancho, alto]] en fracciones de la hoja, c:color, t:texto, v:comentario}. */
 'use strict';
 const prolijo = t => t.replace(/\u00ad/g, '').replace(/(\p{Ll})-[ \t]*\r?\n\s*(?=\p{Ll})/gu, '$1').replace(/\s+/g, ' ').trim();
-async function verPdf(o, corta){
+async function verPdf(o, corta, mar){
   const v = mk('velo visor lector'), m = mk('mandos wood'), HOJAS = []; let d = null, W = 0, zoom = 1, B = null, prop = 1.4, turno = 0; v.append(m); v.tabIndex = -1; document.body.append(v);
   const yo = () => S.get(o.id), b = (t, tip, f, cl = 'bt') => { const e = mk(cl, t, 'button'); e.title = tip; e.setAttribute('aria-label', tip); e.onclick = f; m.append(e); return e; };
   b('−', 'Alejar', () => acercar(zoom / 1.25), 'bt zz'); const cu = b('100 %', 'Volver al tamaño normal', () => acercar(1), 'bt cuanto'); b('+', 'Acercar', () => acercar(zoom * 1.25), 'bt zz');
@@ -35,13 +35,13 @@ async function verPdf(o, corta){
     B.onpointerdown = e => { e.stopPropagation(); if (!e.target.closest('input')) e.preventDefault(); }; v.append(B);
     const caja = Q ? [Q.caja, Q.fin] : (() => { const l = [...v.querySelectorAll(`.subs i[data-s="${CSS.escape(s.id)}"]`)].map(i => i.getBoundingClientRect()); return [l[0], l.at(-1)]; })(), lugar = () => { const h = B.offsetHeight, a = caja[0], z = caja[1], dedo = matchMedia('(pointer:coarse)').matches, sobre = !dedo && a.top - h - 10 > 66; B.style.left = Math.max(8, Math.min((sobre ? a.left + a.width / 2 : z.left + z.width / 2) - B.offsetWidth / 2, v.getBoundingClientRect().left + v.clientWidth - B.offsetWidth - 8)) + 'px'; B.style.top = Math.min(sobre ? a.top - h - 10 : z.bottom + (dedo ? 28 : 10), v.getBoundingClientRect().bottom - h - 10) + 'px'; }; B.style.maxWidth = v.clientWidth - 16 + 'px'; lugar();
   }
-  let toque = null, quieto = 0; v.addEventListener('pointerdown', e => { toque = e.target.closest('.fmt,.mandos') ? null : [e.clientX, e.clientY, e.target === v]; if (toque && B) sinBarra(); });
+  let toque = null, quieto = 0; v.addEventListener('pointerdown', e => { toque = e.target.closest('.fmt,.mandos,.canto,.mar') ? null : [e.clientX, e.clientY, e.target === v]; if (toque && B) sinBarra(); });
   v.addEventListener('pointerup', e => { const t = toque; toque = null; if (!t || v.classList.contains('cortando')) return; const mov = Math.hypot(e.clientX - t[0], e.clientY - t[1]) > 4; setTimeout(() => { if (!v.isConnected) return; const Q = leer(); if (Q) return barra(Q); if (mov) return; const i = encima(e), s = i && yo()?.sub?.find(s => s.id === i.dataset.s); if (s) barra(null, s); else if (t[2] && e.target === v && e.clientX < v.clientWidth) v.remove(); }); });
   v.addEventListener('pointermove', e => { if (e.buttons || B || e.pointerType === 'touch') return; const i = encima(e), el = i?.dataset.v ? i : null; v.style.cursor = i ? 'pointer' : ''; if (GLO?.de !== i?.dataset.s){ verGlobo(el); if (GLO) GLO.de = i.dataset.s; } });
   v.addEventListener('scroll', () => { if (B && !B.contains(document.activeElement)) sinBarra(); }, {passive:true});
   const conDedo = () => { if (!v.isConnected) return document.removeEventListener('selectionchange', conDedo); if (!matchMedia('(pointer:coarse)').matches || B?.contains(document.activeElement)) return; clearTimeout(quieto); quieto = setTimeout(() => { const Q = leer(); if (Q) barra(Q); }, 350); }; document.addEventListener('selectionchange', conDedo);
-  v.addEventListener('keydown', e => { const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(); if (e.target.closest('input')) return; if (c && (k === 'z' || k === 'y')){ e.preventDefault(); k === 'y' || e.shiftKey ? redo() : undo(); sinBarra(true); pintar(); } else if (c && '+-=0'.includes(k)){ e.preventDefault(); acercar(k === '0' ? 1 : k === '-' ? zoom / 1.25 : zoom * 1.25); } });
-  try{ d = await openPdf(await getBlob(o.file.id)); const r = (await d.getPage(1)).getViewport({scale:1}); prop = r.height / r.width; if (!v.isConnected) return; for (let i = 1; i <= d.numPages; i++){ const h = mk('hojita'); h.dataset.p = i; h.append(document.createElement('canvas')); HOJAS.push(h); v.append(h); } medir(); pintar(); if (corta) set(true); }
+  v.addEventListener('keydown', e => { const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(); if (e.target.closest('input')) return; if (c && (k === 'z' || k === 'y')){ e.preventDefault(); k === 'y' || e.shiftKey ? redo() : undo(); sinBarra(true); pintar(); v.mares?.(); } else if (c && '+-=0'.includes(k)){ e.preventDefault(); acercar(k === '0' ? 1 : k === '-' ? zoom / 1.25 : zoom * 1.25); } });
+  try{ d = await openPdf(await getBlob(o.file.id)); const r = (await d.getPage(1)).getViewport({scale:1}); prop = r.height / r.width; if (!v.isConnected) return; for (let i = 1; i <= d.numPages; i++){ const h = mk('hojita'); h.dataset.p = i; h.append(document.createElement('canvas')); HOJAS.push(h); v.append(h); } medir(); pintar(); ponerMarcadores(v, o.id, HOJAS); if (mar) irAMar(v, o.id, mar); if (corta) set(true); }
   catch(e){ console.warn(e); v.append(mk('', 'No pude abrir este PDF.', 'p')); }
   v.focus({preventScroll:true});
 }

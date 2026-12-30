@@ -71,6 +71,22 @@ fn open_page(page: &str, name: Option<String>) -> Result<(), String> {
         "novedades" => "https://github.com/benabhi/corkodex/releases",
         _ => return Err("Página desconocida".into()),
     };
+    abrir(url)
+}
+
+/// Abre en el navegador una dirección escrita en una ficha: solo páginas web, y sin nada raro adentro.
+#[tauri::command]
+fn open_link(url: &str) -> Result<(), String> {
+    let bien = (url.starts_with("https://") || url.starts_with("http://"))
+        && url.len() <= 2000
+        && url.chars().all(|c| c.is_ascii_graphic() && !matches!(c, '"' | '<' | '>' | '\\' | '^' | '`' | '|'));
+    if !bien {
+        return Err("Dirección no válida".into());
+    }
+    abrir(url)
+}
+
+fn abrir(url: &str) -> Result<(), String> {
     #[cfg(windows)]
     let mut cmd = {
         let mut c = std::process::Command::new("rundll32");
@@ -150,7 +166,7 @@ fn main() {
         )
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .invoke_handler(tauri::generate_handler![save_file, full_screen, open_page, buscar_version, actualizar])
+        .invoke_handler(tauri::generate_handler![save_file, full_screen, open_page, open_link, buscar_version, actualizar])
         .run(tauri::generate_context!())
         .expect("no se pudo abrir Corkodex");
 }
