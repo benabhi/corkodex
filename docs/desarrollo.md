@@ -35,6 +35,7 @@ node test/juntos.js                # elegir varias cosas dibujadas
 node test/cinta.js                 # girar y agrandar una cinta de papel
 node test/lupa.js                  # la lupa y la cinta de papel
 node test/adhesivos.js             # los adhesivos
+node test/leer.js                  # el block al lado de un PDF, y anotar lo elegido
 node test/nudos.js                 # cada hilo llega justo a su chinche
 node test/corchos.js               # varios corchos, y marcas en el cartón
 node test/muestra.js               # la página de solo lectura
