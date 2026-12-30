@@ -23,7 +23,14 @@ function lugaresMar(o){
   const n = Math.max(1, o.file.n || 1, ...o.mar.map(m => m.p)), l = o.mar.map(m => [m, (m.y ?? .08 + (m.p - 1 + m.a) / n * .84) * o.h]).sort((a, b) => a[1] - b[1] || a[0].p - b[0].p), g = Math.min(27, (o.h - 28) / Math.max(1, l.length - 1));
   l.forEach((x, i) => x[1] = Math.max(x[1], i ? l[i - 1][1] + g : 14)); for (let i = l.length - 1; i >= 0; i--) l[i][1] = Math.min(l[i][1], i === l.length - 1 ? o.h - 14 : l[i + 1][1] - g); return l;
 }
-const nombreMar = m => m.t || String(m.p), banderas = o => o.mar?.length ? lugaresMar(o).map(([m, y]) => `<button class="mar" tabindex="-1" data-k="${esc(m.id)}" title="${esc(m.t ? `${m.t}, página ${m.p}` : `Página ${m.p}`)}" style="--m:${PAPELITO[m.c]};top:${y.toFixed(1)}px"><span>${esc(nombreMar(m))}</span></button>`).join('') : '';
+const nombreMar = m => m.t || String(m.p);
+/* las hojas del PDF con sus marcadores. Cada uno sale de entre las suyas: el de las primeras páginas, pegado a la tapa; el de las últimas, del fondo. En un fajo lo tapan las hojas de adelante; en un libro nace más afuera, sobre el canto. El de la página 1 va pegado encima */
+function hojasMar(o, H){
+  if (!o.mar?.length) return H.join(''); const n = Math.max(2, o.file.n || 1, ...o.mar.map(m => m.p)), libro = formaPdf(o) === 'd4', c = H.map(() => '');
+  for (const x of lugaresMar(o)){ const f = (x[0].p - 1) / (n - 1), sola = x[0].p === 1 || H.length < 2; c[libro || sola ? H.length - 1 : Math.round((1 - f) * (H.length - 2))] += bandera(x, sola ? '' : libro ? ' canteado' : ' entre', f); }
+  return H.map((h, i) => h + c[i]).join('');
+}
+const bandera = ([m, y], k, f) => `<button class="mar${k}" tabindex="-1" data-k="${esc(m.id)}" title="${esc(m.t ? `${m.t}, página ${m.p}` : `Página ${m.p}`)}" style="--m:${PAPELITO[m.c]};--f:${f.toFixed(3)};top:${y.toFixed(1)}px"><span>${esc(nombreMar(m))}</span></button>`;
 /* con el dedo, de lejos, la zona de cada uno pisa a los de al lado: vale el más cercano */
 const marCerca = (e, y) => [...e.parentNode.querySelectorAll('.mar')].reduce((a, b) => { const d = x => { const r = x.getBoundingClientRect(); return Math.abs(r.y + r.height / 2 - y); }; return d(b) < d(a) ? b : a; }, e);
 function correrMar(g){ const o = S.get(g.id); g.my0 ??= parseFloat(g.mar.style.top); g.vuelve = () => { g.mar.style.top = g.my0 + 'px'; g.mar.classList.remove('corre'); }; g.my = Math.max(14, Math.min(o.h - 14, g.my0 + (g.cy - g.y) / V.s)); g.mar.style.top = g.my + 'px'; g.mar.classList.add('corre'); }
