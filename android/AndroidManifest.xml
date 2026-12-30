@@ -6,6 +6,8 @@
     <!-- sin este, el WebView no llega al micrófono aunque la persona lo permita -->
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- para terminar de subir a GitHub cuando se apaga la pantalla: un minuto como mucho -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
 
     <!-- allowBackup apagado: lo guardado puede incluir la clave de GitHub, y no tiene que ir a la copia de Google -->

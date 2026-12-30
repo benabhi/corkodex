@@ -21,7 +21,7 @@
 window.nubeGitHub = host => {
 'use strict';
 const API = host.api || 'https://api.github.com';
-const QUIET = 10e3, GAP = 30e3, MAXWAIT = 60e3, POLL = 60e3, NET = 30e3, MAXFILE = 40 * 1048576;
+const QUIET = 4e3, GAP = 30e3, MAXWAIT = 60e3, POLL = 30e3, NET = 30e3, MAXFILE = 40 * 1048576;
 const FILES = {c:'fichas', b:'ficheros', s:'separadores', n:'notas', g:'cartones', f:'fotos', l:'cordeles', t:'hilos', h:'block', p:'corcho'};
 const KIND = Object.fromEntries(Object.entries(FILES).map(([k, v]) => [v, k]));
 const LABEL = {c:['ficha','fichas'], b:['fichero','ficheros'], s:['separador','separadores'], n:['nota','notas'], g:['cartón','cartones'], f:['foto o documento','fotos y documentos'], l:['cordel','cordeles'], t:['hilo','hilos'], h:['hoja del block','hojas del block']};
@@ -130,13 +130,13 @@ async function pull(){
     base.push([k, r]); if (!same(v, w)) touched.set(k, v);
     if (w && r && !same(w, b) && !same(w, r)) keepLoser(k, w, r, b, v, touched);
   }
-  const next = {...M, head, shas:now, etag:ref.etag, pasados:paso(), vuelo:null};
+  const next = {...M, head, arbol:commit.tree.sha, shas:now, etag:ref.etag, pasados:paso(), vuelo:null};
   /* primero en memoria, sin esperas de por medio: así un cambio hecho mientras se guarda no se pisa */
   const old = {B:base.map(([k]) => [k, B.get(k)]), W:[...touched.keys()].map(k => [k, W.get(k)]), M};
   put(B, base); put(W, touched); M = next;
   try{ await host.save({rec:[...touched], base, meta:M}); }
   catch(e){ // no se guardó: se vuelve atrás para bajarlo de nuevo, salvo lo que la persona tocó mientras tanto
-    M = {...M, head:old.M.head, shas:old.M.shas, etag:null, vuelo:old.M.vuelo}; put(B, old.B); put(W, old.W.filter(([k]) => W.get(k) === (touched.get(k) || undefined)));
+    M = {...M, head:old.M.head, arbol:old.M.arbol, shas:old.M.shas, etag:null, vuelo:old.M.vuelo}; put(B, old.B); put(W, old.W.filter(([k]) => W.get(k) === (touched.get(k) || undefined)));
     for (const k of [...base.map(x => x[0]), ...touched.keys()]) mark(k); console.warn('guardar', e); throw new GhError(-2, 'no pude guardar en este equipo');
   }
   for (const k of [...base.map(x => x[0]), ...touched.keys()]) mark(k);
@@ -174,13 +174,13 @@ async function push(){
     tree.push({path:'archivos/' + id, mode:'100644', type:'blob', sha:f.sha});
   }
   if (tree.length){
-    const top = await repo(`/git/commits/${M.head}`), t = await repo('/git/trees', {method:'POST', body:{base_tree:top.tree.sha, tree}});
+    const base_tree = M.arbol || (await repo(`/git/commits/${M.head}`)).tree.sha, t = await repo('/git/trees', {method:'POST', body:{base_tree, tree}});
     const what = [count(sent.keys()), ups.length ? `${ups.length} ${ups.length === 1 ? 'archivo' : 'archivos'}` : ''].filter(Boolean).join(', ') || 'el corcho';
     const c = await repo('/git/commits', {method:'POST', body:{message:'Guardar ' + what, tree:t.sha, parents:[M.head]}});
     M.vuelo = [...sent]; await host.save({meta:M});
     try{ await repo(`/git/refs/heads/${M.cfg.branch}`, {method:'PATCH', body:{sha:c.sha, force:false}}); }
     catch(e){ if (e.status === 422 || e.status === 409) return false; throw e; } // otro dispositivo subió primero: se combina y se reintenta
-    M.pasados = paso(); M.head = c.sha; M.etag = null; M.vuelo = null;
+    M.pasados = paso(); M.head = c.sha; M.arbol = t.sha; M.etag = null; M.vuelo = null;
   }
   for (const p in shas) if (shas[p]) M.shas[p] = shas[p]; else delete M.shas[p];
   await host.save({base:[...sent], meta:M}); put(B, sent);
@@ -189,8 +189,8 @@ async function push(){
 }
 
 /* ---------- cuándo subir ----------
-   Diez segundos después del último cambio, con al menos medio minuto entre commits y nunca más de un minuto
-   de espera. Además: al esconder la pestaña, al volver la conexión y a mano (Ctrl+S o tocando el indicador). */
+   Cuatro segundos después del último cambio, con al menos medio minuto entre commits y nunca más de un minuto
+   de espera. Además, sin esperar nada: al esconder la app (el teléfono la puede congelar enseguida), al volver la conexión y a mano (Ctrl+S o tocando el indicador). */
 let timer = 0, due = 0, busy = null, again = false, first = 0, last = 0, fails = 0, st = 'local', detail = '';
 const pending = () => dirty.size + files.size;
 function state(s, d = ''){ st = s; detail = d; host.state(s, d); }
@@ -203,7 +203,7 @@ function plan(){
   const at = Math.max(now, Math.min(Math.max(now + QUIET, last + GAP), Math.max(first + MAXWAIT, last + GAP)));
   clearTimeout(timer); due = at; timer = setTimeout(sync, at - now); state('wait');
 }
-function sync(){ if (busy) { again = true; return busy; } if (!M.cfg || !host.active()) return Promise.resolve(); return busy = run().finally(() => { busy = null; if (again || pending()){ again = false; plan(); } }); }
+function sync(){ if (busy) { again = true; return busy; } if (!M.cfg || !host.active()) return Promise.resolve(); return busy = run().finally(() => { busy = null; if (again || pending()){ again = false; if (document.hidden && pending() && st === 'ok') sync(); else plan(); } }); }
 async function run(){
   clearTimeout(timer); again = false;
   if (!navigator.onLine){ state('off', 'Sin conexión. Se sube solo cuando vuelva.'); return; }
@@ -224,7 +224,10 @@ async function run(){
 addEventListener('online', () => { if (st !== 'bad') sync(); });
 addEventListener('offline', () => { if (M.cfg) state('off', 'Sin conexión. Se sube solo cuando vuelva.'); });
 let lastLook = 0;
-document.addEventListener('visibilitychange', () => { if (document.hidden){ if (pending()) sync(); } else if (Date.now() - lastLook > 15e3){ lastLook = Date.now(); sync(); } });
+/* al volver a la app o a la ventana se mira enseguida si el otro equipo subió algo; lo que quedó a medio subir sigue ahí mismo */
+const mirar = () => { if (M.cfg && st !== 'bad' && (pending() || Date.now() - lastLook > 15e3)){ lastLook = Date.now(); sync(); } };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) mirar(); else if (pending() && st !== 'bad') sync(); });
+addEventListener('focus', () => { if (!document.hidden && Date.now() - lastLook > 15e3) mirar(); });
 setInterval(() => { if (!document.hidden && M.cfg && st !== 'bad' && !pending() && navigator.onLine) sync(); }, POLL);
 /* ---------- conectar y desconectar ---------- */
 /* ¿ese repo sirve?, ¿ya tiene un corcho? */

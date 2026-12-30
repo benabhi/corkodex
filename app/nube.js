@@ -34,9 +34,12 @@ const nube = (() => {
     fileIds:async () => enUso(),
     async file(id){ const b = G.idb && await idbTx('blob', 'readonly', s => s.get(id)); if (!b) return null; if (b.size > 40 * 1048576){ say('Un archivo de más de 40 MB no se sube a GitHub: queda solo en este equipo', '', null, 7000); return null; } return {blob:b, ...FS.get(id)}; },
     async setFile(id, p){ const o = {...FS.get(id), ...p}; FS.set(id, o); await tx('files', 'readwrite', s => s.put(o, id)); },
-    changed(){ FIT.clear(); repaint(); }, state(){ pintar(); }, active:() => mine
+    changed(){ FIT.clear(); repaint(); }, state(){ pintar(); despierto(); }, active:() => mine
   };
   const E = nubeGitHub(host);
+  /* en el teléfono, al guardarlo en el bolsillo: que no se duerma hasta terminar de subir (la app pone un tope de un minuto) */
+  let vela = false; const despierto = () => { const si = document.hidden && !!E.cfg && E.pending() > 0 && E.state !== 'bad'; if (si !== vela) window.CELU?.subiendo?.(vela = si); };
+  document.addEventListener('visibilitychange', despierto);
   const TX = () => { const n = E.pending(); return {ok:'Guardado en GitHub', wait:n === 1 ? '1 cambio por subir' : `${n} cambios por subir`, push:'Subiendo a GitHub…', off:'Sin conexión a GitHub', bad:'Revisar GitHub'}[E.state]; };
   const LUZ = {ok:'ok', wait:'va', push:'va', off:'va', bad:'mal'};
   const pintar = () => { estado(); anotar(); const n = $('#ghAhora'); if (n){ n.textContent = E.detail || TX() || ''; n.previousSibling.className = LUZ[E.state] || ''; } };

@@ -13,6 +13,7 @@ import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.View;
@@ -137,7 +138,20 @@ public class MainActivity extends Activity {
         decirTeclado();
     }
 
+    /** Con la pantalla apagada, el teléfono se duerme a los pocos segundos: esto lo sostiene hasta terminar de subir, y nunca más de un minuto. */
+    private PowerManager.WakeLock vela;
+
+    private synchronized void sostener(boolean si) {
+        if (vela == null) {
+            vela = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "corkodex:subir");
+            vela.setReferenceCounted(false);
+        }
+        if (si) vela.acquire(60_000);
+        else if (vela.isHeld()) vela.release();
+    }
+
     @Override protected void onDestroy() {
+        sostener(false);
         web.destroy();
         super.onDestroy();
     }
@@ -155,6 +169,8 @@ public class MainActivity extends Activity {
                 else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             });
         }
+
+        @JavascriptInterface public void subiendo(boolean si) { sostener(si); }
 
         /* el block en pantalla completa se usa parado; al achicarlo o cerrarlo, vuelve a girar como siempre */
         @JavascriptInterface public void vertical(boolean si) {
