@@ -258,7 +258,7 @@ async function openFile(f){
   }catch(e){ console.warn(e); say('No pude terminar de abrirlo'); }
 }
 /* deja cada ficha colgada en su broche; no cuenta como un paso para deshacer */
-const colgar = () => { for (const l of all('l')) acomodar(l.id); index(); };
+const colgar = () => { for (const l of all('l')) acomodar(l.id); juntarClips(); index(); };
 const after = () => { SEL.clear(); FLIP.clear(); FIT.clear(); colgar(); repaint(); };
 /* la papelera: se ven las cosas mismas, en chico; tocás una y vuelve a donde estaba */
 const vacia_ = o => o.k === 'c' && !o.title && !o.text && !o.back, NM = {c:'Ficha', n:'Nota', g:'Cartón', f:'Foto', l:'Cordel', s:'Separador', h:'Hoja'};

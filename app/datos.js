@@ -225,6 +225,12 @@ async function loadProject(R, say){
 function seed(){ if (!S.has('p')) S.set('p', {id:'p', k:'p', name:'Mi corcho', updated:1}); if (!live(GEN)) S.set(GEN, {id:GEN, k:'b', name:'General', ord:-1, created:1, updated:1}); unFichero(); for (const o of [...S.values()]) if (o.del && now() - o.del > MES) wipe(o.id); }
 /* hay un solo fichero. Los que se crearon antes, o los que trae un respaldo, pasan a ser separadores con su nombre y sus fichas detrás;
    lo que ya estaba en el principal queda adelante de todo, con su propia pestaña. Los ids salen del fichero viejo: dos equipos llegan a lo mismo */
+/* las fichas de un clip comparten el lugar: si una quedó corrida, vuelve con las demás */
+function juntarClips(){
+  const g = new Map(); for (const o of S.values()) if (o.k === 'c' && o.on && !o.del && o.clip) (g.get(o.clip) || g.set(o.clip, []).get(o.clip)).push(o); let n = 0;
+  for (const l of g.values()){ if (l.length < 2) continue; l.sort((a, b) => (a.cz || 0) - (b.cz || 0)); const v = o => l.filter(p => p.x === o.x && p.y === o.y).length, m = l.reduce((a, o) => v(o) > v(a) ? o : a); for (const o of l) if (o.x !== m.x || o.y !== m.y || (o.line || '') !== (m.line || '')){ up(o.id, {x:m.x, y:m.y, line:m.line || ''}); n++; } }
+  return n;
+}
 function unFichero(){
   const v = o => o.sto || o.created, g = new Map(), l = [...S.values()]; for (const o of l) if (o.k === 'b' && o.id !== GEN && !o.del) g.set(o.id, []);
   for (const o of l) if (!o.del && (o.k === 's' || o.k === 'c' && !o.on) && o.box !== GEN && S.get(o.box)?.k === 'b') (g.get(o.box) || g.set(o.box, []).get(o.box)).push(o); if (!g.size) return false;
