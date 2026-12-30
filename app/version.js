@@ -9,8 +9,18 @@ async function buscarVersion(aMano){
   if (NUEVA) aMano ? ventanaVersion() : say(`Hay una versión nueva, la ${NUEVA.version}`, 'Ver', ventanaVersion, 20000); else if (aMano) say('Ya tenés la última versión');
 }
 async function guardarTodo(){ for (let i = 0; i < 40 && (G.dirty.size || G.busy); i++){ await flush(); await new Promise(r => setTimeout(r, 100)); } return !G.dirty.size; }
+/* la hoja con las novedades; lo que va en negrita al principio de cada una es su título */
+function tabla({version, notas}, abajo = ''){
+  const l = notas.split('\n').filter(l => /^\s*- /.test(l)).map(l => { const t = l.replace(/^\s*- /, '').trim(), m = /^\*\*([^*]+[.:])\*\*\s*(.*)$/.exec(t), s = x => esc(x.replace(/\*\*/g, '')); return m ? `<b>${esc(m[1])}</b> ${s(m[2])}` : s(t); }).slice(0, 12);
+  return mk('tabla nueva', `<img class="pinza" src="img/broche.webp" alt=""><div class="pap"><div class="h1" tabindex="0"><h3>Novedades de la ${esc(version)}</h3>${l.length ? `<ul>${l.map(t => `<li>${t}</li>`).join('')}</ul>` : '<ul><li>Arreglos y mejoras.</li></ul>'}${abajo && `<p>${abajo}</p>`}</div></div><div class="baja" hidden><i></i></div><p class="error" role="alert"></p><div class="pie"></div>`);
+}
+/* las de la versión que se está usando */
+async function novedades(){
+  let r; try{ r = await fetch('https://api.github.com/repos/benabhi/corkodex/releases/tags/v' + VERSION, {signal:AbortSignal.timeout(12000)}); if (!r.ok) throw new Error('GitHub ' + r.status); r = await r.json(); }catch(e){ console.info('novedades', e); return say(navigator.onLine ? 'No pude traer las novedades. Probá en un rato' : 'No hay conexión a internet'); }
+  const d = tabla({version:VERSION, notas:String(r.body || '')}), v = sheet('Novedades de la ' + VERSION, d, []), b = mk('bt', 'Cerrar', 'button'); v.querySelector('.hoja>.pie')?.remove(); d.querySelector('.pie').append(b); b.onclick = () => v.cerrar(); b.focus();
+}
 function ventanaVersion(){
-  const l = NUEVA.notas.split('\n').filter(l => /^\s*- /.test(l)).map(l => l.replace(/^\s*- |\*\*/g, '').trim()).slice(0, 10), d = mk('gh nueva', (l.length ? `<ul>${l.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : '') + `<p>${enCelu() ? 'Se baja con tu navegador. Cuando termine, abrí el archivo y tocá Actualizar. Tu corcho no se toca.' : 'Tu corcho no se toca. La app se cierra y vuelve a abrirse sola.'}</p>` + '<div class="baja" hidden><i></i></div><p class="error" role="alert"></p><div class="pie"></div>'), er = d.querySelector('.error'), baja = d.querySelector('.baja'), si = mk('bt si', enCelu() ? 'Bajar' : 'Actualizar', 'button'), no = mk('bt', 'Más tarde', 'button'); d.querySelector('.pie').append(no, si);
+  const d = tabla(NUEVA, enCelu() ? 'Se baja con tu navegador. Cuando termine, abrí el archivo y tocá Actualizar. Tu corcho no se toca.' : 'Tu corcho no se toca. La app se cierra y vuelve a abrirse sola.'), er = d.querySelector('.error'), baja = d.querySelector('.baja'), si = mk('bt si', enCelu() ? 'Bajar' : 'Actualizar', 'button'), no = mk('bt', 'Más tarde', 'button'); d.querySelector('.pie').append(no, si);
   let va = false; const v = sheet('Corkodex ' + NUEVA.version, d, []), cerrar = v.cerrar; v.querySelector('.hoja>.pie')?.remove(); si.focus(); v.cerrar = r => { if (!va) cerrar(r); }; no.onclick = () => v.cerrar();
   si.onclick = async () => {
     if (enCelu()){ if (await guardarTodo()){ v.cerrar(); location.href = NUEVA.apk; } else er.textContent = 'No pude guardar tus últimos cambios. Probá de nuevo.'; return; }
@@ -24,7 +34,7 @@ function ventanaVersion(){
 }
 function acercaDe(){
   const T = escritorio(), d = mk('acerca', `<img src="${$('#logo img').src}" alt="" width="76" height="76"><p class="v">Versión ${VERSION}</p><p>${T ? 'Para Windows' : enCelu() ? 'Para Android' : 'En la web, siempre es la última'}</p><p><a href="https://github.com/benabhi/corkodex/releases" target="_blank" rel="noopener">Ver las novedades</a></p>`);
-  if (T) d.querySelector('a').onclick = e => { e.preventDefault(); T.invoke('open_page', {page:'novedades'}).catch(() => {}); };
+  d.querySelector('a').onclick = e => { e.preventDefault(); novedades(); };
   sheet(APP, d, [(T || enCelu()) && ['Buscar versión nueva', 'buscar'], ['Cerrar', '', 1]].filter(Boolean), r => { if (r === 'buscar') buscarVersion(true); });
 }
 if (escritorio() || enCelu()){ const ver = () => { if (navigator.onLine && !NUEVA) buscarVersion(); }; setTimeout(ver, 6000); setInterval(ver, 6 * 36e5); }
