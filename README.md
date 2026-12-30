@@ -18,7 +18,11 @@
 - **Varios corchos**, cada uno con lo suyo.
 - **En la compu, la tablet y el celular**, con mouse, teclado o dedos.
 
-![Un mapa con chinches, dibujos e hilos](docs/dibujar.jpg)
+<table>
+<tr><td width="33%"><img src="docs/leer.jpg" alt="Un PDF abierto con el block al lado" title="Un PDF abierto con el block al lado"></td><td width="33%"><img src="docs/marcadores.jpg" alt="Un libro con marcadores que asoman de sus páginas" title="Un libro con marcadores que asoman de sus páginas"></td><td width="33%"><img src="docs/grabadora.jpg" alt="La grabadora y dos casetes" title="La grabadora y dos casetes"></td></tr>
+<tr><td width="33%"><img src="docs/dibujar.jpg" alt="Un mapa con chinches, dibujos e hilos" title="Un mapa con chinches, dibujos e hilos"></td><td width="33%"><img src="docs/cordel.jpg" alt="Fichas colgadas de un cordel y otras en un clip" title="Fichas colgadas de un cordel y otras en un clip"></td><td width="33%"><img src="docs/fichero.jpg" alt="El fichero abierto, con separadores" title="El fichero abierto, con separadores"></td></tr>
+<tr><td width="33%"><img src="docs/marcas.jpg" alt="La caja de marcas: sellos, banderitas y adhesivos" title="La caja de marcas: sellos, banderitas y adhesivos"></td><td width="33%"><img src="docs/buscador.jpg" alt="El buscador" title="El buscador"></td><td width="33%"><img src="docs/corchos.jpg" alt="La lista de corchos" title="La lista de corchos"></td></tr>
+</table>
 
 <p align="center"><img src="docs/celular.jpg" height="440" alt="Corkodex en un celular"> <img src="docs/tablet.jpg" height="440" alt="Corkodex en una tablet"></p>
 
