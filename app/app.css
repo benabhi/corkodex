@@ -531,3 +531,4 @@ body:has(#caj:not([hidden])) #desha{right:calc(min(560px,100vw) + 26px)}@media(m
 @media(hover:hover) and (pointer:fine){.it .mk:hover>.mz{display:block}}.it .mk.tomada{z-index:5}.it .mk.tomada>.mz{display:block}@media(pointer:coarse){.it .mz{width:calc(18px * var(--u));height:calc(18px * var(--u))}.it .mz::after{inset:calc(-8px * var(--u)) calc(-22px * var(--u)) calc(-22px * var(--u)) calc(-8px * var(--u))}}:is(.ver,.edita,.dibuja) .mz{display:none!important}
 .lector .hojita{isolation:isolate}@media(max-width:480px){.lector .pmar{flex-wrap:wrap;width:304px;row-gap:6px}.pmar input{flex:1 0 100%;min-width:0}}
 .it .mk.s:is(.tomada,:hover){mix-blend-mode:normal;opacity:.95}
+.lector :is(.mandos,.canto,.mar,.fmt :not(input)),.lector .mandos,.lector~#toast,#block :not(textarea,input){-webkit-user-select:none;user-select:none}
