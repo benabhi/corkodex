@@ -39,7 +39,7 @@ function acomodar(lid, fijo){
 /* de qué cordel se colgaría una ficha que está en ese lugar */
 function cerca(o, x, y){ const cx = x + dim(o)[0] / 2; let r = null, m = 1/0; for (const l of ITEMS) if (l.k === 'l' && cx > l.x + 10 && cx < l.x + l.w - 10){ const d = y - lineY(l, cx) - HANG; if (d > -95 && d < 62 && Math.abs(d) < m){ m = Math.abs(d); r = l; } } return r; }
 function hook(id){ const o = S.get(id); if (o?.k !== 'c') return; const l = cerca(o, o.x, o.y); if (l){ up(id, {line:l.id}); acomodar(l.id, id); } else if (o.line) up(id, {line:''}); }
-const say = (t, b, f, ms = 4200) => { const e = $('#toast'); e.innerHTML = ''; e.append(mk('', esc(t), 'span')); if (b){ const x = mk('bt', esc(b), 'button'); x.onclick = () => { e.hidden = true; f(); }; e.append(x); } e.hidden = false; clearTimeout(say.t); say.t = setTimeout(() => e.hidden = true, ms); };
+const say = (t, b, f, ms = 4200) => { const e = $('#toast'); say.f = f; e.innerHTML = ''; e.append(mk('', esc(t), 'span')); if (b){ const x = mk('bt', esc(b), 'button'); x.onclick = () => { e.hidden = true; f(); }; e.append(x); } e.hidden = false; clearTimeout(say.t); say.t = setTimeout(() => e.hidden = true, ms); };
 const undo = () => { endEdit(); if (!swing(UN, RE)) say('No hay nada más para deshacer'); }, redo = () => { endEdit(); swing(RE, UN); };
 function trash(ids, tacho){
   endEdit(); let l = ids.map(live).filter(Boolean); if (l.some(o => o.on !== 0 && quieto(o))) l = libres(l); if (!l.length) return; const n = l.filter(o => o.k !== 't').length;

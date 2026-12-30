@@ -144,6 +144,7 @@ node test/duplicar.js              # copiar un cartón con todo lo que lleva
 node test/celular.js               # celular, tablet, grabadora y casetes, con toques
 android/armar.sh prueba            # armar la app de Android, con ANDROID_HOME apuntando al SDK
 node test/varias.js                # elegir varias y deshacer, con el dedo
+node test/deshacer.js              # todo lo que cambia el corcho deja «Deshacer» a mano
 node test/sacar.js                 # sacar fichas del fichero, con el dedo
 node test/celu.js                  # lo que cambia en Android, con un teléfono de mentira
 node test/android.js               # la APK, en un teléfono conectado con adb
