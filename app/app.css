@@ -535,5 +535,6 @@ body:has(#caj:not([hidden])) #desha{right:calc(min(560px,100vw) + 26px)}@media(m
 @media(pointer:coarse){.menu:has(.pal){min-width:min(300px,calc(100vw - 16px))}.menu .pal{gap:4px}}
 /* en la búsqueda, cada cosa con su papel: la raya roja es solo de las fichas */
 #res .r>i:is(.liso,.cuadroF,.hojaP){background:var(--c)}#res .r>i.cuadroF{background:linear-gradient(135deg,#6f8fa8,#c9b48a);box-shadow:inset 0 0 0 3px #f7f4ec,0 2px 3px #0007}#res .r>i.hojaP{width:21px;height:28px;margin:0 8.5px;background:repeating-linear-gradient(#0000 0 3px,#8a8378 3px 4px) 3px 5px/15px 17px no-repeat,var(--c)}
+/* los atajos en tres columnas: mouse, teclado, y Ctrl con los del PDF */
 @media(min-width:1100px){.velo .hoja:has(.atajos){width:min(1240px,100%)}.atajos{grid-template-columns:1fr 1.05fr 1fr;grid-template-rows:auto 1fr;gap:18px 32px}.atajos section:nth-child(1){grid-area:1/1/3/2}.atajos section:nth-child(3){grid-area:1/2/3/3}.atajos section:nth-child(2){grid-area:1/3}.atajos section:nth-child(4){grid-area:2/3}.atajos dl div{grid-template-columns:128px 1fr}.atajos section:nth-child(2) dl div{grid-template-columns:148px 1fr}}
 @media(max-height:740px){.atajos dl div{min-height:25px}.velo .atajos kbd{height:21px;line-height:20px}}
