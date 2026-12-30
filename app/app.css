@@ -387,7 +387,7 @@ body.dibujando:has(#pinceles.chica) #mapa{visibility:hidden}body.dibujando:has(#
 .carton>.cand{left:26px;z-index:6}.recuadro>.cand{pointer-events:auto}
 body.lleva,body.lleva *{cursor:grabbing!important}
 /* ---------- el archivo para mostrar: nada que cambie algo ---------- */
-.ver :is(#obj,#tacho,#hola,.rz,.borde,.cand,.cubo,.sepa.bt,.corta_,.dib,#res .bt){display:none!important}
+.ver :is(#obj,#tacho,#hola,.rz,.gira,.borde,.cand,.cubo,.sepa.bt,.corta_,.dib,#res .bt){display:none!important}
 .ver .fl:hover .hoja .bt{display:block}.ver #rep{justify-content:flex-end}.ver #rep:has(#cajs[hidden]){display:none}.ver .it{cursor:default}
 .leer{grid-auto-flow:row;align-content:center;gap:16px}.leer .pie_{display:flex;gap:10px}.leer .bt{color:#f3e6cf}
 .ver{--rep:66px}.ver:has(#cajs[hidden]){--rep:0px}
@@ -457,7 +457,7 @@ body.tecl{--rep:0px}body.tecl #rep,body.tecl #mapa{display:none}
 #w,#hola,#mapa canvas{transition:opacity .2s}.cambia :is(#w,#hola,#mapa canvas){opacity:0}@media(prefers-reduced-motion:reduce){#w,#hola,#mapa canvas{transition:none}}
 /* ---------- con el dedo: elegir varias y deshacer ---------- */
 #varias{position:fixed;left:50%;bottom:calc(var(--rep) + env(safe-area-inset-bottom) + 14px);translate:-50% 0;z-index:29;display:flex;align-items:center;gap:9px;width:max-content;max-width:calc(100vw - 20px);box-sizing:border-box;padding:7px 8px 7px 16px;border-radius:7px;white-space:nowrap;font-size:17px}#varias[hidden],#varias [hidden]{display:none}#varias span{padding-right:5px;font-variant-numeric:tabular-nums}#varias .fin{background:#eadcc6;color:#2a1a10}
-.eligiendo #toast{bottom:calc(var(--rep) + env(safe-area-inset-bottom) + 78px)}.eligiendo #mapa{visibility:hidden}.eligiendo .it.sel :is(.rz,.borde,.cubo){display:none}
+.eligiendo #toast{bottom:calc(var(--rep) + env(safe-area-inset-bottom) + 78px)}.eligiendo #mapa{visibility:hidden}.eligiendo .it.sel :is(.rz,.gira,.borde,.cubo){display:none}
 #desha{position:fixed;right:12px;bottom:calc(var(--rep) + env(safe-area-inset-bottom) + 78px);z-index:29;height:46px;padding:0 16px 0 12px;border:0;border-radius:4px;display:flex;align-items:center;gap:8px;cursor:pointer;color:#2a241c;font:600 17px 'Zilla Slab';background:linear-gradient(#fbf5e6,#efe3c9);box-shadow:0 0 0 1px #2a1a1040,0 2px 3px #0006,0 9px 18px #000a;animation:asoma .18s ease-out}#desha[hidden]{display:none}#desha:active{scale:.93}
 :is(.dibujando,.hilando,.ver) #desha{display:none}
 /* con el fichero abierto, al costado; en el celular, que no tiene costado, encima de las fichas */
@@ -510,3 +510,4 @@ body:has(#caj:not([hidden])) #desha{right:calc(min(560px,100vw) + 26px)}@media(m
 /* lo que queda en la mano hasta elegir dónde va (mano.js) */
 #alto.libre{opacity:.62}.enmano,.enmano *{cursor:grabbing!important}.enmano #desha{visibility:hidden}.porponer{opacity:.62}
 .manijas .lazo{fill:#ffcf7a26!important;stroke:#d9902a!important;stroke-width:1.6;pointer-events:none!important}.manijas .marco{pointer-events:none!important}
+/* girar la cinta: el mismo punto redondo de los textos dibujados, siempre a la misma distancia del papel */.gira{position:absolute;left:50%;bottom:calc(100% + 12px / var(--s,1));width:calc(17px / var(--s,1));height:calc(17px / var(--s,1));translate:-50% 0;padding:0;border:calc(1.6px / var(--s,1)) solid #2b1a0e;border-radius:50%;background:#f6efe0;cursor:grab;z-index:4;opacity:0}.gira::after{content:"";position:absolute;inset:calc(-9px / var(--s,1)) calc(-9px / var(--s,1)) calc(-15px / var(--s,1))}.it:hover>.gira,.it.sel>.gira{opacity:1}.nota.tira:has(>.pin)>.gira{bottom:auto;top:calc(100% + 12px / var(--s,1))}.nota.tira:has(>.pin)>.gira::after{inset:calc(-15px / var(--s,1)) calc(-9px / var(--s,1)) calc(-9px / var(--s,1))}.it:has(>.cand)>.gira,.edita>.gira{display:none}.mueve .gira{cursor:grabbing}

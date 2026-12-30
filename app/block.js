@@ -7,7 +7,7 @@ let B1 = {id:store('hoja') || '', nueva:false, donde:store('block') || {}}; /* n
 const irHoja = (id, nueva = false) => { B1.id = id; B1.nueva = nueva; store('hoja', id); };
 function pintarBlock(){
   if (BLOCK.hidden) return; let [l, i] = pagina(); const n = l.length + (B1.nueva || !l.length ? 1 : 0); if (B1.nueva) i = l.length; const o = l[i], t = o?.text || '', ult = i === n - 1; if (o && o.id !== B1.id) irHoja(o.id);
-  if (HOJA.value !== t){ const a = Math.min(HOJA.selectionStart, t.length); HOJA.value = t; if (document.activeElement === HOJA) HOJA.setSelectionRange(a, a); }
+  if (HOJA.value !== t){ const v = HOJA.value, p = HOJA.selectionStart, fin = v.length - p, a = v.slice(p) && t.startsWith(v.slice(0, p)) ? p : t.endsWith(v.slice(p)) && !t.startsWith(v) ? t.length - fin : Math.min(p, t.length); HOJA.value = t; /* lo que llega de otro equipo no mueve el cursor */ if (document.activeElement === HOJA) HOJA.setSelectionRange(a, a); }
   bq('.cual').textContent = `${i + 1} de ${n}`; bq('.ant').disabled = !i; const s = bq('.sig'); s.textContent = ult ? '+' : '›'; s.title = ult ? 'Hoja nueva' : 'Hoja siguiente'; s.setAttribute('aria-label', s.title); s.disabled = ult && (!t.trim() || n >= HOJAS_MAX); bq('.arrancar').hidden = n === 1 && !t.trim();
 }
 /* en el teléfono se puede agrandar a toda la pantalla; en la app de Android, además, queda vertical mientras está así */
@@ -43,8 +43,9 @@ function pasarHoja(d){
 }
 /* abre el block en una hoja, con lo buscado elegido */
 function verHoja(id, q = ''){ irHoja(id); abrirBlock(true, false); pintarBlock(); const t = plain(HOJA.value), w = plain(q.trim()).split(/\s+/)[0], i = w ? t.indexOf(w) : -1; if (!TACTIL) HOJA.focus({preventScroll:true}); if (i >= 0 && t.length === HOJA.value.length){ HOJA.setSelectionRange(i, i + w.length); HOJA.scrollTop = Math.max(0, HOJA.scrollHeight * i / t.length - HOJA.clientHeight / 2); } }
+/* la primera hoja se llama igual en todos los equipos: si se empieza en dos a la vez, es la misma */
 /* escribir no llena el deshacer del corcho: adentro de la hoja, Ctrl Z es el del texto */
-HOJA.oninput = () => { const [l, i] = pagina(); if (B1.nueva || !l.length){ if (!HOJA.value) return; const o = put({id:uid('h'), k:'h', text:HOJA.value, ord:(l.at(-1)?.ord || 0) + 1, created:now()}); irHoja(o.id); } else put({...l[i], text:HOJA.value}); pintarBlock(); };
+HOJA.oninput = () => { const [l, i] = pagina(); if (B1.nueva || !l.length){ if (!HOJA.value) return; const o = put({id:l.length || S.has('h-1') ? uid('h') : 'h-1', k:'h', text:HOJA.value, ord:(l.at(-1)?.ord || 0) + 1, created:now()}); irHoja(o.id); } else put({...l[i], text:HOJA.value}); pintarBlock(); };
 bq('.ant').onclick = () => pasarHoja(-1); bq('.sig').onclick = () => pasarHoja(1); bq('.cerrar').onclick = () => abrirBlock(false); for (const q of ['.ant', '.sig', '.agranda']) bq(q).onpointerdown = e => e.preventDefault(); /* si se estaba escribiendo, se sigue */ bq('.agranda').onclick = agrandar; bq('.soltar').onclick = () => { B1.donde = {...B1.donde, suelto:!B1.donde.suelto, ...(B1.donde.x === undefined ? {x:innerWidth - 480, y:90} : {})}; store('block', B1.donde); ubicarBlock(); };
 bq('.arrancar').onclick = () => { const [l, i] = pagina(); if (B1.nueva){ irHoja(l.at(-1)?.id || ''); return pintarBlock(); } const o = l[i]; if (!o) return; irHoja((l[i - 1] || l[i + 1])?.id || ''); if (!o.text.trim()) act(() => wipe(o.id)); else { act(() => up(o.id, {del:now()})); say('Hoja arrancada', 'Deshacer', () => { act(() => up(o.id, {del:0})); irHoja(o.id); pintarBlock(); }); } };
 /* lo elegido se hace ficha con el botón, o llevándolo al corcho; en la hoja queda igual */

@@ -266,7 +266,7 @@ const queEs = o => esTira(o) ? 'Cinta' : o.k === 'f' ? o.file.type.endsWith('pdf
 const hace = t => { const d = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5); return d < 1 ? 'Hoy' : d < 2 ? 'Ayer' : `Hace ${d} días`; };
 function miniatura(o, W, H){
   const m = mk('mira'); let e, w, h;
-  if ('cngf'.includes(o.k)){ e = build(o, 0); [w, h] = dim(o); e.querySelectorAll('.rz,.borde,.cand').forEach(x => x.remove()); }
+  if ('cngf'.includes(o.k)){ e = build(o, 0); [w, h] = dim(o); e.querySelectorAll('.rz,.gira,.borde,.cand').forEach(x => x.remove()); }
   else if (o.k === 'l'){ e = mk('', '<svg viewBox="0 0 130 40" width="130" height="40"><path d="M8 9Q65 40 122 9" fill="none" stroke="#6d5128" stroke-width="5"/><path d="M8 9Q65 40 122 9" fill="none" stroke="#c9a468" stroke-width="3.4"/><circle cx="8" cy="9" r="6" fill="#d9b765"/><circle cx="122" cy="9" r="6" fill="#d9b765"/></svg>'); w = 130; h = 40; }
   else if (o.k === 's'){ e = mk('sepa', `<b>${esc(o.name)}</b>`); e.style.setProperty('--c', CARTULINA[azar(o.id, CARTULINA.length)]); w = 150; h = 84; }
   else { e = mk('hojab', esc(o.text.slice(0, 260))); w = 180; h = 200; }

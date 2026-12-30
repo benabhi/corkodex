@@ -78,10 +78,30 @@ function merge(w, r, b){
   return same(o, a) ? a : {...o, updated:Math.max(+a.updated || 0, +z.updated || 0) + 1};
 }
 const same2 = (a, b) => a === b || JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
+/* la misma hoja del block escrita en dos equipos sigue siendo una sola: se juntan los renglones de los dos.
+   a es el texto más nuevo, z el otro y b lo último que tenían en común. Solo donde los dos tocaron lo mismo quedan las dos versiones, una debajo de la otra */
+function parejas(x, y){
+  const m = new Map(); let i = 0, p = x.length, q = y.length; while (i < p && i < q && x[i] === y[i]){ m.set(i, i); i++; } while (p > i && q > i && x[p - 1] === y[q - 1]) m.set(--p, --q);
+  const n = p - i, k = q - i; if (!n || !k || n * k > 4e6) return m;
+  const T = Array.from({length:n + 1}, () => new Uint32Array(k + 1)); for (let r = n - 1; r >= 0; r--) for (let c = k - 1; c >= 0; c--) T[r][c] = x[i + r] === y[i + c] ? T[r + 1][c + 1] + 1 : Math.max(T[r + 1][c], T[r][c + 1]);
+  for (let r = 0, c = 0; r < n && c < k;) if (x[i + r] === y[i + c]) m.set(i + r++, i + c++); else if (T[r + 1][c] >= T[r][c + 1]) r++; else c++;
+  return m;
+}
+function juntar(a, z, b){
+  if (a === z || z === b) return a; if (a === b) return z;
+  const A = a.split('\n'), Z = z.split('\n'); if (b === undefined){ const m = parejas(A, Z); b = A.filter((_, i) => m.has(i)).join('\n'); if (!m.size) return [...A, ...Z].join('\n'); }
+  const O = b.split('\n'), ma = parejas(O, A), mz = parejas(O, Z), out = []; let o = 0, i = 0, j = 0;
+  const tramo = (o2, i2, j2) => {
+    const x = O.slice(o, o2), p = A.slice(i, i2), q = Z.slice(j, j2), s = l => l.join('\n') + '|' + l.length;
+    if (s(p) === s(q) || s(q) === s(x)) return out.push(...p); if (s(p) === s(x)) return out.push(...q);
+    const r = [...p]; for (const l of q){ if (x.includes(l) || r.some(v => v.includes(l))) continue; const n = r.findIndex(v => v.trim() && l.includes(v)); if (n >= 0) r[n] = l; else r.push(l); } out.push(...r);
+  };
+  for (let n = 0; n <= O.length; n++) if (n === O.length) tramo(n, A.length, Z.length); else if (ma.has(n) && mz.has(n)){ tramo(n, ma.get(n), mz.get(n)); out.push(O[n]); o = n + 1; i = ma.get(n) + 1; j = mz.get(n) + 1; }
+  return out.join('\n');
+}
 /* escribieron las dos sobre la misma ficha: gana la más nueva y el otro texto queda en una ficha al lado */
 function keepLoser(key, w, r, b, won, touched){
-  const h = kindOf(key) === 'h'; if (kindOf(key) !== 'c' && !h) return; const lost = (+w.updated || 0) >= (+r.updated || 0) ? r : w, t = lost.text || ''; if (!t.trim() || (won.text || '').includes(t) || t === (b?.text || '')) return;
-  if (h){ const id = 'h-' + Math.random().toString(36).slice(2, 12); touched.set('h:' + id, {...lost, id, ord:(+won.ord || 0) + .5, updated:Date.now()}); return; }
+  if (kindOf(key) !== 'c') return; const lost = (+w.updated || 0) >= (+r.updated || 0) ? r : w, t = lost.text || ''; if (!t.trim() || (won.text || '').includes(t) || t === (b?.text || '')) return;
   const id = 'c-' + Math.random().toString(36).slice(2, 12), o = {...lost, id, x:(+won.x || 0) + 40, y:(+won.y || 0) + 40, z:(+won.z || 0) + 1, on:won.on, clip:'', line:'', updated:Date.now()}; delete o.fijo; touched.set('c:' + id, o);
 }
 /* GitHub a veces contesta con una versión de hace un momento, por la que ya se pasó: no es una novedad, y tomarla traería de vuelta lo borrado */
@@ -106,6 +126,7 @@ async function pull(){
     if (mio.has(k) && same(r, mio.get(k))){ base.push([k, r]); continue; } // lo subió este equipo y la respuesta no llegó: no es un cambio de otro
     let v = w;
     if (same(w, b)) v = r; else if (!same(w, r) && r) v = w ? merge(w, r, b) : r; // borrada en un lado y editada en el otro: se conserva
+    if (w && r && kindOf(k) === 'h' && !same(w, b) && !same(w, r)){ const [a, z] = (+w.updated || 0) >= (+r.updated || 0) ? [w, r] : [r, w], text = juntar(a.text || '', z.text || '', b?.text); if (text !== v.text) v = {...v, text, updated:Math.max(+w.updated || 0, +r.updated || 0) + 1}; }
     base.push([k, r]); if (!same(v, w)) touched.set(k, v);
     if (w && r && !same(w, b) && !same(w, r)) keepLoser(k, w, r, b, v, touched);
   }
