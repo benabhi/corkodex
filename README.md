@@ -69,13 +69,21 @@ Busca en el corcho, en el fichero, en el block, en los nombres de las chinches y
 
 La misma página se acomoda a la pantalla. En las dos, la repisa agrupa las herramientas en bandejas: tocás una herramienta para usarla o la arrastrás hasta el corcho. Con dos dedos te acercás y te alejás, y dejando el dedo apretado aparece el menú. Desde ahí, **Elegir varias** te deja tocar varias cosas para moverlas o tirarlas juntas. Después de cada cambio aparece unos segundos un cartelito para deshacerlo. Con **Foto** podés usar la cámara: la foto queda pegada en el corcho.
 
-<p align="center"><img src="docs/celular.jpg" height="520" alt="Corkodex en un celular"> <img src="docs/tablet.jpg" height="520" alt="Corkodex en una tablet"></p>
+En el celular, el block se agranda a toda la pantalla para anotar cómodo, y en la app de Android se pone vertical solo.
+
+<p align="center"><img src="docs/celular.jpg" height="440" alt="Corkodex en un celular"> <img src="docs/libreta.jpg" height="440" alt="El block de notas en pantalla completa"> <img src="docs/tablet.jpg" height="440" alt="Corkodex en una tablet"></p>
 
 ### Varios corchos
 
 El menú del logo muestra los últimos cinco, y **Ver los…** abre todos, con un buscador. Cada uno tiene su fichero, su block, su papelera y, si querés, su propio repo de GitHub. Pasar de uno a otro guarda todo antes.
 
 ![Tus corchos](docs/corchos.jpg)
+
+### Las novedades
+
+Cuando sale una versión nueva, la app te avisa y te cuenta qué trae en una hoja sujeta a una tabla con broche. Las de la versión que estás usando se abren desde **Acerca de…**, con **Ver las novedades**.
+
+<p align="center"><img src="docs/novedades.jpg" width="440" alt="Las novedades en una tabla con broche"></p>
 
 ## Tus datos
 
