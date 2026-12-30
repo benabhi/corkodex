@@ -53,10 +53,10 @@ const trabar = () => { act(() => put({...proj(), fijo:proj().fijo ? 0 : 1})); sa
 /* como una fotocopia: queda suelta al lado, sin los hilos, el clip ni el cordel de la original. La del fichero queda en el fichero */
 /* varias a la vez conservan su lugar entre ellas; los hilos y los clips no se copian */
 function duplicar(ids){
-  endEdit(); if (ids.some(id => 'gl'.includes(S.get(id)?.k))) return duplicarTodo(ids);
+  endEdit(); const cl = ids.map(id => S.get(id)?.clip).filter(k => CLIPS.has(k)); if (ids.some(id => 'gl'.includes(S.get(id)?.k)) || new Set(cl).size < cl.length) return duplicarTodo(ids);
   const l = ids.map(id => S.get(id)).filter(o => o && !o.del && 'cnf'.includes(o.k)), cae = o => o.on !== 0 || o.k !== 'c'; if (!l.length) return; let d = 34; while (l.some(o => cae(o) && ITEMS.some(p => p.k === o.k && Math.abs(p.x - o.x - d) < 8 && Math.abs(p.y - o.y - d) < 8))) d += 34; const hay = [];
   act(() => l.sort((a, b) => (a.z || 0) - (b.z || 0)).forEach(o => { const {line, clip, cz, fijo, updated, ...x} = o, n = {...structuredClone(x), id:uid(o.k), created:now()}; if (cae(o)){ n.x = o.x + d; n.y = o.y + d; n.z = ++topZ; } else n.sto = now(); put(n); hay.push(n.id); }));
-  const p = hay.filter(id => placed(S.get(id))); if (p.length){ select(p); mecer(p); } suena('papel');
+  const p = hay.filter(id => placed(S.get(id))); if (p.length){ select(p); mecer(p); } suena('papel'); ponerDonde(p, {de:l.length === 1 ? l[0].clip : ''});
 }
 /* un cartón, un recuadro o un cordel se copia con todo lo que tiene adentro: hilos, clips y chinches quedan entre las copias, y el original no se toca */
 function duplicarTodo(ids){
@@ -70,10 +70,10 @@ function duplicarTodo(ids){
     if (o.k === 't'){ n.a = ID.get(o.a); n.b = ID.get(o.b); if (Number.isFinite(o.px)) n.px = o.px + d; }
     else { n.x = o.x + d; if (o.k !== 'g') n.z = ++topZ; if (line && ID.has(line)) n.line = ID.get(line); if (clip){ if (!CL.has(clip)) CL.set(clip, uid('k')); n.clip = CL.get(clip); } }
     if (ids.includes(o.id)){ if ('gl'.includes(o.k) && o.name) n.name = o.name.replace(/ \(copia\)$/, '').slice(0, 52) + ' (copia)'; tops.push(n.id); } put(n); }));
-  select(tops); suena('papel'); ubicar(tops.filter(i => S.get(i).k !== 't')); const a = (x0 + d) * V.s + V.x, b = (x1 + d) * V.s + V.x; if (a < 0 || b > innerWidth || y0 * V.s + V.y < 0 || y1 * V.s + V.y > innerHeight - shelfH()){ const s = Math.max(SMIN, Math.min(V.s, innerWidth * .7 / (x1 - x0), (innerHeight - shelfH() - 90) * .75 / (y1 - y0))); flyTo(innerWidth / 2 - ((x0 + x1) / 2 + d) * s, (innerHeight - shelfH() + 50) / 2 - (y0 + y1) / 2 * s, s); }
+  select(tops); suena('papel'); const eso = tops.filter(i => S.get(i).k !== 't'), gr = eso.length === 1 ? S.get(eso[0]).k : ''; if (ponerDonde(eso, {de:os.find(o => o.clip)?.clip, ...('gl'.includes(gr) && gr && {la:'lo'})}) === 'mano') return; const a = (x0 + d) * V.s + V.x, b = (x1 + d) * V.s + V.x; if (a < 0 || b > innerWidth || y0 * V.s + V.y < 0 || y1 * V.s + V.y > innerHeight - shelfH()){ const s = Math.max(SMIN, Math.min(V.s, innerWidth * .7 / (x1 - x0), (innerHeight - shelfH() - 90) * .75 / (y1 - y0))); flyTo(innerWidth / 2 - ((x0 + x1) / 2 + d) * s, (innerHeight - shelfH() + 50) / 2 - (y0 + y1) / 2 * s, s); }
 }
-const copiar = id => ({t:S.get(id).k === 'g' ? 'Duplicar con lo de adentro' : 'Duplicar', k:'Ctrl D', f:() => duplicar([id])});
-function cardMenu(o, x, y, look, does, del, inBox){ const id = o.id, again = rows => () => rows; return [{pal:PAPER, on:o.paper, tip:'Ficha', f:k => setCard(id, {paper:k})}, ...look, {t:'Tamaño y letra', k:'▸', sub:1, f:again([...[1, 2, 3].map(n => ({t:SZN[n], k:o.size === n ? '●' : '', f:() => { setCard(id, {size:n}); }})), '-', ...looks(o, p => setCard(id, p))])}, '-', ...does, '-', copiar(id), !inBox && {t:'Guardar en el fichero', f:() => store_(CLIPS.has(o.clip) ? CLIPS.get(o.clip).map(c => c.id) : [id])}, ...[del].flat()]; }
+const copiar = id => ({t:S.get(id).k === 'g' ? 'Duplicar con lo de adentro' : 'Duplicar', k:'Ctrl D', f:() => duplicar([id])}), copiarFicha = o => o.clip && CLIPS.has(o.clip) ? [{...copiar(o.id), t:'Duplicar solo esta ficha'}, {t:`Duplicar todo (${CLIPS.get(o.clip).length} fichas)`, f:() => duplicar(CLIPS.get(o.clip).map(c => c.id))}] : [copiar(o.id)];
+function cardMenu(o, x, y, look, does, del, inBox){ const id = o.id, again = rows => () => rows; return [{pal:PAPER, on:o.paper, tip:'Ficha', f:k => setCard(id, {paper:k})}, ...look, {t:'Tamaño y letra', k:'▸', sub:1, f:again([...[1, 2, 3].map(n => ({t:SZN[n], k:o.size === n ? '●' : '', f:() => { setCard(id, {size:n}); }})), '-', ...looks(o, p => setCard(id, p))])}, '-', ...does, '-', ...copiarFicha(o), !inBox && {t:'Guardar en el fichero', f:() => store_(CLIPS.has(o.clip) ? CLIPS.get(o.clip).map(c => c.id) : [id])}, ...[del].flat()]; }
 
 /* ---------- repisa ---------- */
 const OBJ = [['c', 'Ficha'], ['n', 'Nota'], ['g', 'Cartón'], ['f', 'Foto'], ['v', 'Video'], ['a', 'Audio'], 0, ['t', 'Hilo'], ['k', 'Clip'], ['l', 'Cordel'], ['m', 'Marcas'], ['u', 'Lupa'], ['h', 'Block']];

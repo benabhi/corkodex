@@ -168,7 +168,7 @@ async function sacarCasete(){
     try{ for (const p of l) partes.push({id:await saveBlob(p.b), type:p.type, s:p.s}); }catch(e){ console.warn(e); return say('No pude guardar la grabación: sigue en la grabadora', 'Bajarla', async () => saveAs(l[1] ? await zip(l.map((p, i) => [`${i + 1}.${ext(p)}`, p.b])) : l[0].b, `${name.replace(':', '.')}.${l[1] ? 'zip' : ext(l[0])}`), 60000); }
     const o = S.get(t.de), sigue = placed(o); TAPE = null; abrirGrab(false); let id = t.de;
     if (sigue){ hueco_(); act(() => up(id, {file:{...o.file, mas:[...o.file.mas || [], ...partes]}})); suena('chinche'); mecer([id]); flyItem(id); }
-    else { const [p, ...mas] = [...t.viejas, ...partes]; id = nuevoCasete({...p, name:`${name.replace(':', '.')}.${ext(p)}`, ...(mas.length && {mas})}, ...middle()); act(() => up(id, {txt:o?.txt || name})); UN.pop(); if (!TACTIL) edit(id); }
+    else { const [p, ...mas] = [...t.viejas, ...partes]; id = nuevoCasete({...p, name:`${name.replace(':', '.')}.${ext(p)}`, ...(mas.length && {mas})}, ...middle()); act(() => up(id, {txt:o?.txt || name})); UN.pop(); const nom = () => { if (!TACTIL) edit(id); }; if (!ponerDonde([id], {queda:true, la:'lo', listo:nom})) nom(); }
     await flush(); await guardarTape(); pintarGrab();
   }finally{ sacando = false; }
 }

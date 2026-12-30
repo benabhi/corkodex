@@ -27,7 +27,7 @@ function enFichero(e){
   const i = DR.list.findIndex(o => o.id === DR.up), n = DR.list.length, L = $('#caj .lista'), a = {ArrowDown:i < 0 ? n - 1 : Math.min(n - 1, i + 1), ArrowUp:i < 0 ? n - 1 : Math.max(0, i - 1), Home:0, End:n - 1}[e.key]; if (!n) return;
   if (a !== undefined){ e.preventDefault(); e.stopPropagation(); const o = DR.list[a], y = a * ROW; if (y < L.scrollTop + 60 || y > L.scrollTop + L.clientHeight - FRENTE) L.scrollTop = Math.max(0, y - L.clientHeight / 2); rows(); levantar(o.id); L.setAttribute('aria-activedescendant', 'fl-' + o.id); return; }
   const o = DR.list[i]; if (!o) return; const r = () => L.querySelector(`.fl[data-id="${CSS.escape(o.id)}"]`)?.getBoundingClientRect(), corta = () => { e.preventDefault(); e.stopPropagation(); };
-  if (e.key === 'Enter'){ corta(); if (o.k === 'c') takeOut(o.id, undefined, undefined, true); else if (!VER) nombrar(o.id); } else if (e.key === 'ContextMenu' || e.key === 'F10' && e.shiftKey){ corta(); const q = r(); if (q) drawerCardMenu(o.id, q.x + 60, q.y + 30); } else if (e.key === 'Delete' && !VER){ corta(); const s = DR.list[i + 1] || DR.list[i - 1]; trash([o.id]); if (s) levantar(s.id); }
+  if (e.key === 'Enter'){ corta(); if (o.k === 'c') takeOut(o.id, undefined, undefined, true, true); else if (!VER) nombrar(o.id); } else if (e.key === 'ContextMenu' || e.key === 'F10' && e.shiftKey){ corta(); const q = r(); if (q) drawerCardMenu(o.id, q.x + 60, q.y + 30); } else if (e.key === 'Delete' && !VER){ corta(); const s = DR.list[i + 1] || DR.list[i - 1]; trash([o.id]); if (s) levantar(s.id); }
 }
 document.addEventListener('keydown', e => {
   /* en una ventana, Tab da la vuelta adentro y no se va atrás */

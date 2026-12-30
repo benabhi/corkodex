@@ -39,7 +39,7 @@ sh('input','swipe',x,y,x,y,'1500');await w(900);const s2=await ev(()=>van());ok(
 // cerrar la app de verdad y volver
 sh('am','force-stop',PKG);await w(800);vez=0;await abrir('-a',PKG+'.GRABAR');await w(1200);ok(await ev(()=>!GRAB.hidden&&Math.abs(van()-0)>1.5),'con la app cerrada, el casete sigue adentro, y el atajo Grabar abre la grabadora');foto('sigue');
 await ev(()=>{$('#grab .oir').click()});await w(1200);ok(await ev(()=>vaPor()>.2),'se escucha');await ev(()=>callar());
-[x,y]=await punto('#grab .si');sh('input','tap',x,y);await w(1200);ok(await ev(()=>all('f').length===1&&!TAPE),'Sacar lo clava en el corcho');await w(1500);foto('casete');
+[x,y]=await punto('#grab .si');sh('input','tap',x,y);await w(1200);ok(await ev(()=>all('f').length===1&&!TAPE),'Sacar lo clava en el corcho');await w(1500);foto('casete');await ev(()=>ubicada());
 // atrás
 await ev(()=>{endEdit();select([])});await w(1500);
 await ev(()=>openDrawer(GEN));await w(500);sh('input','keyevent','4');ok(await espera(()=>ev(()=>$('#caj').hidden),4000)&&frente().includes(PKG),'atrás cierra el fichero, no la app');

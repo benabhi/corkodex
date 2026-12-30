@@ -18,9 +18,9 @@ function cuadro(f){
     v.onloadeddata = () => { if (!v.videoWidth) return fin(null); const d = Number.isFinite(v.duration) ? v.duration : 0; v.onseeked = () => { const k = Math.min(1, 960 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas'); c.width = rnd(v.videoWidth * k); c.height = rnd(v.videoHeight * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); const m = {w:v.videoWidth, h:v.videoHeight, s:d ? Math.round(d * 10) / 10 : 0}; c.toBlob(b => fin({...m, b}), 'image/jpeg', .84); }; v.currentTime = Math.min(.6, d ? d / 3 : .1); }; v.src = u; });
 }
 const PESADO = 40 * 1048576;
-async function nuevoVideo(f, x, y, n = uid('f')){
+async function nuevoVideo(f, x, y, n = uid('f'), cuelga){
   const t = await cuadro(f), type = /quicktime|x-m4v/.test(f.type) || !f.type ? 'video/mp4' : f.type, r = t ? Math.max(.4, Math.min(2.6, t.w / t.h)) : 16 / 9, w = rnd(r >= 1 ? 362 : 340 * r), h = rnd(w / r), id = await saveBlob(f.type === type ? f : new Blob([f], {type})), tapa = t?.b ? {id:await saveBlob(t.b), type:t.b.type} : null;
-  act(() => put({id:n, k:'f', file:{id, type, name:(f.name || 'Video').slice(0, 120), ...(t?.s && {s:t.s}), ...(tapa && {tapa})}, txt:'', hold:'', x:rnd(x - (w + PERF[0]) / 2), y:rnd(y - (h + PERF[1]) / 2), w:w + PERF[0], h:h + PERF[1], z:++topZ, pc:'roja', created:now()})); suena('chinche'); mecer([n]);
+  act(() => put({id:n, k:'f', file:{id, type, name:(f.name || 'Video').slice(0, 120), ...(t?.s && {s:t.s}), ...(tapa && {tapa})}, txt:'', hold:'', x:rnd(x - (w + PERF[0]) / 2), y:rnd(cuelga ? y : y - (h + PERF[1]) / 2), w:w + PERF[0], h:h + PERF[1], z:++topZ, pc:'roja', created:now()})); suena('chinche'); mecer([n]);
   if (!t) say('El video quedó guardado, pero este equipo no puede mostrarlo. Seguramente es HEVC: en la cámara del celular se elige «más compatible» o H.264', '', null, 11000);
   else if (f.size > PESADO) say(`Pesa ${Math.round(f.size / 1048576)} MB: se queda en este equipo. A GitHub van los de hasta 40 MB`, '', null, 9000); else $('#toast').hidden = true; return n;
 }
