@@ -3,7 +3,7 @@
 const VOZ = mk('voz'); VOZ.setAttribute('role', 'status'); document.body.append(VOZ);
 const decir = t => { VOZ.textContent = ''; setTimeout(() => VOZ.textContent = t, 30); };
 const enCorcho = () => { const e = document.activeElement; return !e || e === document.body || e === mesa; };
-const contar = o => { const t = o.k === 'c' ? gist(o) || 'sin escribir' : o.k === 'n' ? o.text : o.k === 'f' ? esAudio(o) ? rotulo(o) : esVideo(o) ? nombreV(o) : o.txt || o.file.name : o.name || ''; const n = THREADS.filter(t => t.a === o.id || t.b === o.id).length; return [queEs(o), t.trim().slice(0, 160), o.back && 'tiene algo al dorso', n && (n === 1 ? 'un hilo' : `${n} hilos`), quieto(o) && !VER && 'bloqueado'].filter(Boolean).join(', '); };
+const contar = o => { const t = o.k === 'c' ? gist(o) || 'sin escribir' : o.k === 'n' ? o.text : o.k === 'f' ? esAudio(o) ? rotulo(o) : esVideo(o) ? nombreV(o) : o.txt || o.file.name : o.name || ''; const n = THREADS.filter(t => t.a === o.id || t.b === o.id).length; return [queEs(o), t.trim().slice(0, 160), o.back && 'tiene algo al dorso', n && (n === 1 ? 'un hilo' : `${n} hilos`), o.mar?.length && (o.mar.length === 1 ? 'un marcador' : `${o.mar.length} marcadores`), quieto(o) && !VER && 'bloqueado'].filter(Boolean).join(', '); };
 /* de izquierda a derecha y de arriba abajo, por renglones de media ficha */
 const enOrden = () => [...ITEMS].sort((a, b) => Math.round(a.y / 150) - Math.round(b.y / 150) || a.x - b.x);
 function mostrar(o){ select([o.id]); const [w, h] = dim(o), x = o.x * V.s + V.x, y = o.y * V.s + V.y; if (V.s < .4 || x < 8 || y < 70 || x + w * V.s > innerWidth - 8 || y + h * V.s > innerHeight - shelfH() - 8) flyItem(o.id, false); decir(contar(o)); }
@@ -31,7 +31,7 @@ function enFichero(e){
 }
 document.addEventListener('keydown', e => {
   /* en una ventana, Tab da la vuelta adentro y no se va atrás */
-  if (e.key === 'Tab' && LEC && e.target.closest?.('#block')) return; if (e.key === 'Tab'){ const v = [...document.querySelectorAll('.velo')].at(-1); if (v){ const l = [...v.querySelectorAll('button,input,textarea,a[href],[tabindex="0"]')].filter(x => !x.disabled && x.getClientRects().length), i = l.indexOf(document.activeElement); if (l.length && (i < 0 || i === (e.shiftKey ? 0 : l.length - 1))){ e.preventDefault(); l[e.shiftKey ? l.length - 1 : 0].focus(); } return; } }
+  if (e.key === 'Tab' && LEC && e.target.closest?.('#block')) return; if (e.key === 'Tab'){ const v = [...document.querySelectorAll('.velo')].at(-1); if (v){ const l = [...v.querySelectorAll('button,input,textarea,a[href],[tabindex="0"]')].filter(x => !x.disabled && x.tabIndex >= 0 && x.getClientRects().length), i = l.indexOf(document.activeElement); if (l.length && (i < 0 || i === (e.shiftKey ? 0 : l.length - 1))){ e.preventDefault(); l[e.shiftKey ? l.length - 1 : 0].focus(); } return; } }
   if ($('.velo') || $('.menu') || ED || DIB || HIL) return; if (e.target.closest?.('#caj .lista')) return enFichero(e); if (e.target.closest?.('textarea,input') || e.ctrlKey || e.metaKey || e.altKey) return;
   const corta = () => { e.preventDefault(); e.stopPropagation(); };
   if ((e.key === 'ContextMenu' || e.key === 'F10' && e.shiftKey) && (enCorcho() || SEL.size)){ corta(); return menuDeTeclado(); }

@@ -50,9 +50,13 @@ function ponerMarcadores(v, id, HOJAS){
   }
   v.addEventListener('pointerdown', e => { if (B && !e.target.closest('.pmar')){ B.querySelector('input').onchange(); cierra(); } }, true); v.addEventListener('scroll', () => { if (B && !B.contains(document.activeElement)) cierra(); }, {passive:true});
   if (!VER) for (const h of HOJAS){ /* la pestaña de puntos: en el borde de la hoja, siempre a la vista; con el mouse sigue la altura del renglón */
-    const c = mk('canto'), b = mk('poner', '+', 'button'); b.title = 'Poner un marcador acá'; b.setAttribute('aria-label', `Poner un marcador en la página ${h.dataset.p}`); c.append(b); h.append(c);
+    const c = mk('canto'), b = mk('poner', '+', 'button'); b.tabIndex = -1; b.title = 'Poner un marcador acá (M)'; b.setAttribute('aria-label', `Poner un marcador en la página ${h.dataset.p}`); c.append(b); h.append(c);
     c.onpointermove = e => { if (e.pointerType !== 'touch' && !e.buttons){ c.classList.add('sigue'); b.style.top = alto(h, e.clientY) * 100 + '%'; } }; c.onpointerleave = () => { c.classList.remove('sigue'); b.style.top = ''; };
-    b.onclick = e => { if (l().length >= 60) return say('Este PDF ya tiene 60 marcadores'); const r = b.getBoundingClientRect(), p = +h.dataset.p; let a = alto(h, r.top + r.height / 2); const paso = 32 / h.offsetHeight; while (l().some(m => m.p === p && Math.abs(m.a - a) < paso * .8) && a + paso < .985) a += paso; const m = {id:uid('m'), p, a:Math.round(a * 1e4) / 1e4, c:store('papelito') in PAPELITO ? store('papelito') : 'amarillo', t:''}; guardar([...l(), m]); suena('papel'); nombre(m.id); };
+    b.onclick = () => { const r = b.getBoundingClientRect(); poner(h, r.top + r.height / 2); };
+  }
+  /* con la tecla M: en la hoja que se está leyendo, a la altura de donde empieza lo que se ve */
+  v.marcar = () => { const y = v.getBoundingClientRect().top + Math.min(190, v.clientHeight * .35), h = HOJAS.find(h => h.getBoundingClientRect().bottom > y) || HOJAS.at(-1); if (h) poner(h, y); };
+  function poner(h, y){ if (l().length >= 60) return say('Este PDF ya tiene 60 marcadores'); const p = +h.dataset.p; let a = alto(h, y); const paso = 32 / h.offsetHeight; while (l().some(m => m.p === p && Math.abs(m.a - a) < paso * .8) && a + paso < .985) a += paso; const m = {id:uid('m'), p, a:Math.round(a * 1e4) / 1e4, c:store('papelito') in PAPELITO ? store('papelito') : 'amarillo', t:''}; guardar([...l(), m]); suena('papel'); nombre(m.id);
   }
   pintar();
 }
