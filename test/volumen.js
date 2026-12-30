@@ -1,5 +1,5 @@
 // El volumen de los casetes: qué se le pide al micrófono y que todos suenen parecido: node test/volumen.js
-const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
+require('./base');const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const R=path.join(__dirname,'..','app'),T={html:'text/html',css:'text/css',js:'text/javascript',webp:'image/webp',woff2:'font/woff2'};
 let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
 http.createServer((q,s)=>{const p=path.join(R,decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));fs.readFile(p,(e,d)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':T[p.split('.').pop()]||'application/octet-stream'});s.end(d)})}).listen(8137,async()=>{

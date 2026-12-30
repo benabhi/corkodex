@@ -1,5 +1,5 @@
 // La sincronización contra un GitHub de mentira: dos equipos, cambios cruzados, archivos y errores.
-const {chromium} = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), GH = require('./github.js')(8133);
+require('./base');const {chromium} = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), GH = require('./github.js')(8133);
 const R = path.join(__dirname, '../app'), T = {html:'text/html', css:'text/css', js:'text/javascript', webp:'image/webp', png:'image/png', woff2:'font/woff2'};
 http.createServer((q, r) => { const f = path.join(R, q.url === '/' ? 'index.html' : q.url.split('?')[0]); fs.readFile(f, (e, b) => { if (e){ r.writeHead(404); return r.end(); } r.writeHead(200, {'content-type':T[f.split('.').pop()] || 'application/octet-stream'}); r.end(b); }); }).listen(8134, async () => {
   const b = await chromium.launch(), errs = []; let mal = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'MAL ') + m); if (!c) mal++; };

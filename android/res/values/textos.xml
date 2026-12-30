@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="grabar">Grabar</string>
-    <string name="ficha">Ficha nueva</string>
+    <string name="grabar">Record</string>
+    <string name="ficha">New card</string>
     <color name="fondo">#1C120B</color>
     <style name="Corcho" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/fondo</item>

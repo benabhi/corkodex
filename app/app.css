@@ -399,7 +399,8 @@ body.lleva,body.lleva *{cursor:grabbing!important}
 /* los atajos: tres grupos sobre la madera, con las teclas dibujadas */
 .atajos{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;gap:12px 40px;padding-top:4px}.atajos section:nth-child(3){grid-area:1/2/4/3}
 .velo .atajos h3{display:flex;gap:12px;align-items:center;margin:0 0 5px;color:#e3bf74;opacity:1}.atajos h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#c69a4b99,#c69a4b00)}
-.atajos dl{margin:0}.atajos dl div{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;min-height:29px;line-height:1.2;font-size:15.5px}.atajos dt{font-weight:600}.atajos dt:has(kbd){white-space:nowrap}.atajos dd{margin:0;opacity:.88}
+/* la columna de las teclas toma el ancho que pide cada idioma */
+.atajos dl{margin:0;display:grid;grid-template-columns:fit-content(46%) 1fr;grid-auto-rows:minmax(29px,auto);column-gap:14px;align-items:center;line-height:1.2;font-size:15.5px}.atajos dl div{display:contents}.atajos dt{font-weight:600}.atajos dt:has(kbd){white-space:nowrap}.atajos dd{margin:0;opacity:.88}
 .acerca .v,.atajos kbd{font-variant-numeric:lining-nums}.atajos kbd{display:inline-block;min-width:24px;height:23px;padding:1px 7px 0;box-sizing:border-box;border-radius:5px;background:linear-gradient(#fbf5e6,#ddd0b4);color:#2a1d12;font-family:'Zilla Slab';font-weight:600;font-size:13px;line-height:22px;text-align:center;box-shadow:0 2px 0 #8d7a58,0 3px 5px #000a,inset 0 1px 0 #fff}.atajos s{margin:0 4px;text-decoration:none;font-weight:400;opacity:.6}
 @media(max-width:760px){.atajos{display:block}.atajos section{margin-bottom:18px}}
 /* GitHub: el repo es la etiqueta de un cajón; la luz dice si está todo guardado */
@@ -472,6 +473,7 @@ body:has(#caj:not([hidden])) #desha{right:calc(min(560px,100vw) + 26px)}@media(m
 /* teléfonos muy chicos acostados */
 @media(max-height:345px){#grab{scale:.86;transform-origin:50% 100%}}
 .casete.tac .etq{color:#24303f}.casete.tac .pro{color:#41352a}
+.menu .segs.banderas{flex-wrap:wrap;gap:3px;padding-right:8px}.menu .segs.banderas span{flex:1 0 100%;padding:2px 0 3px}.menu .segs.banderas button{flex:1;width:36px;height:32px}.menu .segs.banderas svg{width:26px;stroke:none;border-radius:2.5px;box-shadow:0 1px 2px #0009,0 0 0 1px #0004}.menu .segs.banderas .on svg{box-shadow:0 0 0 2px #ffcf7a}@media(pointer:coarse){.menu .segs.banderas button{height:42px}.menu .segs.banderas svg{width:29px}}
 .menu .segs.queda{gap:2px;padding-right:6px}.menu .segs.queda button{width:36px}.menu .segs.queda svg{width:25px;stroke-width:1.8}@media(pointer:coarse){.menu .segs.queda button{width:40px;height:40px}}
 
 /* los avisos de vacío van escritos en una cinta de papel pegada al fondo */
@@ -538,8 +540,8 @@ body:has(#caj:not([hidden])) #desha{right:calc(min(560px,100vw) + 26px)}@media(m
 /* en la búsqueda, cada cosa con su papel: la raya roja es solo de las fichas */
 #res .r>i:is(.liso,.cuadroF,.hojaP){background:var(--c)}#res .r>i.cuadroF{background:linear-gradient(135deg,#6f8fa8,#c9b48a);box-shadow:inset 0 0 0 3px #f7f4ec,0 2px 3px #0007}#res .r>i.hojaP{width:21px;height:28px;margin:0 8.5px;background:repeating-linear-gradient(#0000 0 3px,#8a8378 3px 4px) 3px 5px/15px 17px no-repeat,var(--c)}
 /* los atajos en tres columnas: mouse, teclado, y Ctrl con los del PDF */
-@media(min-width:1100px){.velo .hoja:has(.atajos){width:min(1240px,100%)}.atajos{grid-template-columns:1fr 1.05fr 1fr;grid-template-rows:auto 1fr;gap:18px 32px}.atajos section:nth-child(1){grid-area:1/1/3/2}.atajos section:nth-child(3){grid-area:1/2/3/3}.atajos section:nth-child(2){grid-area:1/3}.atajos section:nth-child(4){grid-area:2/3}.atajos dl div{grid-template-columns:128px 1fr}.atajos section:nth-child(2) dl div{grid-template-columns:148px 1fr}}
-@media(max-height:800px){.atajos dl div{min-height:25px}.velo .atajos kbd{height:21px;line-height:20px}}
+@media(min-width:1100px){.velo .hoja:has(.atajos){width:min(1240px,100%)}.atajos{grid-template-columns:1fr 1.05fr 1fr;grid-template-rows:auto 1fr;gap:18px 32px}.atajos section:nth-child(1){grid-area:1/1/3/2}.atajos section:nth-child(3){grid-area:1/2/3/3}.atajos section:nth-child(2){grid-area:1/3}.atajos section:nth-child(4){grid-area:2/3}}
+@media(max-height:800px){.atajos dl{grid-auto-rows:minmax(25px,auto)}.velo .atajos kbd{height:21px;line-height:20px}}
 
 /* un enlace lleva al final la flechita de salir; no ocupa lugar, así el texto no se corre */
 .sale::after{content:"";position:absolute;width:.44em;height:.44em;margin:-.02em 0 0 .02em;background:currentColor;-webkit-text-stroke:0;--fl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.500' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 1.500h3.500V5M10.300 1.700 5.500 6.500M9 7.500V10a.8.8 0 0 1-.8.8H2A.8.8 0 0 1 1.200 10V3.800A.8.8 0 0 1 2 3h2.500'/%3E%3C/svg%3E");-webkit-mask:var(--fl) center/contain no-repeat;mask:var(--fl) center/contain no-repeat}
@@ -572,3 +574,6 @@ body:has(#caj:not([hidden])) #desha{right:calc(min(560px,100vw) + 26px)}@media(m
 .velo.ensobre{outline:0}
 @media(max-width:760px){.fl.ensob .cu{padding-right:58%}}
 .far .sobre.mudo:not(.edita) .tx{display:block;height:var(--g);inset:186px 35px auto;font-size:0!important;background:var(--gl) 0 0/100% auto repeat-y;opacity:.75}.far .sobre.mudo:not(.edita) .tx *{background:none!important;text-decoration:none!important}
+
+/* en alemán los botones del PDF son largos: en el celular, recortar queda solo con la tijera */
+@media(max-width:430px){.lector .corta_:lang(de){font-size:0;gap:0;padding:2px 11px 0}}

@@ -42,9 +42,9 @@ async fn save_file(app: tauri::AppHandle, window: tauri::Window, request: Reques
         .collect();
     let name = if name.trim().is_empty() { "corcho.zip".to_string() } else { name };
     let ext = name.rsplit_once('.').map(|(_, e)| e.to_string()).unwrap_or_default();
-    let mut dialog = app.dialog().file().set_parent(&window).set_title("Guardar").set_file_name(&name);
+    let mut dialog = app.dialog().file().set_parent(&window).set_file_name(&name);
     if !ext.is_empty() {
-        dialog = dialog.add_filter(if ext == "zip" { "Corcho de Corkodex" } else { "Archivo" }, &[ext.as_str()]);
+        dialog = dialog.add_filter(if ext == "zip" { "Corkodex".to_string() } else { ext.to_uppercase() }, &[ext.as_str()]);
     }
     let Some(path) = dialog.blocking_save_file() else {
         return Ok(false);

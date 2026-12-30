@@ -3,7 +3,7 @@
 const VOZ = mk('voz'); VOZ.setAttribute('role', 'status'); document.body.append(VOZ);
 const decir = t => { VOZ.textContent = ''; setTimeout(() => VOZ.textContent = t, 30); };
 const enCorcho = () => { const e = document.activeElement; return !e || e === document.body || e === mesa; };
-const contar = o => { const t = o.k === 'c' ? gist(o) || 'sin escribir' : o.k === 'n' ? o.text : o.k === 'f' ? esAudio(o) ? rotulo(o) : esVideo(o) ? nombreV(o) : o.txt || o.file.name : o.name || ''; const n = THREADS.filter(t => t.a === o.id || t.b === o.id).length; return [queEs(o), t.trim().slice(0, 160), o.back && 'tiene algo al dorso', esSobre(o) && (l => l ? cosas(l) + ' adentro' : 'vacío')(dentroDe(o.id).length), n && (n === 1 ? 'un hilo' : `${n} hilos`), o.mar?.length && (o.mar.length === 1 ? 'un marcador' : `${o.mar.length} marcadores`), quieto(o) && !VER && 'bloqueado'].filter(Boolean).join(', '); };
+const contar = o => { const t = o.k === 'c' ? gist(o) || tr('sin escribir') : o.k === 'n' ? o.text : o.k === 'f' ? esAudio(o) ? rotulo(o) : esVideo(o) ? nombreV(o) : o.txt || o.file.name : o.name || ''; const n = THREADS.filter(t => t.a === o.id || t.b === o.id).length; return [queEs(o), t.trim().slice(0, 160), o.back && tr('tiene algo al dorso'), esSobre(o) && (l => l ? tr`${cosas(l)} adentro` : tr('vacío'))(dentroDe(o.id).length), n && (n === 1 ? tr('un hilo') : tr`${n} hilos`), o.mar?.length && (o.mar.length === 1 ? tr('un marcador') : tr`${o.mar.length} marcadores`), quieto(o) && !VER && tr('bloqueado')].filter(Boolean).join(', '); };
 /* de izquierda a derecha y de arriba abajo, por renglones de media ficha */
 const enOrden = () => [...ITEMS].sort((a, b) => Math.round(a.y / 150) - Math.round(b.y / 150) || a.x - b.x);
 function mostrar(o){ select([o.id]); const [w, h] = dim(o), x = o.x * V.s + V.x, y = o.y * V.s + V.y; if (V.s < .4 || x < 8 || y < 70 || x + w * V.s > innerWidth - 8 || y + h * V.s > innerHeight - shelfH() - 8) flyItem(o.id, false); decir(contar(o)); }
@@ -15,7 +15,7 @@ function recorrer(d){
 let empuje = {t:0, k:'', b:null};
 function empujar(dx, dy){
   let l = selItems().filter(o => o.k !== 't'); if (l.some(quieto)) l = libres(l); if (!l.length) return; const ids = carry(l.map(o => o.id)), k = [...ids].join(), t = performance.now(), sigue = empuje.k === k && t - empuje.t < 900 && UN.at(-1) === empuje.b;
-  if ([...ids].some(i => { const o = S.get(i); return deHilo(o) && anidado(o, o.x + dx, o.y + dy, o.w, o.h, ids); })) return say('Un recuadro no puede ir adentro de otro');
+  if ([...ids].some(i => { const o = S.get(i); return deHilo(o) && anidado(o, o.x + dx, o.y + dy, o.w, o.h, ids); })) return say(tr('Un recuadro no puede ir adentro de otro'));
   const hil = THREADS.filter(t => conPin(t) && ids.has(t.a) && ids.has(t.b)); act(() => { for (const i of ids){ const o = S.get(i); up(i, {x:o.x + dx, y:o.y + dy}); } for (const t of hil) up(t.id, {px:t.px + dx, py:t.py + dy}); for (const i of ids){ const o = S.get(i); if (o.k === 'c' && o.line && !ids.has(o.line)) hook(i); } });
   if (sigue && UN.length > 1){ const b = UN.pop(), a = UN.at(-1); for (const [i, o] of b) if (!a.has(i)) a.set(i, o); } empuje = {t, k, b:UN.at(-1)};
 }

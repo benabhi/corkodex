@@ -1,5 +1,5 @@
 // Un sobre y lo de adentro llegan igual al otro equipo, también si los dos tocan algo a la vez: node test/sobrenube.js
-const {chromium}=require('playwright'),{spawn}=require('child_process'),path=require('path'),GH=require('./github.js')(8144);let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
+require('./base');const {chromium}=require('playwright'),{spawn}=require('child_process'),path=require('path'),GH=require('./github.js')(8144);let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
 (async()=>{const s=spawn('python3',['-m','http.server','8154','-d',path.join(__dirname,'../app')],{stdio:'ignore'});await new Promise(r=>setTimeout(r,700));const b=await chromium.launch();GH.make('yo/datos');
 const eq=async()=>{const p=await(await b.newContext()).newPage();p.on('pageerror',e=>{bad++;console.log('ERR',e.message)});await p.addInitScript(()=>{window.NUBE_API='http://localhost:8144'});await p.goto('http://localhost:8154/');await p.waitForFunction('window.ready');await p.waitForTimeout(150);return p};
 const A=await eq(),B=await eq(),C=await eq(),ya=p=>p.evaluate(()=>flush().then(()=>nube.E.sync())),con=p=>p.evaluate(async()=>{const x=await nube.E.look('yo/datos','buena');await nube.E.connect(x.cfg)}),todos=async()=>{for(const p of [A,B,C,A,B,C])await ya(p)};

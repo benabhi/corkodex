@@ -1,5 +1,5 @@
 // Elegir varias cosas al dibujar en un cartón o en una foto, y moverlas juntas: node test/juntos.js
-const {chromium,devices}=require('playwright'),{spawn}=require('child_process'),path=require('path');let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
+require('./base');const {chromium,devices}=require('playwright'),{spawn}=require('child_process'),path=require('path');let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
 (async()=>{const s=spawn('python3',['-m','http.server','8164','-d',path.join(__dirname,'../app')],{stdio:'ignore'});await new Promise(r=>setTimeout(r,700));const b=await chromium.launch();
 await Promise.all([['compu',{viewport:{width:1280,height:800}}],['celular',devices['Pixel 7']],['acostado',devices['Pixel 7 landscape']],['tablet',devices['iPad (gen 7)']]].map(async([n,d])=>{const {defaultBrowserType,...o}=d,t=!!o.hasTouch,p=await(await b.newContext(o)).newPage(),cd=await p.context().newCDPSession(p),ev=(f,a)=>p.evaluate(f,a),w=v=>p.waitForTimeout(v),m=x=>n+': '+x,T=(ty,q)=>cd.send('Input.dispatchTouchEvent',{type:ty,touchPoints:q?[{x:q[0],y:q[1]}]:[]});p.setDefaultTimeout(6000);p.on('pageerror',e=>{bad++;console.log('ERR',n,String(e.stack).slice(0,400))});
 await p.goto('http://localhost:8164/');await p.waitForFunction('window.ready');

@@ -1,5 +1,5 @@
 // Nada cambia de lugar solo: el mismo corcho en celular, tablet y compu, con un GitHub de mentira: node test/lugares.js
-const {chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),GH=require('./github.js')(8157);let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
+require('./base');const {chromium,devices}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),GH=require('./github.js')(8157);let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
 const R=path.join(__dirname,'../app'),T={html:'text/html',css:'text/css',js:'text/javascript',webp:'image/webp',png:'image/png',woff2:'font/woff2'};
 http.createServer((q,r)=>{const f=path.join(R,q.url==='/'?'index.html':q.url.split('?')[0]);fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[f.split('.').pop()]||'application/octet-stream'});r.end(b)})}).listen(8158,async()=>{const b=await chromium.launch();GH.make('yo/datos');
 const equipo=async d=>{const {defaultBrowserType,...o}=d,c=await b.newContext(o);await c.addInitScript(()=>{window.NUBE_API='http://localhost:8157'});const p=await c.newPage();p.on('pageerror',e=>{bad++;console.log('ERR',e.stack.slice(0,300))});await p.goto('http://localhost:8158/');await p.waitForFunction('window.ready');return p};

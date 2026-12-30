@@ -123,7 +123,7 @@ const BOCINA = n => `<svg viewBox="0 0 28 20"><path d="M3 7.500H6.500L11.500 3.5
 function alCerrar(v, k){ const q = v.remove; v.remove = () => { if (v.isConnected) suena(k); q.call(v); }; }
 function sonidos(n){ SONIDOS = n; store('sonidos', n); suena('chinche'); }
 /* una sola fila del menú: se toca, se escucha cómo queda y el menú sigue abierto para probar otro */
-const filaSonidos = () => ({t:'Sonidos', queda:1, segs:['Sin sonidos', 'Sonidos bajos', 'Sonidos medios', 'Sonidos fuertes'].map((tip, n) => ({h:BOCINA(n), tip, on:SONIDOS === n, f:() => sonidos(n)}))});
+const filaSonidos = () => ({t:tr('Sonidos'), queda:1, segs:[tr('Sin sonidos'), tr('Sonidos bajos'), tr('Sonidos medios'), tr('Sonidos fuertes')].map((tip, n) => ({h:BOCINA(n), tip, on:SONIDOS === n, f:() => sonidos(n)}))});
 /* al escribir: a máquina suenan las letras de máquina; las notas y las letras a mano, a lápiz */
 let ultima = 0; document.addEventListener('input', e => {
   if (!SONIDOS || !ED || !e.target.closest('.edita') || !/^(insertText|insertLineBreak|insertCompositionText|deleteContent)/.test(e.inputType || '')) return; const t = performance.now(); if (t - ultima < 28) return; ultima = t; const o = S.get(ED.id);

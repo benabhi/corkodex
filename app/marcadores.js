@@ -30,7 +30,7 @@ function hojasMar(o, H){
   for (const x of lugaresMar(o)){ const f = (x[0].p - 1) / (n - 1), sola = x[0].p === 1 || H.length < 2; c[libro || sola ? H.length - 1 : Math.round((1 - f) * (H.length - 2))] += bandera(x, sola ? '' : libro ? ' canteado' : ' entre', f); }
   return H.map((h, i) => h + c[i]).join('');
 }
-const bandera = ([m, y], k, f) => `<button class="mar${k}" tabindex="-1" data-k="${esc(m.id)}" title="${esc(m.t ? `${m.t}, página ${m.p}` : `Página ${m.p}`)}" style="--m:${PAPELITO[m.c]};--f:${f.toFixed(3)};top:${y.toFixed(1)}px"><span>${esc(nombreMar(m))}</span></button>`;
+const bandera = ([m, y], k, f) => `<button class="mar${k}" tabindex="-1" data-k="${esc(m.id)}" title="${esc(m.t ? tr`${m.t}, página ${m.p}` : tr`Página ${m.p}`)}" style="--m:${PAPELITO[m.c]};--f:${f.toFixed(3)};top:${y.toFixed(1)}px"><span>${esc(nombreMar(m))}</span></button>`;
 /* con el dedo, de lejos, la zona de cada uno pisa a los de al lado: vale el más cercano */
 const marCerca = (e, y) => [...e.parentNode.querySelectorAll('.mar')].reduce((a, b) => { const d = x => { const r = x.getBoundingClientRect(); return Math.abs(r.y + r.height / 2 - y); }; return d(b) < d(a) ? b : a; }, e);
 function correrMar(g){ const o = S.get(g.id); g.my0 ??= parseFloat(g.mar.style.top); g.vuelve = () => { g.mar.style.top = g.my0 + 'px'; g.mar.classList.remove('corre'); }; g.my = Math.max(14, Math.min(o.h - 14, g.my0 + (g.cy - g.y) / V.s)); g.mar.style.top = g.my + 'px'; g.mar.classList.add('corre'); }
@@ -39,7 +39,7 @@ function soltarMar(g){ g.vuelve = null; const o = S.get(g.id); if (g.my === unde
 /* ---------- los marcadores en el lector ---------- */
 function ponerMarcadores(v, id, HOJAS){
   let B = null; const l = () => S.get(id)?.mar || [], guardar = n => { act(() => up(id, {mar:n})); pintar(); }, cierra = () => { B?.remove(); B = null; }, lim = a => Math.max(.012, Math.min(.985, a)), alto = (h, y) => { const r = h.getBoundingClientRect(); return Math.round(lim((y - r.top) / r.height) * 1e4) / 1e4; };
-  function pintar(){ const q = l(); for (const h of HOJAS){ h.querySelectorAll('.mar').forEach(e => e.remove()); for (const m of q) if (m.p === +h.dataset.p){ const e = mk('mar', `<span>${esc(m.t)}</span>`, 'button'); e.dataset.k = m.id; e.style.cssText = `--m:${PAPELITO[m.c]};top:${m.a * 100}%`; e.title = VER ? nombreMar(m) : 'Tocá para ponerle nombre; arrastralo para subirlo o bajarlo'; e.setAttribute('aria-label', `Marcador ${m.t || 'de la página ' + m.p}`); if (!VER) agarrar(e, h, m.id); h.append(e); } } if (B && !q.some(m => m.id === B.dataset.k)) cierra(); }
+  function pintar(){ const q = l(); for (const h of HOJAS){ h.querySelectorAll('.mar').forEach(e => e.remove()); for (const m of q) if (m.p === +h.dataset.p){ const e = mk('mar', `<span>${esc(m.t)}</span>`, 'button'); e.dataset.k = m.id; e.style.cssText = `--m:${PAPELITO[m.c]};top:${m.a * 100}%`; e.title = VER ? nombreMar(m) : tr('Tocá para ponerle nombre; arrastralo para subirlo o bajarlo'); e.setAttribute('aria-label', tr`Marcador ${m.t || tr`de la página ${m.p}`}`); if (!VER) agarrar(e, h, m.id); h.append(e); } } if (B && !q.some(m => m.id === B.dataset.k)) cierra(); }
   v.mares = pintar;
   function agarrar(e, h, k){
     e.onclick = () => { if (e.movido) return e.movido = 0; nombre(k); };
@@ -49,21 +49,21 @@ function ponerMarcadores(v, id, HOJAS){
   }
   /* nombre y color, al lado del marcador */
   function nombre(k){
-    cierra(); const m = l().find(m => m.id === k), e = v.querySelector(`.mar[data-k="${CSS.escape(k)}"]`); if (!m || !e) return; B = mk('fmt wood pmar'); B.dataset.k = k; const n = mk('', '', 'input'); n.maxLength = 40; n.placeholder = `Página ${m.p}`; n.value = m.t; n.setAttribute('aria-label', 'Nombre del marcador'); B.append(n);
+    cierra(); const m = l().find(m => m.id === k), e = v.querySelector(`.mar[data-k="${CSS.escape(k)}"]`); if (!m || !e) return; B = mk('fmt wood pmar'); B.dataset.k = k; const n = mk('', '', 'input'); n.maxLength = 40; n.placeholder = tr`Página ${m.p}`; n.value = m.t; n.setAttribute('aria-label', tr('Nombre del marcador')); B.append(n);
     const poner = () => { const t = n.value.trim(), o = l().find(m => m.id === k); if (o && o.t !== t) guardar(l().map(m => m.id === k ? {...m, t} : m)); }; n.onchange = poner; n.onkeydown = x => { x.stopPropagation(); if (x.key === 'Enter' || x.key === 'Escape'){ if (x.key === 'Enter') poner(); cierra(); v.focus({preventScroll:true}); } };
-    for (const c in PAPELITO){ const b = mk('', `<i class="mca" style="--m:${PAPELITO[c]}"></i>`, 'button'); b.title = b.ariaLabel = `Color ${c}`; b.classList.toggle('on', c === m.c); b.onclick = () => { poner(); store('papelito', c); guardar(l().map(m => m.id === k ? {...m, c} : m)); nombre(k); }; B.append(b); }
-    const q = mk('tx_', 'Quitar', 'button'); q.title = 'Quitar el marcador'; q.onclick = () => { cierra(); guardar(l().filter(m => m.id !== k)); say('Marcador quitado', 'Deshacer', () => { undo(); pintar(); }); }; B.append(q); B.onpointerdown = x => x.stopPropagation(); v.append(B);
+    for (const c in PAPELITO){ const b = mk('', `<i class="mca" style="--m:${PAPELITO[c]}"></i>`, 'button'); b.title = b.ariaLabel = tr`Color ${tr(c)}`; b.classList.toggle('on', c === m.c); b.onclick = () => { poner(); store('papelito', c); guardar(l().map(m => m.id === k ? {...m, c} : m)); nombre(k); }; B.append(b); }
+    const q = mk('tx_', tr('Quitar'), 'button'); q.title = tr('Quitar el marcador'); q.onclick = () => { cierra(); guardar(l().filter(m => m.id !== k)); say(tr('Marcador quitado'), tr('Deshacer'), () => { undo(); pintar(); }); }; B.append(q); B.onpointerdown = x => x.stopPropagation(); v.append(B);
     const r = e.getBoundingClientRect(), R = v.getBoundingClientRect(), abajo = r.bottom + 10 + B.offsetHeight < R.bottom - 8; B.style.maxWidth = v.clientWidth - 16 + 'px'; B.style.left = Math.max(R.left + 8, Math.min(r.right - B.offsetWidth, R.left + v.clientWidth - B.offsetWidth - 8)) + 'px'; B.style.top = (abajo ? r.bottom + 10 : r.top - B.offsetHeight - 10) + 'px'; if (!matchMedia('(pointer:coarse)').matches) n.focus({preventScroll:true});
   }
   v.addEventListener('pointerdown', e => { if (B && !e.target.closest('.pmar')){ B.querySelector('input').onchange(); cierra(); } }, true); v.addEventListener('scroll', () => { if (B && !B.contains(document.activeElement)) cierra(); }, {passive:true});
   if (!VER) for (const h of HOJAS){ /* la pestaña de puntos: en el borde de la hoja, siempre a la vista; con el mouse sigue la altura del renglón */
-    const c = mk('canto'), b = mk('poner', '+', 'button'); b.tabIndex = -1; b.title = 'Poner un marcador acá (M)'; b.setAttribute('aria-label', `Poner un marcador en la página ${h.dataset.p}`); c.append(b); h.append(c);
+    const c = mk('canto'), b = mk('poner', '+', 'button'); b.tabIndex = -1; b.title = tr('Poner un marcador acá (M)'); b.setAttribute('aria-label', tr`Poner un marcador en la página ${h.dataset.p}`); c.append(b); h.append(c);
     c.onpointermove = e => { if (e.pointerType !== 'touch' && !e.buttons){ c.classList.add('sigue'); b.style.top = alto(h, e.clientY) * 100 + '%'; } }; c.onpointerleave = () => { c.classList.remove('sigue'); b.style.top = ''; };
     b.onclick = () => { const r = b.getBoundingClientRect(); poner(h, r.top + r.height / 2); };
   }
   /* con la tecla M: en la hoja que se está leyendo, a la altura de donde empieza lo que se ve */
   v.marcar = () => { const y = v.getBoundingClientRect().top + Math.min(190, v.clientHeight * .35), h = HOJAS.find(h => h.getBoundingClientRect().bottom > y) || HOJAS.at(-1); if (h) poner(h, y); };
-  function poner(h, y){ if (l().length >= 60) return say('Este PDF ya tiene 60 marcadores'); const p = +h.dataset.p; let a = alto(h, y); const paso = 32 / h.offsetHeight; while (l().some(m => m.p === p && Math.abs(m.a - a) < paso * .8) && a + paso < .985) a += paso; const m = {id:uid('m'), p, a:Math.round(a * 1e4) / 1e4, c:store('papelito') in PAPELITO ? store('papelito') : 'amarillo', t:''}; guardar([...l(), m]); suena('papel'); nombre(m.id);
+  function poner(h, y){ if (l().length >= 60) return say(tr('Este PDF ya tiene 60 marcadores')); const p = +h.dataset.p; let a = alto(h, y); const paso = 32 / h.offsetHeight; while (l().some(m => m.p === p && Math.abs(m.a - a) < paso * .8) && a + paso < .985) a += paso; const m = {id:uid('m'), p, a:Math.round(a * 1e4) / 1e4, c:store('papelito') in PAPELITO ? store('papelito') : 'amarillo', t:''}; guardar([...l(), m]); suena('papel'); nombre(m.id);
   }
   pintar();
 }

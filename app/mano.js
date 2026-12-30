@@ -16,14 +16,14 @@ function ponerDonde(ids, {queda = false, de = '', la = ids.length > 1 ? 'las' : 
   if (PUNTERO.dedo){ ubicar(ids, {lote, la}); return 'dedo'; }
   ubicada(); if (LIBRE) dejarLibre(); if (HIL) hiloOff(); if (VARIAS) varias(false); const {x, y} = PUNTERO, w = toWorld(x, y); centrarEn(ids, ...w); SEL.clear(); ids.forEach(i => SEL.add(i)); repaint();
   const g = G1 = {id:ids[0], x, y, cx:x, cy:y, w, on:'mover', t:mesa, touch:false, moved:true, libre:true, nace:de, v0:{...V}}; LIBRE = {g, ids, lote, queda, listo}; startMove(g); ALTO.classList.add('libre'); mesa.classList.add('mueve'); document.body.classList.add('enmano'); stepMove(g);
-  say(`Hacé clic donde ${la} querés`, queda ? 'Dejar' + la + ' en el medio' : 'Cancelar', cancelarLibre, 6e5); return 'mano';
+  say(tr`Hacé clic donde ${tr(la)} querés`, queda ? tr`Dejar${la} en el medio` : tr('Cancelar'), cancelarLibre, 6e5); return 'mano';
 }
 const finLibre = () => { const v = LIBRE; LIBRE = null; document.body.classList.remove('enmano'); if (say.f === cancelarLibre) $('#toast').hidden = true; return v; };
 const mueveLibre = () => { const g = LIBRE?.g; if (!g) return; if (G1 !== g) return finLibre(); g.raf ||= requestAnimationFrame(() => { g.raf = 0; if (G1 === g && MOV) stepMove(g); }); };
 const sirve = (x, y) => overMesa(x, y) || enTacho(x, y) || !!drawerAt(x, y);
 function dejarLibre(){
   const {g} = LIBRE; if (G1 !== g) return finLibre(); if (!sirve(g.cx, g.cy)) return cancelarLibre(); cancelAnimationFrame(g.raf); g.raf = 0; stepMove(g);
-  if (g.ids.some(i => { const o = S.get(i); return deHilo(o) && anidado(o, o.x + MOV.dx, o.y + MOV.dy, o.w, o.h, MOV.ids); })) return say('Un recuadro no puede ir adentro de otro', 'Cancelar', cancelarLibre, 6e5);
+  if (g.ids.some(i => { const o = S.get(i); return deHilo(o) && anidado(o, o.x + MOV.dx, o.y + MOV.dy, o.w, o.h, MOV.ids); })) return say(tr('Un recuadro no puede ir adentro de otro'), tr('Cancelar'), cancelarLibre, 6e5);
   const v = finLibre(); PT.set(-7, [g.cx, g.cy]); up_({type:'pointerup', pointerId:-7, clientX:g.cx, clientY:g.cy}); if (!v.queda) fundir(v.lote, true); if (v.listo && v.ids.every(i => placed(S.get(i)))) v.listo();
 }
 function cancelarLibre(){
@@ -45,11 +45,11 @@ addEventListener('keydown', e => {
 /* ---------- con el dedo ---------- */
 let COPIA = null, COPIAS = null;
 function pintaCopia(){ const s = new Set(COPIA ? carry(COPIA) : []); for (const [i, v] of EL) v.el.classList.toggle('porponer', s.has(i)); }
-function ubicar(ids, {lote, la}){ ubicada(); COPIA = ids; COPIAS = {lote}; pintaCopia(); say(`Tocá donde ${la} querés`, `Dejar${la} acá`, ubicada, 6e5); }
+function ubicar(ids, {lote, la}){ ubicada(); COPIA = ids; COPIAS = {lote}; pintaCopia(); say(tr`Tocá donde ${tr(la)} querés`, tr`Dejar${la} acá`, ubicada, 6e5); }
 function ubicada(){ if (!COPIA) return; fundir(COPIAS.lote); COPIA = COPIAS = null; pintaCopia(); if (say.f === ubicada) $('#toast').hidden = true; }
 /* tocar el corcho la trae hasta ahí; tocarla a ella la deja donde está */
 function tocaCopia(cx, cy){
   if (!COPIA) return false; const ids = COPIA; if (!ids.every(i => placed(S.get(i)))){ ubicada(); return false; } if (enCopia(cx, cy, 0)){ ubicada(); return true; }
-  const [x, y] = toWorld(cx, cy), van = carry(ids), l = ids.map(i => S.get(i)), r = l.find(deHilo); if (r){ const [w, h] = dim(r); if (anidado(r, x - w / 2, y - h / 2, w, h, van)){ say('Un recuadro no puede ir adentro de otro', 'Dejarla acá', ubicada, 6e5); return true; } }
+  const [x, y] = toWorld(cx, cy), van = carry(ids), l = ids.map(i => S.get(i)), r = l.find(deHilo); if (r){ const [w, h] = dim(r); if (anidado(r, x - w / 2, y - h / 2, w, h, van)){ say(tr('Un recuadro no puede ir adentro de otro'), tr('Dejarla acá'), ubicada, 6e5); return true; } }
   act(() => { centrarEn(ids, x, y); index(); l.forEach(o => { if (o.k === 'c') hook(o.id); }); }); fundir(COPIAS.lote, true); ubicada(); select(ids); mecer(ids); suena('papel'); navigator.vibrate?.(8); return true;
 }

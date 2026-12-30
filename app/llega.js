@@ -30,7 +30,7 @@ document.addEventListener('dragover', llegaSobre); document.addEventListener('dr
 /* ---------- cargando ---------- */
 /* la tirita va pegada al borde de abajo, así no tapa nada que se toque */
 function llegando(clase, x, y, id, nombre, cuelga){
-  const s = sombra(clase, x, cuelga ? y + MOLDE[clase][2] / 2 : y, id, nombre), t = mk('tirita', '<i></i>'), b = t.firstChild; let v = 0, fin = false; t.setAttribute('role', 'progressbar'); t.setAttribute('aria-label', 'Cargando ' + (nombre || 'archivo')); s.e.classList.add('cargando');
+  const s = sombra(clase, x, cuelga ? y + MOLDE[clase][2] / 2 : y, id, nombre), t = mk('tirita', '<i></i>'), b = t.firstChild; let v = 0, fin = false; t.setAttribute('role', 'progressbar'); t.setAttribute('aria-label', tr('Cargando ') + (nombre || 'archivo')); s.e.classList.add('cargando');
   const ubica = o => { let x = o.w / 2, y = o.h + (esAudio(o) ? 13 : 8); if (esAudio(o)){ /* el casete cuelga torcido de su chinche: la tirita sigue su borde */ const g = cae(o), a = g * Math.PI / 180, px = CUBO.ca.x * o.w, py = CUBO.ca.y * o.h, dx = x - px, dy = y - py; x = px + dx * Math.cos(a) - dy * Math.sin(a); y = py + dx * Math.sin(a) + dy * Math.cos(a); t.style.rotate = g - 1.2 + 'deg'; } t.style.left = o.x + x + 'px'; t.style.top = o.y + y - 14 + 'px'; }; ubica(s.o); LLEGA.append(s.e, t); hayLlega();
   const va = n => { v = Math.max(v, Math.min(1, n)); b.style.setProperty('--v', v); t.setAttribute('aria-valuenow', Math.round(v * 100)); };
   /* guardar no avisa cuánto falta: la tirita sigue de a poquito para que se note que no se trabó, y recién se completa al terminar */
@@ -47,18 +47,18 @@ const medida = u => new Promise(ok => { const i = new Image(); i.onload = () => 
 /* cuelga: ese punto es el borde de arriba y no el centro */
 async function addFiles(fs, x, y, cuelga){
   if (x === undefined) [x, y] = middle(); const l = [];
-  for (const f of fs){ const c = claseArch(f.type, f.name); if (!c){ say(`«${f.name}» no se puede poner: van fotos, videos, PDF y audios`); continue; } const n = l.length * 40, id = uid('f'); l.push({f, c, id, x:x + n, y:y + n, s:llegando(c, x + n, y + n, id, f.name || '', cuelga)}); }
+  for (const f of fs){ const c = claseArch(f.type, f.name); if (!c){ say(tr`«${f.name}» no se puede poner: van fotos, videos, PDF y audios`); continue; } const n = l.length * 40, id = uid('f'); l.push({f, c, id, x:x + n, y:y + n, s:llegando(c, x + n, y + n, id, f.name || '', cuelga)}); }
   for (const {f:orig, c, id, x, y, s} of l){
     let u = ''; try{
       if (c === 'foto'){ u = URL.createObjectURL(orig); const m = await medida(u); if (m){ const k = Math.min(1, 380 / Math.max(...m)); s.foto(u, rnd(m[0] * k) + 18, rnd(m[1] * k) + 51); } }
       const f = await leerArch(orig, s.va); s.va(.4); const nom = f.name || '';
       if (c === 'video') await nuevoVideo(f, x, y, id, cuelga);
-      else if (c === 'audio'){ const s = await cuantoDura(f); nuevoCasete({id:await saveBlob(f), type:f.type, name:(nom || 'Audio').slice(0, 120), s}, x, cuelga ? y + CAS[1] / 2 : y, id); }
+      else if (c === 'audio'){ const s = await cuantoDura(f); nuevoCasete({id:await saveBlob(f), type:f.type, name:(nom || tr('Audio')).slice(0, 120), s}, x, cuelga ? y + CAS[1] / 2 : y, id); }
       else { let b = f, w, h, type = 'application/pdf', extra = {};
         if (c === 'foto'){ const r = await shrink(f); b = r.b; type = b.type; const k = Math.min(1, 380 / Math.max(r.w, r.h)); w = rnd(r.w * k) + 18; h = rnd(r.h * k) + 51; }
         else { const p = await readPdf(f), r = p.w / p.h; extra = p.meta; w = r > 1.1 ? 360 : 300; /* un libro, algo más grande que un casete */ h = rnd((w - 18) / r) + 37; s.foto('', w, h); }
         const fid = await saveBlob(b); act(() => put({id, k:'f', file:{id:fid, type, name:nom, ...extra}, ...(c === 'foto' && {pol:1, txt:'', hold:'cinta'}), x:rnd(x - w / 2), y:rnd(cuelga ? y : y - h / 2), w, h, z:++topZ, pc:'roja', created:now()})); }
       s.listo(S.get(id));
-    }catch(e){ console.warn(e); s.mal(); say(`No pude guardar «${orig.name || 'la foto'}»`); } if (u) setTimeout(() => { G.url.delete('local-ve' + id); URL.revokeObjectURL(u); }, 4000);
+    }catch(e){ console.warn(e); s.mal(); say(tr`No pude guardar «${orig.name || tr('la foto')}»`); } if (u) setTimeout(() => { G.url.delete('local-ve' + id); URL.revokeObjectURL(u); }, 4000);
   }
 }

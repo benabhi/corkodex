@@ -1,5 +1,5 @@
 // Todo lo que cambia el corcho deja a mano «Deshacer»: recorre los menús, y prueba los gestos y el fichero: node test/deshacer.js
-const {chromium,devices}=require('playwright'),{spawn}=require('child_process');const path=require('path'),OUT=path.join(__dirname,'salida');require('fs').mkdirSync(OUT,{recursive:true});let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
+require('./base');const {chromium,devices}=require('playwright'),{spawn}=require('child_process');const path=require('path'),OUT=path.join(__dirname,'salida');require('fs').mkdirSync(OUT,{recursive:true});let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
 (async()=>{const s=spawn('python3',['-m','http.server','8171','-d',path.join(__dirname,'../app')],{stdio:'ignore'});await new Promise(r=>setTimeout(r,900));const b=await chromium.launch();
 await Promise.all([['compu',{viewport:{width:1280,height:800}}],['celu',devices['Pixel 7']]].map(async([n,o])=>{const {defaultBrowserType,...d}=o,p=await(await b.newContext(d)).newPage();p.on('pageerror',e=>{bad++;console.log('ERR',n,e.stack)});await p.goto('http://localhost:8171/');await p.waitForFunction('window.ready');
 const r=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)),out=[];const foto=()=>JSON.stringify([...S.values()].map(({updated,...o})=>o).sort((a,b)=>a.id<b.id?-1:1));

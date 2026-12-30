@@ -3,7 +3,7 @@
 const {chromium} = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), [dir, V] = process.argv.slice(2), espera = t => new Promise(r => setTimeout(r, t));
 let firma = 'mala.sig', bad = 0; const ok = (c, m) => { console.log((c ? 'ok  ' : 'MAL ') + m); if (!c) bad++; };
 http.createServer((q, s) => { if (q.url === '/windows.json') return s.end(JSON.stringify({version:V, notes:'- Una novedad', platforms:{'windows-x86_64':{signature:fs.readFileSync(path.join(dir, firma), 'utf8').trim(), url:'http://127.0.0.1:8099/instalador.exe'}}})); const f = fs.readFileSync(path.join(dir, 'instalador.exe')); s.writeHead(200, {'content-length':f.length}); s.end(f); }).listen(8099, '127.0.0.1');
-const entrar = async n => { for (let i = 0; i < n; i++){ let b; try{ b = await chromium.connectOverCDP('http://127.0.0.1:9222', {timeout:4000}); const p = b.contexts().flatMap(c => c.pages())[0]; if (p && await p.evaluate(() => window.ready)) return p; }catch(e){} await b?.close().catch(() => {}); await espera(1000); } throw new Error('la app no abrió'); };
+const entrar = async n => { for (let i = 0; i < n; i++){ let b; try{ b = await chromium.connectOverCDP('http://127.0.0.1:9222', {timeout:4000}); const p = b.contexts().flatMap(c => c.pages())[0]; if (p && await p.evaluate(() => window.ready)){ await p.evaluate(() => window.idioma?.('base')); return p; } }catch(e){} await b?.close().catch(() => {}); await espera(1000); } throw new Error('la app no abrió'); };
 const version = p => p.evaluate(() => __TAURI__.app.getVersion());
 (async () => {
   let p = await entrar(40); console.log('versión', await version(p)); ok(await version(p) !== V, 'arranca en una versión vieja');

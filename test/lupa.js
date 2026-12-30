@@ -1,5 +1,5 @@
 // La lupa y la cinta de papel, con mouse y con el dedo: node test/lupa.js
-const {chromium,devices}=require('playwright'),{spawn}=require('child_process'),path=require('path');
+require('./base');const {chromium,devices}=require('playwright'),{spawn}=require('child_process'),path=require('path');
 let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
 (async()=>{const s=spawn('python3',['-m','http.server','8143','-d',path.join(__dirname,'../app')],{stdio:'ignore'});await new Promise(r=>setTimeout(r,800));const c=await chromium.launch();
 const nueva=async o=>{const p=await (await c.newContext(o)).newPage();p.on('pageerror',e=>{bad++;console.log('ERR',e.stack)});await p.goto('http://localhost:8143/');await p.waitForFunction('window.ready');

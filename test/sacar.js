@@ -1,5 +1,5 @@
 // Sacar una ficha del fichero arrastrándola con el dedo, en celular y tablet: node test/sacar.js
-const {chromium,devices}=require('playwright'),{spawn}=require('child_process'),path=require('path'),OUT=path.join(__dirname,'salida');require('fs').mkdirSync(OUT,{recursive:true});
+require('./base');const {chromium,devices}=require('playwright'),{spawn}=require('child_process'),path=require('path'),OUT=path.join(__dirname,'salida');require('fs').mkdirSync(OUT,{recursive:true});
 let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
 (async()=>{const s=spawn('python3',['-m','http.server','8166','-d',path.join(__dirname,'../app')],{stdio:'ignore'});await new Promise(r=>setTimeout(r,800));const c=await chromium.launch();
 await Promise.all(['Pixel 7','Pixel 7 landscape','iPad (gen 7)','iPad (gen 7) landscape'].map(async n=>{const {defaultBrowserType,...d}=devices[n],x=await c.newContext(d),p=await x.newPage(),m=t=>`${n}: ${t}`,w=t=>p.waitForTimeout(t),q=(f,a)=>p.evaluate(f,a);p.setDefaultTimeout(8000);p.on('pageerror',e=>{bad++;console.log('ERR',n,e.stack)});

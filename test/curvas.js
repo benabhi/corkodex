@@ -1,5 +1,5 @@
 // Puntos para curvar líneas y flechas dibujadas, con mouse y con el dedo: node test/curvas.js
-const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
+require('./base');const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const R=path.join(__dirname,'..','app'),OUT=path.join(__dirname,'salida'),T={html:'text/html',css:'text/css',js:'text/javascript',webp:'image/webp',woff2:'font/woff2'};
 fs.mkdirSync(OUT,{recursive:true});let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
 http.createServer((q,s)=>{const p=path.join(R,decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));fs.readFile(p,(e,d)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':T[p.split('.').pop()]||'application/octet-stream'});s.end(d)})}).listen(8140,async()=>{

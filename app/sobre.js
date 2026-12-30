@@ -3,8 +3,8 @@
    Un sobre no va adentro de otro, y los cartones y los cordeles tampoco: así nunca hay que buscar en más de un lugar. */
 'use strict';
 const cabeEnSobre = o => !!o && !o.del && (o.k === 'c' || o.k === 'f' || o.k === 'n' && !esSobre(o));
-const dentroDe = id => [...S.values()].filter(o => o.sob === id && !o.del).sort((a, b) => (a.so || 0) - (b.so || 0)), cosas = n => n === 1 ? '1 cosa' : `${n} cosas`;
-const nomSobre = o => o.text.trim().split('\n')[0].trim() || 'Sobre';
+const dentroDe = id => [...S.values()].filter(o => o.sob === id && !o.del).sort((a, b) => (a.so || 0) - (b.so || 0)), cosas = n => n === 1 ? tr('1 cosa') : tr`${n} cosas`;
+const nomSobre = o => o.text.trim().split('\n')[0].trim() || tr('Sobre');
 /* el sobre que está debajo del dedo o del mouse, si puede recibir todo eso */
 function sobreEn(cx, cy, ids){ const id = idAt(cx, cy, new Set(ids)), o = id && S.get(id); return esSobre(o) && !quieto(o) && ids.length && ids.every(i => cabeEnSobre(S.get(i))) ? id : ''; }
 /* tiene que ir adentro de act(); devuelve cuántos hilos se cortaron */
@@ -16,7 +16,7 @@ function alSobre(ids, sid){
 }
 function meterEnSobre(ids, sid){
   let l = ids.map(live).filter(cabeEnSobre); if (!live(sid) || l.some(o => o.on !== 0 && quieto(o)) && !(l = libres(l)).length || !l.length) return; endEdit(); let n = 0; act(() => n = alSobre(l.map(o => o.id), sid)); SEL.clear(); sync(); mecer([sid]); suena('entraSobre'); navigator.vibrate?.(12);
-  say((l.length === 1 ? 'Guardado en el sobre' : `${l.length} cosas guardadas en el sobre`) + (n ? n === 1 ? '. Se cortó su hilo' : `. Se cortaron ${n} hilos` : ''), 'Deshacer', undo, n ? 6500 : 4200);
+  say((l.length === 1 ? tr('Guardado en el sobre') : tr`${l.length} cosas guardadas en el sobre`) + (n ? n === 1 ? tr('. Se cortó su hilo') : tr`. Se cortaron ${n} hilos` : ''), tr('Deshacer'), undo, n ? 6500 : 4200);
 }
 /* las cosas elegidas pasan a un sobre nuevo, que queda donde estaban ellas */
 function ensobrar(ids){
@@ -52,16 +52,16 @@ function cerrarSobre(){ const A = ABRE; if (!A) return; ABRE = null; A.v.remove(
 const elegirCosa = id => { if (!ABRE) return; ABRE.elegida = id; for (const [i, e] of ABRE.el) e.classList.toggle('on', i === id); botones(); };
 function botones(){
   const {v, id, elegida} = ABRE, o = S.get(id), B = v.querySelector('.bts'), n = ABRE.el.size, foco = B.contains(document.activeElement) && document.activeElement.dataset.b; B.innerHTML = ''; const b = (k, t, f, tip = t) => { const e = mk('', t, 'button'); e.dataset.b = k; e.title = tip; e.onclick = f; B.append(e); };
-  if (!VER){ if (placed(o) && !ABRE.grande) b('w', 'Escribir', () => { cerrarSobre(); edit(id); }, 'Escribir en el sobre'); if (elegida) b('s', 'Sacar', () => sacarDeSobre([elegida]), 'Sacarla al corcho'); else if (n) b('s', 'Sacar todo', () => sacarDeSobre([...ABRE.el.keys()]), 'Sacar todo al corcho'); }
-  b('c', ABRE.grande ? 'Volver' : 'Cerrar', () => ABRE.grande ? achicar() : cerrarSobre()); if (foco) (B.querySelector(`[data-b="${foco}"]`) || B.lastChild).focus();
+  if (!VER){ if (placed(o) && !ABRE.grande) b('w', tr('Escribir'), () => { cerrarSobre(); edit(id); }, tr('Escribir en el sobre')); if (elegida) b('s', tr('Sacar'), () => sacarDeSobre([elegida]), tr('Sacarla al corcho')); else if (n) b('s', tr('Sacar todo'), () => sacarDeSobre([...ABRE.el.keys()]), tr('Sacar todo al corcho')); }
+  b('c', ABRE.grande ? tr('Volver') : tr('Cerrar'), () => ABRE.grande ? achicar() : cerrarSobre()); if (foco) (B.querySelector(`[data-b="${foco}"]`) || B.lastChild).focus();
 }
 function pintarSobre(){
   const o = live(ABRE.id), {v, el} = ABRE; if (!o) return cerrarSobre(); const l = dentroDe(o.id), firma = innerWidth + 'x' + innerHeight + o.updated + l.map(q => q.id + q.updated).join(); if (firma === ABRE.firma) return; ABRE.firma = firma; const a = v.firstChild, C = v.querySelector('.cosas_'), antes = new Map(el), foco = document.activeElement?.closest('.cosita')?.dataset.c;
-  v.querySelectorAll('.tapa>img,.in>img,.frs>img').forEach((i, n) => { const u = papelDe(n ? 'p' : 't', o.color); if (i.getAttribute('src') !== u) i.src = u; }); a.setAttribute('aria-label', `Sobre: ${nomSobre(o)}, ${l.length ? cosas(l.length) : 'vacío'}`); v.querySelector('.frs b').textContent = o.text.trim() || (l.length ? cosas(l.length) : 'Sobre'); v.querySelector('.nada_').textContent = l.length ? '' : NUEVO_TXT;
+  v.querySelectorAll('.tapa>img,.in>img,.frs>img').forEach((i, n) => { const u = papelDe(n ? 'p' : 't', o.color); if (i.getAttribute('src') !== u) i.src = u; }); a.setAttribute('aria-label', tr`Sobre: ${nomSobre(o)}, ${l.length ? cosas(l.length) : tr('vacío')}`); v.querySelector('.frs b').textContent = o.text.trim() || (l.length ? cosas(l.length) : tr('Sobre')); v.querySelector('.nada_').textContent = l.length ? '' : NUEVO_TXT;
   el.clear(); const W = C.clientWidth - 17, cols = Math.max(2, Math.min(4, Math.round(W / 210))), A = W / cols, H = Math.round(A * .86), hojas = []; Object.assign(ABRE, {orden:l.map(q => q.id), cols});
   l.forEach((q, i) => { const [w, h] = dim(q), s = Math.min((A - 26) / w, (H - 24) / h, 1), ya = antes.get(q.id); /* lo que no cambió queda como está: no parpadea */ if (ya && ya.o === q && ya.s === s){ el.set(q.id, ya); hojas.push(ya.parentNode); return; } const e = build(q, 0), c = mk('cosita'); Object.assign(c, {o:q, s}); e.querySelectorAll('img').forEach(x => x.decoding = 'sync'); e.querySelectorAll('.rz,.gira,.borde,.cand,.pin,.broche').forEach(x => x.remove()); e.querySelectorAll('button').forEach(x => x.tabIndex = -1); delete e.dataset.id;
     e.style.cssText += `;position:absolute;left:0;top:0;transform:none;transform-origin:0 0;scale:${s}`; c.style.cssText = `width:${w * s}px;height:${h * s}px;rotate:${(tilt(q.id + 's') * 3).toFixed(1)}deg`; c.append(e); const hu = mk('lugar_'); hu.style.cssText = `width:${A}px;height:${H}px`; hu.setAttribute('role', 'listitem'); hu.append(c); hojas.push(hu);
-    c.dataset.c = q.id; c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-label', [queEs(q), (q.k === 'c' ? gist(q) : q.k === 'n' ? q.text : esAudio(q) ? rotulo(q) : q.txt || q.file.name || '').trim().slice(0, 120)].filter(Boolean).join(', ') + '. ' + (esAudio(q) ? 'Escuchar' : 'Ver')); el.set(q.id, c); if (esAudio(q)) marcha(q, e);
+    c.dataset.c = q.id; c.tabIndex = 0; c.setAttribute('role', 'button'); c.setAttribute('aria-label', [queEs(q), (q.k === 'c' ? gist(q) : q.k === 'n' ? q.text : esAudio(q) ? rotulo(q) : q.txt || q.file.name || '').trim().slice(0, 120)].filter(Boolean).join(', ') + '. ' + (esAudio(q) ? tr('Escuchar') : tr('Ver'))); el.set(q.id, c); if (esAudio(q)) marcha(q, e);
     c.onkeydown = v => { const k = v.key; if (k === 'Enter' || k === ' '){ v.preventDefault(); verCosa(q.id); } else if (k === 'Delete' && !VER){ v.preventDefault(); tirarCosa(q.id); } else if (k === 'ContextMenu' || k === 'F10' && v.shiftKey){ v.preventDefault(); const r = c.getBoundingClientRect(); menuCosa(q.id, r.x + r.width / 2, r.y + r.height / 2); } else { const d = {ArrowRight:1, ArrowLeft:-1, ArrowDown:ABRE.cols, ArrowUp:-ABRE.cols}[k], n = d && ABRE.orden[ABRE.orden.indexOf(q.id) + d]; if (d) v.preventDefault(); if (n) ABRE.el.get(n)?.focus(); } };
     c.onfocus = () => { if (c.matches(':focus-visible')) elegirCosa(q.id); }; c.oncontextmenu = v => { v.preventDefault(); v.stopPropagation(); if (v.pointerType !== 'touch') menuCosa(q.id, v.clientX, v.clientY); };
     c.onpointerdown = v => { tomar(v, c, (x, y) => menuCosa(q.id, x, y)); const t0 = performance.now(), R = a.getBoundingClientRect(); let fuera = false;
@@ -79,7 +79,7 @@ function acercarCosa(id){
 }
 function achicar(){ const id = ABRE.grande; FLIP.delete(id); ABRE.grande = ''; ABRE.v.querySelector('.grande_')?.remove(); botones(); ABRE.el.get(id)?.focus({preventScroll:true}); }
 function menuCosa(id, x, y){
-  const o = live(id); if (!o) return; elegirCosa(id); menu(x, y, [{t:esAudio(o) ? 'Escuchar' : o.k === 'f' ? 'Ver en grande' : 'Leer', f:() => verCosa(id)}, {t:'Descargar', f:() => o.k === 'f' ? bajar(o) : bajarTexto(o)}, ...(VER ? [] : [{t:'Sacar al corcho', f:() => sacarDeSobre([id])}, '-', {t:'Tirar', k:'Supr', f:() => tirarCosa(id)}])]);
+  const o = live(id); if (!o) return; elegirCosa(id); menu(x, y, [{t:esAudio(o) ? tr('Escuchar') : o.k === 'f' ? tr('Ver en grande') : tr('Leer'), f:() => verCosa(id)}, {t:tr('Descargar'), f:() => o.k === 'f' ? bajar(o) : bajarTexto(o)}, ...(VER ? [] : [{t:tr('Sacar al corcho'), f:() => sacarDeSobre([id])}, '-', {t:tr('Tirar'), k:tr('Supr'), f:() => tirarCosa(id)}])]);
 }
 function tirarCosa(id, donde){ if (CINTA.id === id) callar(); trash([id], donde); }
 /* salen juntas, acomodadas en filas, y elegís dónde quedan */
@@ -89,7 +89,7 @@ function sacarDeSobre(ids){
 }
 { const antes = window.onChange; window.onChange = () => { antes?.(); if (ABRE) pintarSobre(); }; addEventListener('resize', () => { if (ABRE) pintarSobre(); }); }
 function menuSobre(id, x, y){
-  const o = S.get(id), en = o.on === 0, n = dentroDe(id).length, w = {t:o.text.trim() ? 'Cambiar lo escrito' : 'Escribir en el sobre', f:() => edit(id)};
-  menu(x, y, [{pal:SOBRE, on:o.color, tip:'Sobre', f:k => { store('sobre', k); act(() => up(id, {color:k})); }}, !en && {pal:HILO, pins:1, on:o.pc || 'roja', tip:'Chinche', f:k => act(() => up(id, {pc:k}))}, '-', {t:'Abrir', f:() => abrirSobre(id)}, !en && w, n && {t:'Sacar todo', f:() => sacarDeSobre(dentroDe(id).map(q => q.id))}, n && {t:'Descargar lo de adentro', f:() => { endEdit(); bajarVarias(dentroDe(id).map(q => q.id)); }}, '-',
-    ...(en ? [{t:'Sacar al corcho', f:() => { if (innerWidth < 900) openDrawer(''); takeOut(id, undefined, undefined, true); }}, {t:'Poner un separador antes', f:() => separar(DR.list.findIndex(q => q.id === id))}] : [{t:'Atar un hilo', f:() => { endEdit(); hilo(id, ''); }}, {t:o.fijo ? 'Desbloquear' : 'Bloquear', f:() => { endEdit(); act(() => up(id, {fijo:o.fijo ? 0 : 1})); }}, TACTIL && !VARIAS && {t:'Elegir varias', f:() => varias(id)}, {t:'Guardar en el fichero', f:() => store_([id])}]), {...copiar(id), t:n ? 'Duplicar con lo de adentro' : 'Duplicar'}, '-', {t:n ? `Tirar con lo de adentro (${cosas(n)})` : 'Tirar', k:'Supr', f:() => trash([id])}]);
+  const o = S.get(id), en = o.on === 0, n = dentroDe(id).length, w = {t:o.text.trim() ? tr('Cambiar lo escrito') : tr('Escribir en el sobre'), f:() => edit(id)};
+  menu(x, y, [{pal:SOBRE, on:o.color, tip:tr('Sobre'), f:k => { store('sobre', k); act(() => up(id, {color:k})); }}, !en && {pal:HILO, pins:1, on:o.pc || 'roja', tip:tr('Chinche'), f:k => act(() => up(id, {pc:k}))}, '-', {t:tr('Abrir'), f:() => abrirSobre(id)}, !en && w, n && {t:tr('Sacar todo'), f:() => sacarDeSobre(dentroDe(id).map(q => q.id))}, n && {t:tr('Descargar lo de adentro'), f:() => { endEdit(); bajarVarias(dentroDe(id).map(q => q.id)); }}, '-',
+    ...(en ? [{t:tr('Sacar al corcho'), f:() => { if (innerWidth < 900) openDrawer(''); takeOut(id, undefined, undefined, true); }}, {t:tr('Poner un separador antes'), f:() => separar(DR.list.findIndex(q => q.id === id))}] : [{t:tr('Atar un hilo'), f:() => { endEdit(); hilo(id, ''); }}, {t:o.fijo ? tr('Desbloquear') : tr('Bloquear'), f:() => { endEdit(); act(() => up(id, {fijo:o.fijo ? 0 : 1})); }}, TACTIL && !VARIAS && {t:tr('Elegir varias'), f:() => varias(id)}, {t:tr('Guardar en el fichero'), f:() => store_([id])}]), {...copiar(id), t:n ? tr('Duplicar con lo de adentro') : tr('Duplicar')}, '-', {t:n ? tr`Tirar con lo de adentro (${cosas(n)})` : tr('Tirar'), k:tr('Supr'), f:() => trash([id])}]);
 }

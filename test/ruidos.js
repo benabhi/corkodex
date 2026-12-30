@@ -1,5 +1,5 @@
 /* Cada cosa tiene su sonido: que se arme bien, que se escuche parejo y que salga con su acción */
-const {chromium}=require('playwright'),{spawn}=require('child_process');let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
+require('./base');const {chromium}=require('playwright'),{spawn}=require('child_process');let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
 (async()=>{const P=process.env.P||8241,s=spawn('python3',['-m','http.server',P,'-d',__dirname+'/../app'],{stdio:'ignore'});await new Promise(r=>setTimeout(r,700));const b=await chromium.launch();
 for(const [n,o] of [['compu',{viewport:{width:1366,height:768}}],['tablet',{viewport:{width:820,height:1180},hasTouch:true,isMobile:true}],['celular',{viewport:{width:390,height:844},hasTouch:true,isMobile:true}]])try{
 const p=await(await b.newContext(o)).newPage(),ev=(f,a)=>p.evaluate(f,a),w=t=>p.waitForTimeout(t),m=x=>n+': '+x;p.on('pageerror',e=>{bad++;console.log('ERR',n,e.message)});await p.goto('http://localhost:'+P+'/');await p.waitForFunction('window.ready');

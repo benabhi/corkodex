@@ -1,5 +1,5 @@
 // Varios corchos: que el de siempre no se toque, que no se mezclen, y la lista en escritorio, tablet y celular.
-const {chromium, devices} = require('playwright'), {spawn, execSync} = require('child_process'), fs = require('fs'), path = require('path'), OUT = path.join(__dirname, 'salida'); fs.mkdirSync(OUT, {recursive:true});
+require('./base');const {chromium, devices} = require('playwright'), {spawn, execSync} = require('child_process'), fs = require('fs'), path = require('path'), OUT = path.join(__dirname, 'salida'); fs.mkdirSync(OUT, {recursive:true});
 (async () => {
   const PORT = 8171 + ['datos', 'pantallas', 'marcas'].indexOf(process.argv[2]) + 1, s = spawn('python3', ['-m', 'http.server', String(PORT), '-d', path.join(__dirname, '../app')], {stdio:'ignore'}); await new Promise(r => setTimeout(r, 700)); let mal = 0; const errs = [], ok = (c, m) => { console.log((c ? 'ok  ' : 'MAL ') + m); if (!c) mal++; };
   const b = await chromium.launch(), URL_ = `http://localhost:${PORT}/`, w = ms => new Promise(r => setTimeout(r, ms));

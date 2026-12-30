@@ -276,7 +276,7 @@ public class MainActivity extends Activity {
             } catch (ActivityNotFoundException e) {
                 eligiendo = null;
                 cb.onReceiveValue(null);
-                js("say('No encontré una app para eso en este teléfono')");
+                js("say(tr('No encontré una app para eso en este teléfono'))");
             }
             return true;
         }

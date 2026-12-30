@@ -1,5 +1,5 @@
 // Sacar una sola ficha de un clip, con mouse y con el dedo: node test/clip.js
-const {chromium,devices}=require('playwright'),{spawn}=require('child_process'),path=require('path');let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
+require('./base');const {chromium,devices}=require('playwright'),{spawn}=require('child_process'),path=require('path');let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
 (async()=>{const s=spawn('python3',['-m','http.server','8151','-d',path.join(__dirname,'../app')],{stdio:'ignore'});await new Promise(r=>setTimeout(r,700));const b=await chromium.launch();
 await Promise.all([['compu',{viewport:{width:1280,height:800}}],['celular',devices['Pixel 7']],['acostado',devices['Pixel 7 landscape']],['tablet',devices['iPad (gen 7)']]].map(async([n,d])=>{const {defaultBrowserType,...o}=d,t=!!o.hasTouch,p=await(await b.newContext(o)).newPage(),cd=await p.context().newCDPSession(p),w=v=>p.waitForTimeout(v),ev=(f,a)=>p.evaluate(f,a),m=x=>n+': '+x;p.on('pageerror',e=>{bad++;console.log('ERR',n,e.stack.slice(0,400))});
 await p.goto('http://localhost:8151/');await p.waitForFunction('window.ready');

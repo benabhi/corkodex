@@ -1,5 +1,5 @@
 // Los adhesivos: borde troquelado en todos, sin errores: node test/adhesivos.js
-const {chromium}=require('playwright'),{spawn}=require('child_process'),path=require('path');
+require('./base');const {chromium}=require('playwright'),{spawn}=require('child_process'),path=require('path');
 let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
 (async()=>{const s=spawn('python3',['-m','http.server','8157','-d',path.join(__dirname,'../app')],{stdio:'ignore'});await new Promise(r=>setTimeout(r,800));const c=await chromium.launch(),p=await c.newPage();p.on('pageerror',e=>{bad++;console.log('ERR',e.stack)});await p.goto('http://localhost:8157/');await p.waitForFunction('window.ready');
 const r=await p.evaluate(async()=>{await needStk();const ids=Object.keys(DC_STK.a),mal=[],t0=performance.now();for(const id of ids)stkUrl(id);while([...STK.values()].some(u=>u===STK0)&&performance.now()-t0<30000)await new Promise(r=>setTimeout(r,50));const t=performance.now()-t0;

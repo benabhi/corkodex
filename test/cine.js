@@ -1,5 +1,5 @@
 // Videos: ponerlos, mirarlos en el corcho y en grande, copias y página para mostrar: node test/cine.js
-const {chromium,devices}=require('playwright'),{spawn}=require('child_process'),path=require('path'),fs=require('fs');
+require('./base');const {chromium,devices}=require('playwright'),{spawn}=require('child_process'),path=require('path'),fs=require('fs');
 let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++},M=n=>path.join(__dirname,'muestras',n),OUT=path.join(__dirname,'salida');fs.mkdirSync(OUT,{recursive:true});
 (async()=>{const s=spawn('python3',['-m','http.server','8151','-d',path.join(__dirname,'../app')],{stdio:'ignore'});await new Promise(r=>setTimeout(r,800));const c=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
 const nueva=async(o,u='http://localhost:8151/')=>{const p=await (await c.newContext({acceptDownloads:true,...o})).newPage();p.on('pageerror',e=>{bad++;console.log('ERR',e.stack)});await p.goto(u);await p.waitForFunction('window.ready');return p},w=t=>new Promise(r=>setTimeout(r,t));

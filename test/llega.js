@@ -1,5 +1,5 @@
 // Archivos que llegan: el objeto translúcido al arrastrar y la tirita mientras se carga: node test/llega.js
-const {chromium,devices}=require('playwright'),{spawn}=require('child_process'),path=require('path'),fs=require('fs');let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
+require('./base');const {chromium,devices}=require('playwright'),{spawn}=require('child_process'),path=require('path'),fs=require('fs');let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
 (async()=>{const s=spawn('python3',['-m','http.server','8162','-d',path.join(__dirname,'../app')],{stdio:'ignore'});await new Promise(r=>setTimeout(r,700));const b=await chromium.launch(),VID=fs.readFileSync(path.join(__dirname,'muestras/ancho.webm')).toString('base64');
 await Promise.all([['compu',{viewport:{width:1280,height:800}}],['celular',devices['Pixel 7']],['acostado',devices['Pixel 7 landscape']],['tablet',devices['iPad (gen 7)']]].map(async([n,d])=>{const {defaultBrowserType,...o}=d,p=await(await b.newContext(o)).newPage(),ev=(f,a)=>p.evaluate(f,a),w=v=>p.waitForTimeout(v),m=x=>n+': '+x,foto=x=>p.screenshot({path:path.join(__dirname,'salida','llega-'+x+'-'+n+'.png')});p.on('pageerror',e=>{bad++;console.log('ERR',n,String(e).slice(0,300))});
 await p.goto('http://localhost:8162/');await p.waitForFunction('window.ready');

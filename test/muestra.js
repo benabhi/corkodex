@@ -1,5 +1,5 @@
 // El archivo para mostrar: se arma en la app y se abre suelto, sin servidor ni red: node test/muestra.js
-const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
+require('./base');const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const R=path.join(__dirname,'..','app'),OUT=path.join(__dirname,'salida'),T={html:'text/html',css:'text/css',js:'text/javascript',webp:'image/webp',png:'image/png',woff2:'font/woff2'};
 fs.mkdirSync(OUT,{recursive:true});let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
 http.createServer((q,s)=>{const p=path.join(R,decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));fs.readFile(p,(e,d)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':T[p.split('.').pop()]||'application/octet-stream'});s.end(d)})}).listen(8127,async()=>{
@@ -25,4 +25,6 @@ await v.evaluate(()=>seeFile(all('f').find(o=>o.file.type.startsWith('image'))))
 await v.evaluate(()=>escuchar(all('f').find(esAudio).id));await w(400);ok(await v.evaluate(()=>CINTA.a.duration>.9&&CINTA.a.currentTime>0),'el casete suena');
 await v.evaluate(()=>{callar();abrirSobre('me')});await w(700);ok(await v.evaluate(()=>!!ABRE&&ABRE.el.size===1&&!$('.ensobre.espera')&&[...document.querySelectorAll('.abi>*>img')].every(i=>i.naturalWidth>300)&&!/Sacar|Escribir/.test($('.abi .bts').textContent)),'un sobre se abre para mirar, con su papel');await v.screenshot({path:OUT+'/muestra-sobre.png'});await v.keyboard.press('Escape');await v.keyboard.press('Control+f');await v.keyboard.type('fichero');await w(200);ok(await v.evaluate(()=>$('#res').textContent.includes('Guardada')),'el buscador encuentra lo guardado');await v.keyboard.press('Escape');ok(await v.evaluate(()=>$('#toast').hidden),'ningún aviso de guardado');ok(!red.length,'no se conecta a ningún lado '+red);
 await v.setViewportSize({width:390,height:800});await v.reload();await v.waitForFunction('window.ready');await w(900);await v.screenshot({path:OUT+'/muestra-celu.png'});
+/* en otro idioma: se abre en ese, sin conexión y sin pedir el diccionario */
+{const h=await p.evaluate(async()=>{await idioma('de');const h=await(await armarHtml()).blob.text();await idioma('base');return h}),G=path.join(OUT,'muestra-de.html');fs.writeFileSync(G,h);const n=red.length;await v.goto('file://'+G);await v.waitForFunction('window.ready');await w(500);const r=await v.evaluate(()=>[IDI,document.documentElement.lang,$('#logo small').textContent,$('#busca input').placeholder]);ok(r[0]==='de'&&r[1]==='de'&&!/Solo|Buscar/.test(r[2]+r[3])&&red.length===n,'guardada en alemán se abre en alemán: '+r)}
 console.log(bad?bad+' MAL':'TODO OK');process.exit(bad?1:0)});

@@ -42,7 +42,14 @@ node test/nudos.js                 # cada hilo llega justo a su chinche
 node test/corchos.js               # varios corchos, y marcas en el cartón
 node test/muestra.js               # la página de solo lectura
 node test/nube.js                  # probar la sincronización con un GitHub de mentira
+node test/idiomas.js               # los seis idiomas: que no falte nada y que todo entre, en cada pantalla
 node test/fotos.js                 # rehacer las imágenes del README
 ```
+
+## Los textos
+
+Todo texto que se ve pasa por `tr('…')`, o por ``tr`Con ${n}` `` si lleva un dato adentro. El texto escrito en el código es solo la clave: lo que se muestra sale de `app/idiomas/`, un archivo por idioma, también para el español. Un texto nuevo se agrega con la misma clave en los seis, y `node test/idiomas.js` avisa si falta alguno o si no entra en su lugar.
+
+El español de la app es neutro y de «tú», sin frases coloquiales. Lo que escribe la persona no se traduce nunca. Las demás pruebas usan el idioma `base`, que muestra las claves (`test/base.js`).
 
 Al subir a `main` una versión nueva en `src-tauri/`, GitHub compila el instalador, lo prueba en Windows y lo publica con las notas de `docs/notas/X.Y.Z.md`. Después, `herramientas/anunciar.sh X.Y.Z` lo firma y lo anuncia en `docs/windows.json`, que es lo que miran las apps instaladas.

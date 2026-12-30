@@ -45,12 +45,12 @@ const limit = ms => AbortSignal.timeout?.(ms);
 async function gh(path, {method = 'GET', body, raw, cfg = M.cfg, etag} = {}){
   let r;
   try{ const b = body && JSON.stringify(body); r = await fetch(API + path, {method, cache:'no-store', signal:limit(raw ? NET * 10 : NET + (b ? b.length / 20 : 0)), headers:{Authorization:'Bearer ' + cfg.token, Accept:raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', ...(etag ? {'If-None-Match':etag} : {}), ...(body ? {'Content-Type':'application/json'} : {})}, body:b || undefined}); }
-  catch(e){ throw new GhError(0, 'sin conexión'); }
+  catch(e){ throw new GhError(0, tr('sin conexión')); }
   if (r.status === 304) return {same:true};
   if (!r.ok){
     const j = await r.json().catch(() => ({})), left = r.headers.get('x-ratelimit-remaining'), reset = +r.headers.get('x-ratelimit-reset') * 1000, ra = +r.headers.get('retry-after') * 1000;
     const slow = r.status === 429 || ra || (r.status === 403 && (left === '0' || /rate limit/i.test(j.message || '')));
-    throw new GhError(slow ? 429 : r.status, j.message || 'GitHub respondió ' + r.status, slow ? Math.max(ra || 0, left === '0' ? reset - Date.now() : 0, 60e3) : 0);
+    throw new GhError(slow ? 429 : r.status, j.message || tr('GitHub respondió ') + r.status, slow ? Math.max(ra || 0, left === '0' ? reset - Date.now() : 0, 60e3) : 0);
   }
   if (raw) return r.text();
   const j = await r.json(); if (r.headers.get('etag')) Object.defineProperty(j, 'etag', {value:r.headers.get('etag')}); return j;
@@ -64,7 +64,7 @@ async function gitSha(text){
 const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
 function parse(path, text){
   const kind = kindOfPath(path), out = new Map(); if (!kind) return out;
-  text.split('\n').forEach((l, i) => { if (!l.trim()) return; let o; try{ o = JSON.parse(l); }catch(e){ throw new GhError(-1, `el archivo ${path} tiene un error en el renglón ${i + 1}`); } if (o && typeof o.id === 'string' && /^[\w-]{1,80}$/.test(o.id) && o.k === kind) out.set(kind + ':' + o.id, o); });
+  text.split('\n').forEach((l, i) => { if (!l.trim()) return; let o; try{ o = JSON.parse(l); }catch(e){ throw new GhError(-1, tr`el archivo ${path} tiene un error en el renglón ${i + 1}`); } if (o && typeof o.id === 'string' && /^[\w-]{1,80}$/.test(o.id) && o.k === kind) out.set(kind + ':' + o.id, o); });
   return out;
 }
 
@@ -112,7 +112,7 @@ async function pull(){
   if (ref.same || ref.object.sha === M.head){ if (ref.etag) M.etag = ref.etag; return; }
   if (M.pasados?.some(p => p[0] === ref.object.sha && Date.now() - p[1] < 3 * 60e3)) return;
   const head = ref.object.sha, commit = await repo(`/git/commits/${head}`), tree = await repo(`/git/trees/${commit.tree.sha}?recursive=1`);
-  if (tree.truncated) throw new GhError(-1, 'el repo tiene demasiados archivos');
+  if (tree.truncated) throw new GhError(-1, tr('el repo tiene demasiados archivos'));
   const now = {}; for (const f of tree.tree) if (f.type === 'blob' && f.path.startsWith('datos/') && kindOfPath(f.path)) now[f.path] = f.sha;
   /* si alguien vació el repo no se borra nada de acá: se vuelve a subir */
   if (!Object.keys(now).length && B.size){ await host.save({clearBase:true}); B.clear(); M.shas = {}; for (const k of W.keys()) mark(k); await resend(); }
@@ -137,7 +137,7 @@ async function pull(){
   try{ await host.save({rec:[...touched], base, meta:M}); }
   catch(e){ // no se guardó: se vuelve atrás para bajarlo de nuevo, salvo lo que la persona tocó mientras tanto
     M = {...M, head:old.M.head, arbol:old.M.arbol, shas:old.M.shas, etag:null, vuelo:old.M.vuelo}; put(B, old.B); put(W, old.W.filter(([k]) => W.get(k) === (touched.get(k) || undefined)));
-    for (const k of [...base.map(x => x[0]), ...touched.keys()]) mark(k); console.warn('guardar', e); throw new GhError(-2, 'no pude guardar en este equipo');
+    for (const k of [...base.map(x => x[0]), ...touched.keys()]) mark(k); console.warn('guardar', e); throw new GhError(-2, tr('no pude guardar en este equipo'));
   }
   for (const k of [...base.map(x => x[0]), ...touched.keys()]) mark(k);
   if (touched.size) host.changed([...touched.keys()]);
@@ -154,9 +154,9 @@ Este repo lo escribe [Corkodex](https://github.com/benabhi/corkodex). Cada guard
 **Dejalo privado**: cualquiera que lo vea puede leer tus fichas.
 `;
 /* repo vacío: el primer archivo crea la rama */
-async function start(){ await repo('/contents/README.md', {method:'PUT', body:{message:'Empezar', content:await b64(new Blob([README]))}}); M.etag = null; M.head = null; return pull(); }
+async function start(){ await repo('/contents/README.md', {method:'PUT', body:{message:tr('Empezar'), content:await b64(new Blob([tr(README)]))}}); M.etag = null; M.head = null; return pull(); }
 
-const count = keys => { const n = {}; for (const k of keys){ const t = kindOf(k); if (LABEL[t]) n[t] = (n[t] || 0) + 1; } return Object.entries(n).map(([k, v]) => `${v} ${LABEL[k][v === 1 ? 0 : 1]}`).join(', '); };
+const count = keys => { const n = {}; for (const k of keys){ const t = kindOf(k); if (LABEL[t]) n[t] = (n[t] || 0) + 1; } return Object.entries(n).map(([k, v]) => `${v} ${tr(LABEL[k][v === 1 ? 0 : 1])}`).join(', '); };
 async function push(){
   if (!dirty.size && !files.size) return true;
   const sent = new Map([...dirty].map(k => [k, W.get(k)])), paths = new Set(), tree = [], shas = {};
@@ -169,14 +169,14 @@ async function push(){
   const ups = [...files]; let n = 0;
   for (const id of ups){
     const f = await host.file(id); if (!f){ files.delete(id); continue; }
-    state('push', ups.length > 1 ? `Subiendo archivo ${++n} de ${ups.length}…` : 'Subiendo archivo…');
+    state('push', ups.length > 1 ? tr`Subiendo archivo ${++n} de ${ups.length}…` : tr('Subiendo archivo…'));
     if (!f.sha){ f.sha = (await repo('/git/blobs', {method:'POST', body:{content:await b64(f.blob), encoding:'base64'}})).sha; await host.setFile(id, {sha:f.sha}); }
     tree.push({path:'archivos/' + id, mode:'100644', type:'blob', sha:f.sha});
   }
   if (tree.length){
     const base_tree = M.arbol || (await repo(`/git/commits/${M.head}`)).tree.sha, t = await repo('/git/trees', {method:'POST', body:{base_tree, tree}});
-    const what = [count(sent.keys()), ups.length ? `${ups.length} ${ups.length === 1 ? 'archivo' : 'archivos'}` : ''].filter(Boolean).join(', ') || 'el corcho';
-    const c = await repo('/git/commits', {method:'POST', body:{message:'Guardar ' + what, tree:t.sha, parents:[M.head]}});
+    const what = [count(sent.keys()), ups.length ? `${ups.length} ${ups.length === 1 ? tr('archivo') : tr('archivos')}` : ''].filter(Boolean).join(', ') || tr('el corcho');
+    const c = await repo('/git/commits', {method:'POST', body:{message:'Corkodex: ' + what, tree:t.sha, parents:[M.head]}});
     M.vuelo = [...sent]; await host.save({meta:M});
     try{ await repo(`/git/refs/heads/${M.cfg.branch}`, {method:'PATCH', body:{sha:c.sha, force:false}}); }
     catch(e){ if (e.status === 422 || e.status === 409) return false; throw e; } // otro dispositivo subió primero: se combina y se reintenta
@@ -206,23 +206,23 @@ function plan(){
 function sync(){ if (busy) { again = true; return busy; } if (!M.cfg || !host.active()) return Promise.resolve(); return busy = run().finally(() => { busy = null; if (again || pending()){ again = false; if (document.hidden && pending() && st === 'ok') sync(); else plan(); } }); }
 async function run(){
   clearTimeout(timer); again = false;
-  if (!navigator.onLine){ state('off', 'Sin conexión. Se sube solo cuando vuelva.'); return; }
+  if (!navigator.onLine){ state('off', tr('Sin conexión. Se sube solo cuando vuelva.')); return; }
   try{
-    if (pending()) state('push', 'Subiendo a GitHub…');
+    if (pending()) state('push', tr('Subiendo a GitHub…'));
     let ok = false; for (let i = 0; i < 5 && !ok; i++){ if (i) await wait(300 * i + Math.random() * 400); await pull(); ok = await push(); }
-    if (!ok) throw new GhError(0, 'otro dispositivo está guardando al mismo tiempo');
+    if (!ok) throw new GhError(0, tr('otro dispositivo está guardando al mismo tiempo'));
     last = Date.now(); first = 0; fails = 0; M.at = last; await host.save({meta:M}); state('ok');
   }catch(e){
     console.warn('github', e); fails++;
     if (e.status === 422) for (const id of files)await host.setFile(id, {sha:null}); // GitHub ya no tiene un archivo a medio subir
-    if (e.status === 401) state('bad', 'GitHub no acepta la clave: venció o la borraste. Poné una nueva.');
-    else if (e.status === 404 || e.status === 403) state('bad', 'La clave no tiene permiso para escribir en ' + M.cfg.repo + '.');
-    else if (e.status === -1) state('bad', 'No pude leer el repo: ' + e.message + '.');
-    else { state('off', e.status === -2 ? 'No pude guardar en este equipo. Fijate que haya lugar libre; lo vuelvo a intentar solo.' : e.status === 429 ? 'GitHub pidió esperar un rato. Se sube solo después.' : navigator.onLine ? 'No pude llegar a GitHub. Lo vuelvo a intentar solo.' : 'Sin conexión. Se sube solo cuando vuelva.'); const ms = e.wait || Math.min(5e3 * 2 ** fails, 5 * 60e3); clearTimeout(timer); timer = setTimeout(sync, ms); }
+    if (e.status === 401) state('bad', tr('GitHub no acepta la clave: venció o la borraste. Poné una nueva.'));
+    else if (e.status === 404 || e.status === 403) state('bad', tr('La clave no tiene permiso para escribir en ') + M.cfg.repo + '.');
+    else if (e.status === -1) state('bad', tr('No pude leer el repo: ') + e.message + '.');
+    else { state('off', e.status === -2 ? tr('No pude guardar en este equipo. Fijate que haya lugar libre; lo vuelvo a intentar solo.') : e.status === 429 ? tr('GitHub pidió esperar un rato. Se sube solo después.') : navigator.onLine ? tr('No pude llegar a GitHub. Lo vuelvo a intentar solo.') : tr('Sin conexión. Se sube solo cuando vuelva.')); const ms = e.wait || Math.min(5e3 * 2 ** fails, 5 * 60e3); clearTimeout(timer); timer = setTimeout(sync, ms); }
   }
 }
 addEventListener('online', () => { if (st !== 'bad') sync(); });
-addEventListener('offline', () => { if (M.cfg) state('off', 'Sin conexión. Se sube solo cuando vuelva.'); });
+addEventListener('offline', () => { if (M.cfg) state('off', tr('Sin conexión. Se sube solo cuando vuelva.')); });
 let lastLook = 0;
 /* al volver a la app o a la ventana se mira enseguida si el otro equipo subió algo; lo que quedó a medio subir sigue ahí mismo */
 const mirar = () => { if (M.cfg && st !== 'bad' && (pending() || Date.now() - lastLook > 15e3)){ lastLook = Date.now(); sync(); } };
@@ -232,13 +232,13 @@ setInterval(() => { if (!document.hidden && M.cfg && st !== 'bad' && !pending() 
 /* ---------- conectar y desconectar ---------- */
 /* ¿ese repo sirve?, ¿ya tiene un corcho? */
 async function look(repoName, token){
-  const name = repoName.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$|\/+$/g, ''); if (!/^[\w.-]+\/[\w.-]+$/.test(name)) throw new Error('El repo va como usuario/nombre.');
+  const name = repoName.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$|\/+$/g, ''); if (!/^[\w.-]+\/[\w.-]+$/.test(name)) throw new Error(tr('El repo va como usuario/nombre.'));
   const cfg = {repo:name, token:token.trim(), branch:'main'}; let info;
   try{ info = await gh('/repos/' + name, {cfg}); }
-  catch(e){ throw new Error(e.status === 401 ? 'GitHub no acepta esa clave.' : e.status === 404 ? 'No encuentro ese repo con esa clave. Fijate que exista y que la clave lo incluya.' : e.status === 0 ? 'No pude llegar a GitHub.' : e.message); }
-  if (!info.private) throw new Error('Ese repo es público y cualquiera podría leer tus fichas. Usá uno privado.');
+  catch(e){ throw new Error(e.status === 401 ? tr('GitHub no acepta esa clave.') : e.status === 404 ? tr('No encuentro ese repo con esa clave. Fijate que exista y que la clave lo incluya.') : e.status === 0 ? tr('No pude llegar a GitHub.') : e.message); }
+  if (!info.private) throw new Error(tr('Ese repo es público y cualquiera podría leer tus fichas. Usá uno privado.'));
   cfg.branch = info.default_branch || 'main'; cfg.repo = info.full_name; let full = false;
-  try{ await gh(`/repos/${cfg.repo}/contents/datos/corcho.jsonl?ref=${encodeURIComponent(cfg.branch)}`, {cfg, raw:true}); full = true; }catch(e){ if (e.status !== 404 && e.status !== 409) throw new Error(e.status ? e.message : 'No pude llegar a GitHub.'); }
+  try{ await gh(`/repos/${cfg.repo}/contents/datos/corcho.jsonl?ref=${encodeURIComponent(cfg.branch)}`, {cfg, raw:true}); full = true; }catch(e){ if (e.status !== 404 && e.status !== 409) throw new Error(e.status ? e.message : tr('No pude llegar a GitHub.')); }
   return {cfg, full};
 }
 async function connect(cfg){

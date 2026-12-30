@@ -17,6 +17,7 @@
 - **Un solo buscador** para todo, incluido el texto de los PDF.
 - **Varios corchos**, cada uno con lo suyo.
 - **En la compu, la tablet y el celular**, con mouse, teclado o dedos.
+- **En seis idiomas:** inglés, español, portugués, francés, alemán e italiano.
 
 <table>
 <tr><td width="33%"><img src="docs/leer.jpg" alt="Un PDF abierto con el block al lado" title="Un PDF abierto con el block al lado"></td><td width="33%"><img src="docs/marcadores.jpg" alt="Un libro con marcadores que asoman de sus páginas" title="Un libro con marcadores que asoman de sus páginas"></td><td width="33%"><img src="docs/grabadora.jpg" alt="La grabadora y dos casetes" title="La grabadora y dos casetes"></td></tr>
