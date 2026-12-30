@@ -185,6 +185,8 @@ body.solo #cab,body.solo:not(:has(#caj:not([hidden]))) #rep,body.solo #busca:not
 #block .hacer{color:#a3231b!important;font-weight:600!important}#block:not(.elige) .hacer,#block.elige .arrancar{display:none}
 #block .estira{position:absolute;right:0;top:0;width:15px;height:15px;cursor:nesw-resize;touch-action:none}#block.suelto .estira{top:auto;bottom:0;cursor:nwse-resize}
 @media(max-width:760px){#block{left:0;right:0;height:min(60vh,460px)}#block .estira,#block .soltar{display:none!important}}
+#block.grande{left:0;right:0;bottom:auto!important;z-index:40;border-radius:0;padding:env(safe-area-inset-top) calc(11px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(17px + env(safe-area-inset-left));animation:none}#block.grande .estira,#block.grande .soltar{display:none!important}#block header [hidden]{display:none}#block footer *{white-space:nowrap}
+@media(pointer:coarse){body:has(#block:not([hidden])) #desha{display:none}}
 .solapa small{font:400 13px 'Zilla Slab';opacity:.8;white-space:nowrap;margin-left:4px}
 /* dibujar encima */
 .tinta{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}.tinta .tr{fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:.92}.tinta .res{opacity:.42;stroke-linecap:butt;mix-blend-mode:multiply}.tinta text{font-family:Caveat,cursive;font-weight:700}.tinta .agarra{fill:none;stroke:#0000}

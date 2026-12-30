@@ -5,6 +5,7 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
@@ -153,6 +154,11 @@ public class MainActivity extends Activity {
                 if (si) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             });
+        }
+
+        /* el block en pantalla completa se usa parado; al achicarlo o cerrarlo, vuelve a girar como siempre */
+        @JavascriptInterface public void vertical(boolean si) {
+            runOnUiThread(() -> setRequestedOrientation(si ? ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED));
         }
 
         /* un archivo para guardar llega en pedazos, y al final Android pregunta dónde va */

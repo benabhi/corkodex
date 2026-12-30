@@ -78,14 +78,17 @@ function merge(w, r, b){
 const same2 = (a, b) => a === b || JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
 /* escribieron las dos sobre la misma ficha: gana la más nueva y el otro texto queda en una ficha al lado */
 function keepLoser(key, w, r, b, won, touched){
-  const h = kindOf(key) === 'h'; if (kindOf(key) !== 'c' && !h) return; const lost = (+w.updated || 0) >= (+r.updated || 0) ? r : w, t = lost.text || ''; if (!t.trim() || t === won.text || t === (b?.text || '')) return;
+  const h = kindOf(key) === 'h'; if (kindOf(key) !== 'c' && !h) return; const lost = (+w.updated || 0) >= (+r.updated || 0) ? r : w, t = lost.text || ''; if (!t.trim() || (won.text || '').includes(t) || t === (b?.text || '')) return;
   if (h){ const id = 'h-' + Math.random().toString(36).slice(2, 12); touched.set('h:' + id, {...lost, id, ord:(+won.ord || 0) + .5, updated:Date.now()}); return; }
   const id = 'c-' + Math.random().toString(36).slice(2, 12), o = {...lost, id, x:(+won.x || 0) + 40, y:(+won.y || 0) + 40, z:(+won.z || 0) + 1, on:won.on, clip:'', line:'', updated:Date.now()}; delete o.fijo; touched.set('c:' + id, o);
 }
+/* GitHub a veces contesta con una versión de hace un momento, por la que ya se pasó: no es una novedad, y tomarla traería de vuelta lo borrado */
+const paso = () => { const t = Date.now() - 3 * 60e3; return [...(M.pasados || []).filter(p => p[1] > t), ...(M.head ? [[M.head, Date.now()]] : [])].slice(-20); };
 async function pull(){
   let ref; try{ ref = await repo(`/git/ref/heads/${M.cfg.branch}`, {etag:M.etag}); }
   catch(e){ if (e.status === 409 || (e.status === 404 && !M.head)) return start(); throw e; }
   if (ref.same || ref.object.sha === M.head){ if (ref.etag) M.etag = ref.etag; return; }
+  if (M.pasados?.some(p => p[0] === ref.object.sha && Date.now() - p[1] < 3 * 60e3)) return;
   const head = ref.object.sha, commit = await repo(`/git/commits/${head}`), tree = await repo(`/git/trees/${commit.tree.sha}?recursive=1`);
   if (tree.truncated) throw new GhError(-1, 'el repo tiene demasiados archivos');
   const now = {}; for (const f of tree.tree) if (f.type === 'blob' && f.path.startsWith('datos/') && kindOfPath(f.path)) now[f.path] = f.sha;
@@ -95,21 +98,22 @@ async function pull(){
   const list = [...changed].filter(p => now[p]); let i = 0;
   await Promise.all(Array.from({length:6}, async () => { while (i < list.length){ const p = list[i++]; for (const [k, o] of parse(p, await repo(`/git/blobs/${now[p]}`, {raw:true}))) { const q = R.get(k); if (!q || (+q.updated || 0) <= (+o.updated || 0)) R.set(k, o); } } }));
   const keys = new Set(R.keys()); for (const [k, o] of B) if (changed.has(pathOf(k))) keys.add(k);
-  const touched = new Map(), base = [];
+  const touched = new Map(), base = [], mio = new Map(M.vuelo || []);
   for (const k of keys){
     const r = R.get(k), b = B.get(k), w = W.get(k); if (same(r, b)) continue;
+    if (mio.has(k) && same(r, mio.get(k))){ base.push([k, r]); continue; } // lo subió este equipo y la respuesta no llegó: no es un cambio de otro
     let v = w;
     if (same(w, b)) v = r; else if (!same(w, r) && r) v = w ? merge(w, r, b) : r; // borrada en un lado y editada en el otro: se conserva
     base.push([k, r]); if (!same(v, w)) touched.set(k, v);
     if (w && r && !same(w, b) && !same(w, r)) keepLoser(k, w, r, b, v, touched);
   }
-  const next = {...M, head, shas:now, etag:ref.etag};
+  const next = {...M, head, shas:now, etag:ref.etag, pasados:paso(), vuelo:null};
   /* primero en memoria, sin esperas de por medio: así un cambio hecho mientras se guarda no se pisa */
   const old = {B:base.map(([k]) => [k, B.get(k)]), W:[...touched.keys()].map(k => [k, W.get(k)]), M};
   put(B, base); put(W, touched); M = next;
   try{ await host.save({rec:[...touched], base, meta:M}); }
   catch(e){ // no se guardó: se vuelve atrás para bajarlo de nuevo, salvo lo que la persona tocó mientras tanto
-    M = {...M, head:old.M.head, shas:old.M.shas, etag:null}; put(B, old.B); put(W, old.W.filter(([k]) => W.get(k) === (touched.get(k) || undefined)));
+    M = {...M, head:old.M.head, shas:old.M.shas, etag:null, vuelo:old.M.vuelo}; put(B, old.B); put(W, old.W.filter(([k]) => W.get(k) === (touched.get(k) || undefined)));
     for (const k of [...base.map(x => x[0]), ...touched.keys()]) mark(k); console.warn('guardar', e); throw new GhError(-2, 'no pude guardar en este equipo');
   }
   for (const k of [...base.map(x => x[0]), ...touched.keys()]) mark(k);
@@ -150,9 +154,10 @@ async function push(){
     const top = await repo(`/git/commits/${M.head}`), t = await repo('/git/trees', {method:'POST', body:{base_tree:top.tree.sha, tree}});
     const what = [count(sent.keys()), ups.length ? `${ups.length} ${ups.length === 1 ? 'archivo' : 'archivos'}` : ''].filter(Boolean).join(', ') || 'el corcho';
     const c = await repo('/git/commits', {method:'POST', body:{message:'Guardar ' + what, tree:t.sha, parents:[M.head]}});
+    M.vuelo = [...sent]; await host.save({meta:M});
     try{ await repo(`/git/refs/heads/${M.cfg.branch}`, {method:'PATCH', body:{sha:c.sha, force:false}}); }
     catch(e){ if (e.status === 422 || e.status === 409) return false; throw e; } // otro dispositivo subió primero: se combina y se reintenta
-    M.head = c.sha; M.etag = null;
+    M.pasados = paso(); M.head = c.sha; M.etag = null; M.vuelo = null;
   }
   for (const p in shas) if (shas[p]) M.shas[p] = shas[p]; else delete M.shas[p];
   await host.save({base:[...sent], meta:M}); put(B, sent);
