@@ -14,7 +14,7 @@ function make(kind, x, y, size){
   let id; act(() => {
     if (kind === 'c'){ const [w, h] = SZ[size || 2]; id = newCard(x - w / 2, y - Math.min(h / 2, 90), size || 2).id; hook(id); }
     if (kind === 'n') id = put({id:uid('n'), k:'n', text:'', color:store('nota') in NOTA ? store('nota') : 'amarilla', x:rnd(x - 85), y:rnd(y - 60), z:++topZ, created:now()}).id;
-    if (kind === 'e') id = put({id:uid('n'), k:'n', mat:'sobre', text:'', color:store('sobre') in SOBRE ? store('sobre') : 'kraft', mk:[], on:1, box:GEN, pc:'roja', x:rnd(x - SOB[0] / 2), y:rnd(y - 80), z:++topZ, created:now()}).id;
+    if (kind === 'e') id = put({id:uid('n'), k:'n', mat:'sobre', text:'', color:store('sobre') in SOBRE ? store('sobre') : 'kraft', mk:[], on:1, box:GEN, pc:'roja', x:rnd(x - SOB[0] / 2), y:rnd(y - 115), z:++topZ, created:now()}).id;
     if (kind === 'r') id = put({id:uid('g'), k:'g', name:'', mat:'hilo', pc:'roja', x:rnd(x - 520), y:rnd(y - 320), w:1040, h:640, z:0, created:now()}).id;
     if (kind === 'g') id = put({id:uid('g'), k:'g', name:'', mat:'kraft', x:rnd(x - 330), y:rnd(y - 190), w:660, h:380, z:0, created:now()}).id;
     if (kind === 'l') id = put({id:uid('l'), k:'l', name:'', x:rnd(x - 350), y:rnd(y), w:700, h:60, z:0, created:now()}).id;
