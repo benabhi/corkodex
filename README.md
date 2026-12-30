@@ -20,7 +20,7 @@ Hay una sola pantalla: el corcho, y podés tener los que quieras, uno abierto a 
 
 - **Una ficha que se estira**: nace mediana y, tirando de la esquina, pasa a chica o grande, las medidas de las de verdad (7,5 × 12,5, 10 × 15 y 12,5 × 20 cm). Si tiene algo escrito al dorso, se ve la punta doblada; tocándola se da vuelta. Se escribe directo sobre la ficha. La letra se achica sola, pero nunca por debajo de lo que se lee bien. Cuando una ficha se llena, podés seguir en otra unida con un hilo.
 - **Hilos y chinches.** Arrastrá desde la chinche hasta otra ficha para unirlas. Si soltás en el corcho vacío, nace una ficha ya atada. Cada hilo puede llevar flecha y un cartelito, que se desliza o se clava con su propia chinche para atarle otros hilos. Para llevar un hilo a otra chinche, tomalo cerca de la punta y arrastralo: un aro marca dónde se va a atar. Al pasar el mouse por un papel, los hilos que lo cruzan se aclaran para que puedas leerlo.
-- **Clips, cartones y cordeles** para juntar, agrupar y poner en orden. Las que están en un clip se mueven juntas. Con un clic en el clip pasás a la siguiente, y tirando de la punta doblada sacás la de adelante. Para sumar otra, la apoyás encima: el clip se abre y la sujeta. Para grupos grandes, un **recuadro de hilo** entre cuatro chinches, con cartones adentro.
+- **Clips, cartones y cordeles** para juntar, agrupar y poner en orden. Las que están en un clip se mueven juntas. La pestaña del clip dice en cuál estás («1 de 4»); con un clic ahí o en el clip pasás a la siguiente, y tirando de la punta doblada sacás la de adelante. Para sumar otra, la apoyás encima: el clip se abre y la sujeta. Para grupos grandes, un **recuadro de hilo** entre cuatro chinches, con cartones adentro.
 - **Notas adhesivas, fotos y PDF.** En las fotos se escribe en el marco, se recorta tirando de los bordes, sin perder el original, y se clavan chinches en un punto de la imagen. Cada chinche puede tener su nombre en un papelito, y se mueve desde su menú.
 - **Videos.** Tienen su botón en la repisa: se eligen o se arrastran, y en el celular se filman con la cámara. Quedan clavados como un pedazo de película y se miran ahí mismo, o en grande desde su menú. Conviene que sean cortos.
 - **Casetes.** En la grabadora mantenés apretado el botón para grabar y lo soltás para parar, las veces que quieras. El casete queda adentro, aunque cierres la app, hasta que lo sacás y se clava en el corcho. Uno ya clavado se puede volver a poner para seguir. Al escucharlos, todos suenan a un volumen parecido, sin tocar lo grabado. También podés subir un audio. Se le escribe la etiqueta y se escucha ahí mismo. Con una chinche cuelga torcido; con dos queda derecho.
@@ -31,8 +31,9 @@ Hay una sola pantalla: el corcho, y podés tener los que quieras, uno abierto a 
 - **Block de notas** (`A`) para lo que todavía no es una ficha. Lo que elijas ahí se hace ficha con un botón. En el celular se puede agrandar a toda la pantalla.
 - **Papelera** en la repisa: arrastrás algo hasta ahí y se hace un bollo (los casetes caen enteros). Con un clic ves lo que tiraste y lo recuperás.
 - **Peso y sonidos**: lo que cuelga se balancea al soltarlo, la ficha gira para mostrar el dorso y, si prendés los sonidos en el menú, con tres volúmenes para elegir, escribir suena a máquina o a lápiz.
-- **Duplicar** (`Ctrl D`) fichas, notas, fotos o documentos, de a uno o varios juntos. También está en su menú. La copia queda suelta: cambiar una no cambia la otra. Un cartón, un recuadro de hilo o un cordel se copia con todo lo que tiene adentro, para probar cosas sin tocar el original.
+- **Duplicar** (`Ctrl D`) fichas, notas, fotos o documentos, de a uno o varios juntos. También está en su menú. La copia queda suelta: cambiar una no cambia la otra. Un cartón, un recuadro de hilo o un cordel se copia con todo lo que tiene adentro, para probar cosas sin tocar el original, y la copia la arrastrás entera adonde la quieras.
 - **Bloquear** una cosa, un cartón con todo lo de adentro o el corcho entero, para leer sin mover nada.
+- **Brújula**: si te vas lejos y no queda nada a la vista, aparece colgada en el corcho. Señala lo más cercano y, al tocarla, te lleva.
 - **Lupa** (`L`): se pasa por el corcho para leer de lejos, sin mover el zoom. Al soltarla vuelve a la repisa; con un toque queda en la mano. En el celular la llevás con el dedo, y afuera de ella el corcho se mueve y se acerca como siempre; un toque afuera la devuelve.
 - **Cinta de papel** para poner un título corto donde haga falta: es una nota que pasás a cinta desde su menú.
 - **Marcas**: banderitas, sellos (con fechador y numerador), lápiz y adhesivos, incluidos los que sumes vos. Van en las fichas y en los cartones.
@@ -146,6 +147,10 @@ android/armar.sh prueba            # armar la app de Android, con ANDROID_HOME a
 node test/varias.js                # elegir varias y deshacer, con el dedo
 node test/deshacer.js              # todo lo que cambia el corcho deja «Deshacer» a mano
 node test/sacar.js                 # sacar fichas del fichero, con el dedo
+node test/esquina.js               # agrandar desde la esquina, con el dedo
+node test/dedos.js                 # lugares chicos con el dedo, copia, pestaña del clip y brújula
+node test/marcas.js                # la caja de marcas en el celular
+node test/lugares.js               # nada cambia de lugar entre celular, tablet y compu
 node test/celu.js                  # lo que cambia en Android, con un teléfono de mentira
 node test/android.js               # la APK, en un teléfono conectado con adb
 node test/teclado.js               # teclado, foco y lectores de pantalla

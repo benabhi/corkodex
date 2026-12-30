@@ -27,7 +27,7 @@ function copia(e){ const g = e.cloneNode(true); g.classList.add('pasa'); g.remov
 const anima = () => !QUIETO.matches && V.s >= LEJOS;
 /* la ficha da vuelta como una cartulina: se va de canto y vuelve del otro lado */
 function girar(id, cambia){
-  const e = EL.get(id)?.el, g = e && anima() && copia(e), a = e?.style.transform; cambia(); if (!g) return; const n = EL.get(id)?.el; if (!n) return g.remove(); g.querySelectorAll('.pin,.broche,.clip').forEach(x => x.remove());
+  const e = EL.get(id)?.el, g = e && anima() && copia(e), a = e?.style.transform; cambia(); if (!g) return; const n = EL.get(id)?.el; if (!n) return g.remove(); g.querySelectorAll('.pin,.broche,.clip,.pes').forEach(x => x.remove());
   g.style.zIndex = +n.style.zIndex + 1; const p = r => ` perspective(1100px) rotateY(${r}deg)`; const m = g.animate([{transform:a + p(0)}, {transform:a + p(90)}], {duration:140, easing:'ease-in', fill:'forwards'}); m.onfinish = m.oncancel = () => g.remove();
   n.animate([{transform:n.style.transform + p(-90)}, {transform:n.style.transform + p(0)}], {duration:190, delay:140, easing:'ease-out', fill:'backwards'});
 }

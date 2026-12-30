@@ -34,3 +34,14 @@ function tomar(v, e, abrir){
 }
 
 let PULSA = false; for (const t of ['pointerdown', 'pointerup', 'pointercancel']) addEventListener(t, e => { if (e.pointerType === 'touch') setTimeout(() => { PULSA = t === 'pointerdown'; }, 0); }, true);
+
+/* perdido en el corcho: si no queda nada a la vista, aparece una brújula que apunta a lo más cercano y lleva hasta ahí. Apenas se ve algo, se va sola */
+const RUMBO = mk('', '<i><svg viewBox="0 0 40 140" aria-hidden="true"><path d="M20 6L28 70H12Z" fill="#b3261c"/><path d="M20 6L28 70H20Z" fill="#8a160f"/><path d="M20 108L26 70H14Z" fill="#8b8172"/><path d="M20 108L26 70H20Z" fill="#6b6255"/><circle cx="20" cy="70" r="9" fill="#a67c3a" stroke="#5c421c" stroke-width="1.5"/><circle cx="18" cy="68" r="3" fill="#f0d9a0"/></svg></i><span>Volver a tus cosas</span>', 'button'); RUMBO.id = 'rumbo'; RUMBO.hidden = true; document.body.append(RUMBO); let rumT = 0, rumA = '';
+/* la aguja gira por el camino corto, y recién aparecida se acomoda como una de verdad */
+let agu = 0; function giraAguja(g){ const sale = RUMBO.dataset.q !== '1'; RUMBO.dataset.q = '1'; agu += ((g - agu) % 360 + 540) % 360 - 180; const i = RUMBO.querySelector('svg'); i.style.transform = `rotate(${agu}deg)`; if (sale && !matchMedia('(prefers-reduced-motion:reduce)').matches) i.animate([-70, 26, -11, 4, 0].map(d => ({transform:`rotate(${agu + d}deg)`})), {duration:1100, easing:'ease-out'}); }
+function rumbo(){
+  const [a, b] = toWorld(0, 0), [c, d] = toWorld(innerWidth, innerHeight - shelfH()), x = (a + c) / 2, y = (b + d) / 2; let m = 1/0, q = null; if (!ED && !DIB && !$('.velo')) for (const o of ITEMS){ const [w, h] = dim(o); if (o.x < c && o.x + w > a && o.y < d && o.y + h > b){ q = null; break; } const l = Math.hypot(Math.max(o.x - x, 0, x - o.x - w), Math.max(o.y - y, 0, y - o.y - h)); if (l < m){ m = l; q = o; } }
+  RUMBO.hidden = !q; rumA = q?.id || ''; if (!q){ RUMBO.dataset.q = ''; return; } const [w, h] = dim(q), g = Math.atan2(q.y + h / 2 - y, q.x + w / 2 - x) * 180 / Math.PI; giraAguja(g + 90);
+}
+RUMBO.onclick = () => { if (S.has(rumA)) flyItem(rumA); };
+{ const antes = window.onView; window.onView = () => { antes?.(); if (!RUMBO.hidden) return rumbo(); clearTimeout(rumT); rumT = setTimeout(rumbo, 350); }; }

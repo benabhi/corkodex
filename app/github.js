@@ -72,7 +72,9 @@ function parse(path, text){
 /* cambió en los dos lados: de cada dato queda el que cambió; si cambiaron los dos, el de la versión más nueva */
 function merge(w, r, b){
   const [a, z] = (+w.updated || 0) >= (+r.updated || 0) ? [w, r] : [r, w]; if (!b) return a; const o = {...a};
-  for (const k of new Set([...Object.keys(a), ...Object.keys(z)])) if (k !== 'updated' && same2(a[k], b[k]) && !same2(z[k], b[k])){ if (z[k] === undefined) delete o[k]; else o[k] = z[k]; }
+  /* el lugar es uno solo: si en la más nueva se movió, no se mezcla la x de un equipo con la y del otro. Lo mismo el tamaño */
+  const junto = [['x', 'y', 'on', 'line', 'clip', 'cz'], ['w', 'h'], ['px', 'py']].filter(g => g.some(k => !same2(a[k], b[k]))).flat();
+  for (const k of new Set([...Object.keys(a), ...Object.keys(z)])) if (k !== 'updated' && !junto.includes(k) && same2(a[k], b[k]) && !same2(z[k], b[k])){ if (z[k] === undefined) delete o[k]; else o[k] = z[k]; }
   return same(o, a) ? a : {...o, updated:Math.max(+a.updated || 0, +z.updated || 0) + 1};
 }
 const same2 = (a, b) => a === b || JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
