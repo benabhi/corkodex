@@ -23,12 +23,13 @@ const sacarClavo = (id, h) => clavosCasete(id, clavosDe(S.get(id)).filter(p => p
 const suma = l => l.reduce((n, p) => n + (p.s || 0), 0), dura = o => suma(piezas(o));
 const CINTA = {id:'', a:new Audio(), l:[], i:0}, GRABADORA = '*'; let cintaQ = 0;
 const sonando = id => CINTA.id === id && (CINTA.pasa || !CINTA.a.paused && !CINTA.a.ended), vaPor = () => suma(CINTA.l.slice(0, CINTA.i)) + CINTA.a.currentTime;
-function marcha(o, e = EL.get(o.id)?.el){
+const elCasete = id => EL.get(id)?.el || ABRE?.el.get(id)?.firstChild;
+function marcha(o, e = elCasete(o.id)){
   if (!e) return; const mia = CINTA.id === o.id, a = CINTA.a, on = sonando(o.id), t = mia ? vaPor() : 0, d = dura(o) || (mia && Number.isFinite(a.duration) ? a.duration : 0), b = e.querySelector('.tecla');
   e.classList.toggle('suena', on); e.style.setProperty('--a', d ? Math.min(100, t / d * 100).toFixed(1) + '%' : '0%'); const [x, , y] = e.querySelector('.pro').children; x.textContent = reloj(t); y.textContent = d ? reloj(d) : ''; b.title = on ? 'Pausa' : 'Escuchar'; b.setAttribute('aria-label', `${b.title}: ${rotulo(o)}`);
 }
-const refrescar = () => { if (CINTA.id === GRABADORA) return pintarOir(); const o = S.get(CINTA.id); if (!o) return; if (!placed(o)) return callar(); marcha(o); };
-function callar(){ const id = CINTA.id, o = S.get(id); cintaQ++; CINTA.pasa = false; CINTA.a.pause(); CINTA.id = ''; CINTA.a.removeAttribute('src'); if (id === GRABADORA) pintarOir(); else if (o && placed(o)) marcha(o); }
+const refrescar = () => { if (CINTA.id === GRABADORA) return pintarOir(); const o = S.get(CINTA.id); if (!o) return; if (!placed(o) && !enSobre(o)) return callar(); marcha(o); };
+function callar(){ const id = CINTA.id, o = S.get(id); cintaQ++; CINTA.pasa = false; CINTA.a.pause(); CINTA.id = ''; CINTA.a.removeAttribute('src'); if (id === GRABADORA) pintarOir(); else if (o && (placed(o) || enSobre(o))) marcha(o); }
 /* Volumen parejo: al escuchar, cada parte suena más o menos igual de fuerte, y a lo grabado se le achican las subidas y bajadas.
    Es solo al escuchar: el archivo guardado queda como se grabó. Se mide el primer mega, para no trabar con cintas largas. */
 const FUERTE = new Map(), IGUAL = -20; let FILTRO = null;

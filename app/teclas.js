@@ -3,7 +3,7 @@
 const VOZ = mk('voz'); VOZ.setAttribute('role', 'status'); document.body.append(VOZ);
 const decir = t => { VOZ.textContent = ''; setTimeout(() => VOZ.textContent = t, 30); };
 const enCorcho = () => { const e = document.activeElement; return !e || e === document.body || e === mesa; };
-const contar = o => { const t = o.k === 'c' ? gist(o) || 'sin escribir' : o.k === 'n' ? o.text : o.k === 'f' ? esAudio(o) ? rotulo(o) : esVideo(o) ? nombreV(o) : o.txt || o.file.name : o.name || ''; const n = THREADS.filter(t => t.a === o.id || t.b === o.id).length; return [queEs(o), t.trim().slice(0, 160), o.back && 'tiene algo al dorso', n && (n === 1 ? 'un hilo' : `${n} hilos`), o.mar?.length && (o.mar.length === 1 ? 'un marcador' : `${o.mar.length} marcadores`), quieto(o) && !VER && 'bloqueado'].filter(Boolean).join(', '); };
+const contar = o => { const t = o.k === 'c' ? gist(o) || 'sin escribir' : o.k === 'n' ? o.text : o.k === 'f' ? esAudio(o) ? rotulo(o) : esVideo(o) ? nombreV(o) : o.txt || o.file.name : o.name || ''; const n = THREADS.filter(t => t.a === o.id || t.b === o.id).length; return [queEs(o), t.trim().slice(0, 160), o.back && 'tiene algo al dorso', esSobre(o) && (l => l ? cosas(l) + ' adentro' : 'vacío')(dentroDe(o.id).length), n && (n === 1 ? 'un hilo' : `${n} hilos`), o.mar?.length && (o.mar.length === 1 ? 'un marcador' : `${o.mar.length} marcadores`), quieto(o) && !VER && 'bloqueado'].filter(Boolean).join(', '); };
 /* de izquierda a derecha y de arriba abajo, por renglones de media ficha */
 const enOrden = () => [...ITEMS].sort((a, b) => Math.round(a.y / 150) - Math.round(b.y / 150) || a.x - b.x);
 function mostrar(o){ select([o.id]); const [w, h] = dim(o), x = o.x * V.s + V.x, y = o.y * V.s + V.y; if (V.s < .4 || x < 8 || y < 70 || x + w * V.s > innerWidth - 8 || y + h * V.s > innerHeight - shelfH() - 8) flyItem(o.id, false); decir(contar(o)); }
@@ -27,7 +27,7 @@ function enFichero(e){
   const i = DR.list.findIndex(o => o.id === DR.up), n = DR.list.length, L = $('#caj .lista'), a = {ArrowDown:i < 0 ? n - 1 : Math.min(n - 1, i + 1), ArrowUp:i < 0 ? n - 1 : Math.max(0, i - 1), Home:0, End:n - 1}[e.key]; if (!n) return;
   if (a !== undefined){ e.preventDefault(); e.stopPropagation(); const o = DR.list[a], y = a * ROW; if (y < L.scrollTop + 60 || y > L.scrollTop + L.clientHeight - FRENTE) L.scrollTop = Math.max(0, y - L.clientHeight / 2); rows(); levantar(o.id); L.setAttribute('aria-activedescendant', 'fl-' + o.id); return; }
   const o = DR.list[i]; if (!o) return; const r = () => L.querySelector(`.fl[data-id="${CSS.escape(o.id)}"]`)?.getBoundingClientRect(), corta = () => { e.preventDefault(); e.stopPropagation(); };
-  if (e.key === 'Enter'){ corta(); if (o.k === 'c') takeOut(o.id, undefined, undefined, true, true); else if (!VER) nombrar(o.id); } else if (e.key === 'ContextMenu' || e.key === 'F10' && e.shiftKey){ corta(); const q = r(); if (q) drawerCardMenu(o.id, q.x + 60, q.y + 30); } else if (e.key === 'Delete' && !VER){ corta(); const s = DR.list[i + 1] || DR.list[i - 1]; trash([o.id]); if (s) levantar(s.id); }
+  if (e.key === 'Enter'){ corta(); if (o.k === 'c' || esSobre(o)) takeOut(o.id, undefined, undefined, true, true); else if (!VER) nombrar(o.id); } else if (e.key === 'ContextMenu' || e.key === 'F10' && e.shiftKey){ corta(); const q = r(); if (q) drawerCardMenu(o.id, q.x + 60, q.y + 30); } else if (e.key === 'Delete' && !VER){ corta(); const s = DR.list[i + 1] || DR.list[i - 1]; trash([o.id]); if (s) levantar(s.id); }
 }
 document.addEventListener('keydown', e => {
   /* en una ventana, Tab da la vuelta adentro y no se va atrás */
@@ -36,7 +36,7 @@ document.addEventListener('keydown', e => {
   const corta = () => { e.preventDefault(); e.stopPropagation(); };
   if ((e.key === 'ContextMenu' || e.key === 'F10' && e.shiftKey) && (enCorcho() || SEL.size)){ corta(); return menuDeTeclado(); }
   if (!enCorcho()) return; if (e.key === 'Tab' && SEL.size){ corta(); return recorrer(e.shiftKey ? -1 : 1); } if (e.key === 'Enter' && !SEL.size && document.activeElement === mesa){ corta(); return recorrer(1); }
-  if (e.key === 'Enter' && SEL.size === 1){ const o = S.get([...SEL][0]); if (o?.k === 'f' && !esAudio(o)){ corta(); return seeFile(o); } if (VER && o){ corta(); return o.k === 'f' ? escuchar(o.id) : o.back ? voltear(o.id) : flyItem(o.id); } }
+  if (e.key === 'Enter' && SEL.size === 1){ const o = S.get([...SEL][0]); if (o?.k === 'f' && !esAudio(o)){ corta(); return seeFile(o); } if (VER && o){ corta(); if (esSobre(o)) return abrirSobre(o.id); return o.k === 'f' ? escuchar(o.id) : o.back ? voltear(o.id) : flyItem(o.id); } }
   const d = {ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1]}[e.key]; if (!d) return; corta(); if (SEL.size && !VER){ const p = e.shiftKey ? 1 : 12; return empujar(d[0] * p, d[1] * p); } stopFly(); V.x -= d[0] * 90; V.y -= d[1] * 90; view();
 }, true);
 /* el marco dorado del corcho dice «el teclado está acá»: solo al llegar con Tab, y se va con la próxima tecla o el mouse */

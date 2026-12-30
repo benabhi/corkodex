@@ -30,7 +30,7 @@ const enCursor = () => { const {selectionStart:a, selectionEnd:b} = ED.ta; retur
 
 /* barrita: aparece al elegir texto, o al tocar algo ya resaltado */
 function barraFmt(toque){
-  const ta = ED?.ta; if (!ta || document.activeElement !== ta && !FMT?.contains(document.activeElement)){ FMT?.remove(); FMT = null; return; }
+  const ta = ED?.ta; if (!ta || esSobre(S.get(ED.id)) || document.activeElement !== ta && !FMT?.contains(document.activeElement)){ FMT?.remove(); FMT = null; return; }
   if (FMT?.querySelector('input')) return ubicarFmt(); const [a, b] = eleccion(), m = enCursor(), en = enlaceEn(); if (a === b && !((m || en) && (toque || FMT?.dataset.m))){ FMT?.remove(); FMT = null; return; } if (apretado && !FMT) return;
   const nueva = mk('fmt wood'); nueva.id = 'fmt'; if (a === b) nueva.dataset.m = 1; const bt = (h, tip, f, on) => { const x = mk(on ? 'on' : '', h, 'button'); x.title = tip; x.setAttribute('aria-label', tip); x.onclick = f; nueva.append(x); }, todo = t => ED.mar.some(x => x.t === t && x.a <= a && x.b >= b);
   if (a < b){ bt('<b>B</b>', 'Negrita (Ctrl B)', () => formato('n'), todo('n')); bt('<i class="cu_">I</i>', 'Cursiva (Ctrl I)', () => formato('i'), todo('i')); bt('<u>U</u>', 'Subrayado (Ctrl U)', () => formato('s'), todo('s')); nueva.append(mk('sepa', '', 'i')); }
@@ -67,7 +67,7 @@ function ubicarFmt(){
 document.addEventListener('pointerdown', e => { apretado = true; verGlobo(null); if (FMT && ED?.ta && !FMT.contains(e.target) && e.target !== ED.ta){ FMT.remove(); FMT = null; } }, true);
 for (const t of ['pointerup', 'pointercancel']) document.addEventListener(t, e => { apretado = false; if (ED?.ta) setTimeout(() => barraFmt(e.target === ED?.ta)); }, true);
 document.addEventListener('selectionchange', () => { if (ED?.ta && !apretado) barraFmt(); });
-document.addEventListener('keydown', e => { if (!ED?.ta || e.target !== ED.ta || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return; const t = {b:'n', i:'i', u:'s'}[e.key.toLowerCase()]; if (e.key.toLowerCase() === 'k'){ e.preventDefault(); e.stopPropagation(); return enlazar(); } if (t){ e.preventDefault(); e.stopPropagation(); formato(t); } }, true);
+document.addEventListener('keydown', e => { if (!ED?.ta || e.target !== ED.ta || esSobre(S.get(ED.id)) || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return; const t = {b:'n', i:'i', u:'s'}[e.key.toLowerCase()]; if (e.key.toLowerCase() === 'k'){ e.preventDefault(); e.stopPropagation(); return enlazar(); } if (t){ e.preventDefault(); e.stopPropagation(); formato(t); } }, true);
 /* pegar una dirección sobre una frase elegida la vuelve un enlace */
 document.addEventListener('paste', e => { if (!ED?.ta || e.target !== ED.ta) return; const [a, b] = eleccion(), t = (e.clipboardData?.getData('text/plain') || '').trim(), d = a < b && /^(https?:\/\/|www\.)\S+$/i.test(t) && direccion(t); if (!d || /\n/.test(ED.ta.value.slice(a, b)) || direccion(ED.ta.value.slice(a, b)) && enlaces(ED.ta.value.slice(a, b)).length) return; e.preventDefault(); guardarMarcas([...sinTipo(ED.mar, 'l', a, b), {a, b, t:'l', u:d}].sort((x, y) => x.a - y.a)); ED.ta.setSelectionRange(b, b); }, true);
 { const antes = window.onView; window.onView = () => { antes(); ubicarFmt(); }; }

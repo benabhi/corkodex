@@ -24,6 +24,7 @@ const PAPER = {blanca:'#fbfaf4', manila:'#f1e0ae', celeste:'#bcd8ee', rosa:'#f3c
 const INK = {negra:'#24211e', azul:'#1f3c88', roja:'#b3261e', grafito:'#5a5650'};
 const HILO = {roja:'#d0241a', azul:'#2457c5', verde:'#2f8a3c', amarilla:'#e7b416', negra:'#2b2826', blanca:'#f1ece0'};
 const NOTA = {amarilla:'#f3df74', rosa:'#f3b3c4', verde:'#bfe08f', celeste:'#a9d5ef', naranja:'#f6bf7b'};
+const SOBRE = {kraft:'#d3b083', blanco:'#e6e1d6', celeste:'#a3bed0', verde:'#a0b892', rosa:'#deacaa'}; /* un sobre es una nota de otro material */ const esSobre = o => o?.k === 'n' && o.mat === 'sobre';
 const BAND = {roja:'#e4483b', naranja:'#f0a02c', amarilla:'#f2d545', verde:'#5fae5a', azul:'#4a8fd0', violeta:'#a06cc0'}, TINTA = {azul:'#24509a', roja:'#b3261e', verde:'#2f7d3a', negra:'#2a2522'};
 const GEN = 'b-general', MES = 30 * 864e5;
 const proj = () => S.get('p') || {id:'p', k:'p', name:'Mi corcho'};
@@ -152,7 +153,8 @@ function fixItem(o){
   const b = {...o, updated:N(o.updated) || now(), created:Number.isFinite(o.created) ? o.created : now()}; b.updated = Number.isFinite(o.updated) ? o.updated : now(); if (o.del) b.del = +o.del || now(); else delete b.del;
   if ('x' in o) b.x = N(o.x); if ('y' in o) b.y = N(o.y); if ('w' in o) b.w = Math.max(60, N(o.w, 200)); if ('h' in o) b.h = Math.max(40, N(o.h, 200)); b.z = N(o.z);
   if (o.k === 'c') Object.assign(b, {title:T(o.title, 120), text:T(o.text, 4000), back:T(o.back, 4000), ...(o.mt?.length && {mt:limpiarMarcas(o.mt, T(o.text, 4000))}), ...(o.mb?.length && {mb:limpiarMarcas(o.mb, T(o.back, 4000))}), size:SZ[o.size] ? o.size : 2, box:okId(o.box) ? o.box : GEN, sto:+o.sto || 0, paper:has(PAPER, o.paper, 'blanca'), ink:has(INK, o.ink, 'negra'), font:fontOf(o.font)[0], pc:has(HILO, o.pc, 'roja'), mk:limpiarMk(o.mk)});
-  if (o.k === 'n') Object.assign(b, {text:T(o.text, 2000), ...(o.mt?.length && {mt:limpiarMarcas(o.mt, T(o.text, 2000))}), color:has(NOTA, o.color, 'amarilla'), hold:o.hold === 'chinche' ? 'chinche' : '', mat:o.mat === 'cinta' ? 'cinta' : undefined, tz:o.tz ? Math.max(.5, Math.min(5, N(o.tz, 1))) : undefined, rot:o.rot == null ? undefined : Math.max(-180, Math.min(180, N(o.rot))), pc:has(HILO, o.pc, 'roja')}); if (o.k === 'n') for (const [k, a] of [['w', 120], ['h', 100]]) o[k] ? b[k] = Math.max(a, Math.min(600, rnd(N(o[k], 170)))) : delete b[k]; if (o.k === 'b') b.name = T(o.name, 40) || 'Fichero'; if (o.k === 'g' || o.k === 'l' || o.k === 'p') b.name = T(o.name, 60);
+  if (o.k === 'n') Object.assign(b, {text:T(o.text, 2000), ...(o.mt?.length && {mt:limpiarMarcas(o.mt, T(o.text, 2000))}), color:o.mat === 'sobre' ? has(SOBRE, o.color, 'kraft') : has(NOTA, o.color, 'amarilla'), hold:o.hold === 'chinche' ? 'chinche' : '', mat:o.mat === 'cinta' || o.mat === 'sobre' ? o.mat : undefined, tz:o.tz ? Math.max(.5, Math.min(5, N(o.tz, 1))) : undefined, rot:o.rot == null ? undefined : Math.max(-180, Math.min(180, N(o.rot))), pc:has(HILO, o.pc, 'roja')}); if (o.k === 'n') for (const [k, a] of [['w', 120], ['h', 100]]) o[k] ? b[k] = Math.max(a, Math.min(600, rnd(N(o[k], 170)))) : delete b[k]; if (o.k === 'b') b.name = T(o.name, 40) || 'Fichero'; if (o.k === 'g' || o.k === 'l' || o.k === 'p') b.name = T(o.name, 60);
+  if (esSobre(o)) Object.assign(b, {mk:limpiarMk(o.mk), on:o.on === 0 ? 0 : 1, box:GEN, sto:+o.sto || 0}); if (o.sob && 'cnf'.includes(o.k) && !esSobre(o) && okId(o.sob)){ b.sob = o.sob; b.so = N(o.so); } else { delete b.sob; delete b.so; }
   if (o.k === 't') Object.assign(b, {color:has(HILO, o.color, 'roja'), slack:Math.max(0, Math.min(1, N(o.slack, .5))), label:T(o.label, 80), arrow:o.arrow ? 1 : 0, a:String(o.a), b:String(o.b)});
   if (o.k === 's') Object.assign(b, {name:T(o.name, 40) || 'Separador', box:okId(o.box) ? o.box : GEN, sto:+o.sto || b.created});
   if (o.k === 'e') Object.assign(b, {name:T(o.name, 60), img:esAdhesivo(o.img) ? o.img : '', ...(o.fuera && {fuera:1})});
@@ -228,7 +230,7 @@ async function loadProject(R, say){
   if (!S.has('p')) put({id:'p', k:'p', name:'Mi corcho'}); seed(); await flush(); return lost;
 }
 /* lo de fábrica no se marca como cambio: así, en un equipo nuevo, no pisa lo que ya está en la cuenta */
-function seed(){ if (!S.has('p')) S.set('p', {id:'p', k:'p', name:'Mi corcho', updated:1}); if (!live(GEN)) S.set(GEN, {id:GEN, k:'b', name:'General', ord:-1, created:1, updated:1}); unFichero(); for (const o of [...S.values()]) if (o.del && now() - o.del > MES) wipe(o.id); }
+function seed(){ if (!S.has('p')) S.set('p', {id:'p', k:'p', name:'Mi corcho', updated:1}); if (!live(GEN)) S.set(GEN, {id:GEN, k:'b', name:'General', ord:-1, created:1, updated:1}); unFichero(); for (const o of [...S.values()]) if (o.del && now() - o.del > MES) borrarDeVeras(o.id); }
 /* hay un solo fichero. Los que se crearon antes, o los que trae un respaldo, pasan a ser separadores con su nombre y sus fichas detrás;
    lo que ya estaba en el principal queda adelante de todo, con su propia pestaña. Los ids salen del fichero viejo: dos equipos llegan a lo mismo */
 /* las fichas de un clip comparten el lugar: si una quedó corrida, vuelve con las demás */
@@ -268,6 +270,9 @@ function most(text, size, font, back){ if (fit(text, size, font, back).ok) retur
 function cut(text, size, font){ const l = []; while (text && l.length < 60){ const n = Math.max(1, most(text, size, font)); l.push(text.slice(0, n).trimEnd()); text = text.slice(n).trimStart(); } return l.length ? l : ['']; }
 /* la nota mide lo que le des (170 × 170 de entrada); la letra se achica hasta un mínimo legible */
 function fitNote(text, w = 170, h = 170){ for (let k = 25;; k--){ const lh = Math.round(k * 1.1); if (measure(text, w - 26, 'Caveat', k, lh) <= h - 24) return {fs:k, lh, ok:true}; if (k <= 17) return {fs:k, lh, ok:false}; } }
+/* lo escrito con fibrón en un sobre: varios renglones debajo de los botones. De lejos ocupa toda la cara */
+const FITS = new Map(); function fitSobre(t){ let r = FITS.get(t); if (r) return r; for (let k = 30;; k--){ const lh = Math.round(k * 1.2); r = {fs:k, lh, ok:measure(t, 302, "'Permanent Marker'", k, lh) <= ALTO_SOB}; if (r.ok || k <= 13) break; } if (FITS.size > 900) FITS.clear(); FITS.set(t, r); return r; }
+const LEJS = new Map(); function sobreLejos(t){ let r = LEJS.get(t); if (r) return r; const l = t.split(/\s+/).filter(Boolean); let a = 13, b = 84; while (a < b){ const k = (a + b + 1) >> 1; measure(t, 306, "'Permanent Marker'", k, k * 1.08) <= 200 && l.every(p => measure(p, 306, "'Permanent Marker'", k, k * 1.08) < k * 1.6) ? a = k : b = k - 1; } if (LEJS.size > 900) LEJS.clear(); LEJS.set(t, a); return a; }
 /* de lejos la letra crece para leerse: esta es la más grande con la que el texto entra entero */
 const LEJ = new Map(); function notaLejos(text, w = 170, h = 170){ const key = w + 'x' + h + text; let r = LEJ.get(key); if (r) return r; let a = 14, b = 90; while (a < b){ const k = (a + b + 1) >> 1; measure(text, w - 18, 'Caveat', k, k * 1.05) <= h - 20 ? a = k : b = k - 1; } if (LEJ.size > 3000) LEJ.clear(); LEJ.set(key, a); return a; }
 /* lo mismo para el nombre de una ficha: entero, sin cortar palabras y sin pisar la chinche */
@@ -277,3 +282,9 @@ let cvs = null; const TIT = new Map();
 function titleW(t, font, fs){ cvs ||= document.createElement('canvas').getContext('2d'); const [, , ff, s] = fontOf(font); cvs.font = `700 ${fs * s}px ${ff}`; return cvs.measureText(t).width; }
 function fitTitle(t, size, font, punta){ const key = size + font + (punta ? 1 : 0) + t; if (TIT.has(key)) return TIT.get(key); const w = SZ[size][0] - (punta ? 42 : 30); let fs = 17; while (fs > (punta ? 11 : 12) && titleW(t, font, fs) > w) fs--; const r = Math.round(fs * fontOf(font)[3] * 10) / 10; if (TIT.size > 6000) TIT.clear(); TIT.set(key, r); return r; }
 const titleOk = (t, size, font) => titleW(t, font, 12) <= SZ[size][0] - 30;
+
+/* si el sobre ya no existe (se vació la papelera en otro equipo), lo que tenía vuelve al corcho: nada queda escondido */
+const sinSobre = o => o.sob && !esSobre(S.get(o.sob));
+function rescatar(){ for (const o of [...S.values()]) if (!o.del && sinSobre(o)) up(o.id, {sob:undefined}); }
+/* de la papelera para siempre: el sobre se lleva lo que tenía */
+function borrarDeVeras(id){ if (esSobre(S.get(id))) for (const o of [...S.values()]) if (o.sob === id) wipe(o.id); wipe(id); }
