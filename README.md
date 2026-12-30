@@ -66,6 +66,12 @@ Busca en el corcho, en el fichero, en el block, en los nombres de las chinches y
 
 ![El buscador](docs/buscador.jpg)
 
+### Para no perderte
+
+El corcho no termina nunca. Si no queda nada a la vista, aparece una brújula: la punta roja señala lo más cercano y, al tocarla, volvés.
+
+<p align="center"><img src="docs/brujula.jpg" width="440" alt="La brújula colgada en el corcho"></p>
+
 ### En el celular y la tablet
 
 La misma página se acomoda a la pantalla. En las dos, la repisa agrupa las herramientas en bandejas: tocás una herramienta para usarla o la arrastrás hasta el corcho. Con dos dedos te acercás y te alejás, y dejando el dedo apretado aparece el menú. Desde ahí, **Elegir varias** te deja tocar varias cosas para moverlas o tirarlas juntas. Después de cada cambio aparece unos segundos un cartelito para deshacerlo. Con **Foto** podés usar la cámara: la foto queda pegada en el corcho.
