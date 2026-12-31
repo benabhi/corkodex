@@ -4,18 +4,18 @@
 let quieto_ = 0, guardando = false;
 function estado(){
   if (G.st === 'busy'){ guardando = true; clearTimeout(quieto_); quieto_ = 0; } else if (guardando && !quieto_) quieto_ = setTimeout(() => { guardando = false; quieto_ = 0; estado(); }, 500);
-  const g = nube?.estado(), [luz, t, d] = G.st === 'err' || (!G.idb && !G.db && window.ready) ? ['mal', tr('No se está guardando'), tr('El navegador no deja guardar en este equipo. Bajá una copia desde este menú para no perder nada.')]
-    : g && g[0] === 'mal' ? g : guardando ? ['va', tr('Guardando…'), ''] : g || (G.db ? ['ok', tr('Guardado en tu cuenta'), ''] : ['ok', tr('Guardado en este equipo'), nube ? tr('Podés tenerlo también en otros equipos: está en este menú, en «Sincronizar…».') : '']);
+  const g = nube?.estado(), [luz, t, d] = G.st === 'err' || (!G.idb && window.ready) ? ['mal', tr('No se está guardando'), tr('No se puede guardar en este equipo. Bajá una copia desde este menú para no perder nada.')]
+    : g && g[0] === 'mal' ? g : guardando ? ['va', tr('Guardando…'), ''] : g || ['ok', tr('Guardado en este equipo'), nube ? tr('Podés tenerlo también en otros equipos: está en este menú, en «Sincronizar…».') : ''];
   const s = $('#logo small'); if (s.textContent !== t) s.textContent = t; s.className = luz; s.title = d || '';
 }
 async function guardarYa(){
   if (document.querySelector('.tletra')) document.querySelector('.tletra').blur(); for (let i = 0; i < 40 && (G.busy || G.dirty.size); i++){ if (!G.busy) await flush(); else await new Promise(r => setTimeout(r, 50)); if (G.st === 'err') break; }
-  if (G.st === 'err' || !G.idb && !G.db) return say(tr('No se pudo guardar en este equipo. Bajá una copia para no perder nada.'), tr('Guardar copia'), saveCopy, 12000);
+  if (G.st === 'err' || !G.idb) return say(tr('No se pudo guardar en este equipo. Bajá una copia para no perder nada.'), tr('Guardar copia'), saveCopy, 12000);
   if (nube?.E.cfg){ if (nube.E.pending()) await nube.E.sync(); const [luz, t] = nube.estado() || ['ok', tr('Guardado')]; return say(luz === 'ok' ? t : tr('Guardado en este equipo. ') + t); }
   say(tr('Guardado'));
 }
 const nube = (() => {
-  if (window.claude || VER) return null;
+  if (VER) return null;
   let db = null, mine = false, ready_ = null; const FS = new Map(), KS = new Map(); /* archivos: id → {sha, up}; de qué tipo era cada cosa, para cuando se borra */
   const tx = (s, m, f) => new Promise((ok, no) => { const t = db.transaction(s, m), r = f(...[].concat(s).map(x => t.objectStore(x))); t.oncomplete = () => ok(r && 'result' in r ? r.result : undefined); t.onerror = t.onabort = () => no(t.error); });
   const CAJAS = ['base', 'meta', 'files'];
@@ -62,7 +62,6 @@ const nube = (() => {
     if (!full){ paso(tr('Subiendo tu corcho…')); if (!mine) await arrancar(); await E.connect(cfg); return ''; }
     /* el que está abierto no se toca: el que viene va aparte, en un corcho nuevo que se conecta al abrirse */
     if (!isEmpty()){
-      if (!MULTI) throw new Error(tr('Ahí ya hay un corcho, y este navegador no puede guardar otro.'));
       if (!await confirm_(tr('Ahí ya hay un corcho'), tr('Se suma a tu lista como otro corcho. El que está abierto queda como está.'), [[tr('Cancelar'), ''], [tr`Abrir el de ${s}`, 'si', 1]])) return 'no';
       await abrirAparte(cfg); return 'no';
     }

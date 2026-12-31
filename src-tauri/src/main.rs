@@ -1,6 +1,10 @@
 // En Windows, sin esto se abre una consola detrás de la ventana.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use std::io::{Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Duration, Instant};
 use tauri::ipc::{Channel, InvokeBody, Request};
 use tauri::Manager;
 use tauri_plugin_dialog::DialogExt;
@@ -100,6 +104,87 @@ fn abrir(url: &str) -> Result<(), String> {
     cmd.arg(url).spawn().map(|_| ()).map_err(|e| e.to_string())
 }
 
+/// La clave del cliente de Google para escritorio. Se pone al compilar, desde los secretos de GitHub: no está en el repo.
+/// Google la pide, pero no la trata como secreta en una app instalada: lo que protege la sesión es PKCE.
+#[tauri::command]
+fn google_secreto() -> Option<&'static str> {
+    option_env!("GOOGLE_SECRETO").map(str::trim).filter(|s| !s.is_empty())
+}
+
+#[derive(serde::Serialize)]
+struct Vuelta {
+    vuelta: String,
+    desde: String,
+}
+
+/// Cada intento de iniciar sesión corta el anterior, si quedó esperando.
+static INTENTO: AtomicU64 = AtomicU64::new(0);
+
+/// Inicia sesión en Google con el navegador de la persona: abre su página y espera la respuesta en una puerta de este equipo,
+/// que se abre solo para eso, no se ve desde afuera y se cierra enseguida. Solo abre la página de cuentas de Google.
+#[tauri::command]
+async fn google_entrar(app: tauri::AppHandle, url: String, listo: String) -> Result<Vuelta, String> {
+    let bien = url.starts_with("https://accounts.google.com/o/oauth2/v2/auth?")
+        && url.len() <= 2000
+        && url.chars().all(|c| c.is_ascii_graphic() && !matches!(c, '"' | '<' | '>' | '\\' | '^' | '`' | '|'));
+    if !bien {
+        return Err("Dirección no válida".into());
+    }
+    let yo = INTENTO.fetch_add(1, Ordering::SeqCst) + 1;
+    let r = tauri::async_runtime::spawn_blocking(move || {
+        let puerta = TcpListener::bind("127.0.0.1:0").map_err(|e| e.to_string())?;
+        puerta.set_nonblocking(true).map_err(|e| e.to_string())?;
+        let desde = format!("http://127.0.0.1:{}", puerta.local_addr().map_err(|e| e.to_string())?.port());
+        abrir(&url.replace("VUELVE", &desde.replace(':', "%3A").replace('/', "%2F")))?;
+        let tope = Instant::now() + Duration::from_secs(600);
+        while Instant::now() < tope && INTENTO.load(Ordering::SeqCst) == yo {
+            let Ok((s, _)) = puerta.accept() else {
+                std::thread::sleep(Duration::from_millis(120));
+                continue;
+            };
+            if let Some(p) = atender(s, &listo) {
+                return Ok(Vuelta { vuelta: format!("{desde}{p}"), desde });
+            }
+        }
+        Err("No se terminó de iniciar sesión".to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?;
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.unminimize();
+        let _ = w.set_focus();
+    }
+    r
+}
+
+/// Lee lo que pide el navegador y le contesta. Devuelve el camino solo si es la respuesta de Google (también hay pedidos de ícono).
+fn atender(mut s: TcpStream, listo: &str) -> Option<String> {
+    s.set_nonblocking(false).ok()?;
+    s.set_read_timeout(Some(Duration::from_secs(3))).ok()?;
+    let mut b = Vec::new();
+    let mut t = [0u8; 2048];
+    while b.len() < 16384 && !b.windows(4).any(|w| w == b"\r\n\r\n") {
+        match s.read(&mut t) {
+            Ok(n) if n > 0 => b.extend_from_slice(&t[..n]),
+            _ => break,
+        }
+    }
+    let p = camino(&String::from_utf8_lossy(&b));
+    let texto = listo.replace('&', "&amp;").replace('<', "&lt;");
+    let (estado, cuerpo) = if p.is_some() {
+        ("200 OK", format!("<!doctype html><meta charset=utf-8><title>Corkodex</title><body style=\"margin:0;min-height:100vh;display:grid;place-items:center;background:#2b1a0e;color:#fbf0cf;font:600 22px Georgia,serif\"><p>{texto}</p>"))
+    } else {
+        ("404 Not Found", String::new())
+    };
+    let _ = write!(s, "HTTP/1.1 {estado}\r\nContent-Type: text/html; charset=utf-8\r\nReferrer-Policy: no-referrer\r\nCache-Control: no-store\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{cuerpo}", cuerpo.len());
+    p
+}
+
+fn camino(pedido: &str) -> Option<String> {
+    let p = pedido.lines().next()?.strip_prefix("GET ")?.split(' ').next()?;
+    (p.starts_with("/?") && p.contains("state=")).then(|| p.to_string())
+}
+
 /// Pantalla completa de verdad: la ventana entera, sin barra de título.
 #[tauri::command]
 fn full_screen(window: tauri::Window, on: bool) -> Result<(), String> {
@@ -166,14 +251,34 @@ fn main() {
         )
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .invoke_handler(tauri::generate_handler![save_file, full_screen, open_page, open_link, buscar_version, actualizar])
+        .invoke_handler(tauri::generate_handler![save_file, full_screen, open_page, open_link, google_secreto, google_entrar, buscar_version, actualizar])
         .run(tauri::generate_context!())
         .expect("no se pudo abrir Corkodex");
 }
 
 #[cfg(test)]
 mod tests {
-    use super::percent_decode;
+    use super::{atender, camino, percent_decode};
+    use std::io::{Read, Write};
+
+    #[test]
+    fn la_vuelta_de_google() {
+        assert_eq!(camino("GET /?state=a&code=b HTTP/1.1\r\nHost: x").as_deref(), Some("/?state=a&code=b"));
+        assert_eq!(camino("GET /favicon.ico HTTP/1.1"), None);
+        assert_eq!(camino("POST /?state=a HTTP/1.1"), None);
+        let puerta = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let a = puerta.local_addr().unwrap();
+        let t = std::thread::spawn(move || {
+            let mut s = std::net::TcpStream::connect(a).unwrap();
+            s.write_all(b"GET /?state=q&code=w HTTP/1.1\r\n\r\n").unwrap();
+            let mut r = String::new();
+            s.read_to_string(&mut r).unwrap();
+            r
+        });
+        assert_eq!(atender(puerta.accept().unwrap().0, "Listo <b>").as_deref(), Some("/?state=q&code=w"));
+        let r = t.join().unwrap();
+        assert!(r.starts_with("HTTP/1.1 200") && r.contains("Listo &lt;b>"));
+    }
 
     #[test]
     fn nombres_con_acentos() {

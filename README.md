@@ -1,7 +1,7 @@
 <p align="center"><img src="app/img/icono.png" width="112" alt="Ícono de Corkodex"></p>
 <h1 align="center">Corkodex</h1>
 <p align="center">Una pizarra de corcho infinita para pensar con fichas de papel, hilos y chinches.<br>Simple, analógica y sin distracciones.</p>
-<p align="center"><a href="https://benabhi.github.io/corkodex/"><b>Abrir en el navegador</b></a> · <a href="https://github.com/benabhi/corkodex/releases/latest"><b>Windows</b></a> · <a href="https://github.com/benabhi/corkodex/raw/main/android/listo/Corkodex.apk"><b>Android</b></a></p>
+<p align="center"><a href="https://github.com/benabhi/corkodex/releases/latest"><b>Windows</b></a> · <a href="https://github.com/benabhi/corkodex/raw/main/android/listo/Corkodex.apk"><b>Android</b></a></p>
 
 ![Un corcho con fichas, hilos, un clip y un casete](docs/corcho.jpg)
 
@@ -28,11 +28,10 @@
 
 ## Tus datos
 
-Todo queda en tu equipo, sin cuentas ni servidores, y las apps de Windows y Android funcionan sin conexión. Podés guardar una copia en un solo archivo o armar una página de solo lectura para compartir. Si querés el mismo corcho en varios equipos, se sincroniza con un repo privado tuyo de GitHub.
+Todo queda en tu equipo, sin cuentas ni servidores, y la app funciona sin conexión. Podés guardar una copia en un solo archivo o armar una página de solo lectura para compartir. Si querés el mismo corcho en varios equipos, se sincroniza con tu Google Drive o con un repo privado tuyo de GitHub.
 
 ## Instalación
 
-- **Navegador:** no hay que instalar nada.
 - **Windows:** bajá el `setup.exe` de la [última versión](https://github.com/benabhi/corkodex/releases/latest). Todavía no está firmado: si Windows avisa, tocá «Más información» y «Ejecutar de todas formas».
 - **Android:** abrí el [APK](https://github.com/benabhi/corkodex/raw/main/android/listo/Corkodex.apk) desde el celular y aceptá el permiso para instalarlo.
 

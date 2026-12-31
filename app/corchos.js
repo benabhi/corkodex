@@ -3,13 +3,13 @@
 const enLista = () => LS('lista') || [];
 /* el nombre, la última vez y el repo del que está abierto; lo de los demás no se toca */
 function anotar(){
-  if (!MULTI || !window.ready || YENDO) return; const l = enLista(), i = l.findIndex(c => c.id === CID), {repo = '', en, carpeta} = nube?.E.cfg || {}, v = {id:CID, name:proj().name || 'Mi corcho', at:now(), repo, ...(en === 'drive' && {en, carpeta})};
+  if (VER || !window.ready || YENDO) return; const l = enLista(), i = l.findIndex(c => c.id === CID), {repo = '', en, carpeta} = nube?.E.cfg || {}, v = {id:CID, name:proj().name || 'Mi corcho', at:now(), repo, ...(en === 'drive' && {en, carpeta})};
   if (i >= 0 && l[i].name === v.name && (l[i].repo || '') === repo && l[i].carpeta === v.carpeta && now() - l[i].at < 6e4) return; i < 0 ? l.push(v) : l[i] = v; LS('lista', l);
 }
 let YENDO = false;
 /* la lista es un resumen: si se perdió, los corchos se vuelven a encontrar por sus bases */
 async function buscarPerdidos(){
-  if (!MULTI || !indexedDB.databases) return; const borra = LS('borrar') || [], hay = (await indexedDB.databases()).map(d => d.name), l = enLista(), n = [];
+  if (VER || !indexedDB.databases) return; const borra = LS('borrar') || [], hay = (await indexedDB.databases()).map(d => d.name), l = enLista(), n = [];
   for (const b of hay){ const id = b === 'corcho' ? '' : b.match(/^corcho-(k\w+)$/)?.[1]; if (id === undefined || id === CID || borra.includes(id) || l.some(c => c.id === id)) continue;
     const d = await base(b, ['doc', 'blob', 'meta']), t = d.transaction('doc'), p = await pide(t.objectStore('doc').get('p')), k = await pide(t.objectStore('doc').count()); d.close(); if (!p && !k) continue;
     let r = {}; if (hay.includes(nomGit(id))){ const g = await base(nomGit(id), ['base', 'meta', 'files']); r = (await pide(g.transaction('meta').objectStore('meta').get('meta')))?.cfg || {}; g.close(); }
@@ -37,7 +37,6 @@ async function irA(id, aviso = '', antes){
 const enBlanco = () => isEmpty() && !nube?.E.cfg;
 async function fresh(){
   const n = await ask(tr('Corcho nuevo'), tr('Nombre'), ''); if (!n) return;
-  if (!MULTI){ if (!isEmpty()){ const r = await confirm_(tr('Corcho nuevo'), tr('Este navegador guarda un solo corcho, y el nuevo reemplaza al que está abierto.'), [[tr('Cancelar'), ''], [tr('Guardar copia y empezar'), 'copia', 1]]); if (!r || !await saveCopy()) return; } openDrawer(''); await loadProject({items:[{id:'p', k:'p', name:n}, ...misAdh()], assets:[]}); after(); Object.assign(V, {x:0, y:0, s:1}); return view(true); }
   if (enBlanco() && (proj().name || 'Mi corcho') === 'Mi corcho') return act(() => put({...proj(), name:n})); /* el de fábrica, sin usar: es ese mismo */
   try{ await irA(await crear([{id:'p', k:'p', name:n, updated:now()}, ...misAdh()])); }catch(e){ console.warn(e); say(tr('No pude crear el corcho: puede que no quede lugar en el disco')); }
 }
@@ -47,7 +46,7 @@ async function borrarCorcho(){
 }
 /* el corcho que «Volver al anterior» guardaba aparte pasa a ser uno más de la lista */
 async function mudarAnterior(){
-  if (!MULTI || !G.idb) return; const p = await idbTx('meta', 'readonly', m => m.get('prev')); if (!p) return;
+  if (VER || !G.idb) return; const p = await idbTx('meta', 'readonly', m => m.get('prev')); if (!p) return;
   if (p.some(o => o.k !== 'p' && o.k !== 'b')){ const n = p.find(o => o.k === 'p')?.name || 'Mi corcho', name = n === proj().name ? n + tr(' (anterior)') : n, items = [...p.filter(o => o.k !== 'p'), {...p.find(o => o.k === 'p'), id:'p', k:'p', name}]; await crear(items, k => idbTx('blob', 'readonly', s => s.get(k)), 'kanterior' + (CID || '0'), name); }
   await idbTx('meta', 'readwrite', m => m.delete('prev'));
 }
@@ -59,7 +58,7 @@ const DONDE = c => c.repo ? c.en === 'drive' ? ['drive', 'Google Drive', tr`En G
 const usados = () => enLista().sort((a, b) => (b.id === CID) - (a.id === CID) || b.at - a.at);
 function haceCuanto(t){ if (!t) return ''; const d0 = new Date().setHours(0, 0, 0, 0), d = Math.round((d0 - new Date(t).setHours(0, 0, 0, 0)) / 864e5), n = (k, u, s) => k === 1 ? tr`Hace ${u}` : tr`Hace ${k} ${s}`; return d <= 0 ? tr('Hoy') : d === 1 ? tr('Ayer') : d < 7 ? tr`Hace ${d} días` : d < 30 ? n(d / 7 | 0, tr('una semana'), tr('semanas')) : d < 365 ? n(d / 30 | 0, tr('un mes'), tr('meses')) : n(d / 365 | 0, tr('un año'), tr('años')); }
 function filasCorchos(){
-  if (!MULTI) return []; anotar(); const l = usados(), f = l.length > 1 ? l.slice(0, 5).map(c => ({t:nomC(c.name), k:DONDE(c)[1], cls:'corc' + (c.id === CID ? ' este' : ''), f:() => irA(c.id)})) : []; if (l.length > 5) f.push({t:tr`Ver los ${l.length}…`, f:verCorchos}); if (f.length) f.push('-'); return f;
+  if (VER) return []; anotar(); const l = usados(), f = l.length > 1 ? l.slice(0, 5).map(c => ({t:nomC(c.name), k:DONDE(c)[1], cls:'corc' + (c.id === CID ? ' este' : ''), f:() => irA(c.id)})) : []; if (l.length > 5) f.push({t:tr`Ver los ${l.length}…`, f:verCorchos}); if (f.length) f.push('-'); return f;
 }
 const donde = c => { const [k, t, tip] = DONDE(c); return `<span class="don" title="${esc(tip)}">${logo(k)}${t}</span>`; };
 function verCorchos(){
@@ -69,5 +68,5 @@ function verCorchos(){
 }
 /* al arrancar, cuando ya se ve el corcho */
 async function corchosListos(){
-  if (!MULTI) return; let a = ''; try{ a = sessionStorage.getItem('corcho-aviso'); sessionStorage.removeItem('corcho-aviso'); }catch(e){} if (a) say(a); anotar(); await mudarAnterior(); await buscarPerdidos();
+  if (VER) return; let a = ''; try{ a = sessionStorage.getItem('corcho-aviso'); sessionStorage.removeItem('corcho-aviso'); }catch(e){} if (a) say(a); anotar(); await mudarAnterior(); await buscarPerdidos();
 }

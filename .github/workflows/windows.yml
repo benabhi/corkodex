@@ -30,10 +30,15 @@ jobs:
         run: cargo test --manifest-path src-tauri/Cargo.toml --release
 
       - name: Compilar el instalador
+        env:
+          # la clave del cliente de Google para escritorio: solo está en los secretos del repo
+          GOOGLE_SECRETO: ${{ secrets.GOOGLE_SECRETO }}
         run: npx -y @tauri-apps/cli@2 build
 
       - name: Instalar y probar la app
         shell: pwsh
+        env:
+          GOOGLE_SECRETO: ${{ secrets.GOOGLE_SECRETO }}
         run: |
           npm install --no-save --no-package-lock playwright@1
           # el caché puede traer instaladores de otras versiones: se usa solo el de esta

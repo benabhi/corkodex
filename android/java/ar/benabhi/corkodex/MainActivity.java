@@ -47,9 +47,10 @@ import java.util.Map;
 public class MainActivity extends Activity {
     /** Dirección inventada que Android reserva para esto: nunca sale a internet. De ella dependen los datos guardados: no cambiarla. */
     static final String SITIO = "appassets.androidplatform.net";
+    static final String VUELTA = "com.googleusercontent.apps.1022821747994-m8f76ok03lsi2n87fh4hjun40f10ro9l";
     static final int ELEGIR = 1, GUARDAR = 2, MICROFONO = 3;
     static final String CSP = "default-src 'self';script-src 'self';style-src 'self' 'unsafe-inline';img-src 'self' data: blob:;"
-        + "font-src 'self' data: blob:;connect-src 'self' data: blob: https://api.github.com;media-src 'self' blob:;"
+        + "font-src 'self' data: blob:;connect-src 'self' data: blob: https://api.github.com https://www.googleapis.com https://oauth2.googleapis.com;media-src 'self' blob:;"
         + "worker-src 'self' blob:;object-src 'none'";
 
     private WebView web;
@@ -124,6 +125,11 @@ public class MainActivity extends Activity {
 
     @Override protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
+        Uri u = i.getData();
+        if (u != null && VUELTA.equals(u.getScheme())) { // vuelve del navegador, después de iniciar sesión en Google
+            js("window.celuVolvio&&window.celuVolvio(" + org.json.JSONObject.quote(u.toString()) + ")");
+            return;
+        }
         tomarAccion(i, false);
         js("window.celuAccion&&window.celuAccion()");
     }

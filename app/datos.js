@@ -5,17 +5,16 @@
 const APP = 'Corkodex', VER = !!document.getElementById('corcho-datos'); /* VER: es el archivo para mostrar, no la app */
 /* cuál corcho está abierto. El primero es '' y usa las bases de siempre; los demás, «corcho-k…». Cada pestaña recuerda el suyo (corchos.js) */
 const LS = (k, v) => { try{ if (v === undefined) return JSON.parse(localStorage.getItem('corcho-' + k)); localStorage.setItem('corcho-' + k, JSON.stringify(v)); }catch(e){} return null; };
-const MULTI = !VER && !window.claude && (() => { try{ localStorage.setItem('corcho-prueba', '1'); localStorage.removeItem('corcho-prueba'); return !!indexedDB; }catch(e){ return false; } })();
-const CID = !MULTI ? '' : (() => { let s = null; try{ s = sessionStorage.getItem('corcho-este'); }catch(e){} const l = LS('lista'), b = LS('borrar') || [], va = id => typeof id === 'string' && /^(k\w+)?$/.test(id) && !b.includes(id) && (!l?.length || l.some(c => c.id === id)); return va(s) ? s : va(LS('este')) ? LS('este') : va('') ? '' : [...l || []].sort((x, y) => y.at - x.at).find(c => va(c.id))?.id ?? ''; })();
+const CID = VER ? '' : (() => { let s = null; try{ s = sessionStorage.getItem('corcho-este'); }catch(e){} const l = LS('lista'), b = LS('borrar') || [], va = id => typeof id === 'string' && /^(k\w+)?$/.test(id) && !b.includes(id) && (!l?.length || l.some(c => c.id === id)); return va(s) ? s : va(LS('este')) ? LS('este') : va('') ? '' : [...l || []].sort((x, y) => y.at - x.at).find(c => va(c.id))?.id ?? ''; })();
 const elegir = id => { try{ sessionStorage.setItem('corcho-este', id); }catch(e){} LS('este', id); };
 /* al pasar de un corcho a otro, el corcho queda y los papeles se funden: los nuevos aparecen cuando ya están todos */
-if (MULTI) try{ if (sessionStorage.getItem('corcho-cambia')){ sessionStorage.removeItem('corcho-cambia'); document.body.classList.add('cambia'); } }catch(e){}
+if (!VER) try{ if (sessionStorage.getItem('corcho-cambia')){ sessionStorage.removeItem('corcho-cambia'); document.body.classList.add('cambia'); } }catch(e){}
 const nomBase = id => 'corcho' + (id && '-' + id), nomGit = id => 'corcho-github' + (id && '-' + id);
 const pide = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
 const cierra = (t, f) => new Promise((ok, no) => { t.oncomplete = () => ok(); t.onerror = t.onabort = () => no(t.error); f(t); });
 const base = (n, l) => new Promise((ok, no) => { const r = indexedDB.open(n, 1); r.onupgradeneeded = () => { for (const s of l) r.result.createObjectStore(s); }; r.onsuccess = () => { const d = r.result; d.onversionchange = () => d.close(); ok(d); }; r.onerror = r.onblocked = () => no(r.error); });
 /* los corchos borrados se van al arrancar, cuando ya nadie los tiene abiertos */
-function limpiarBorrados(){ for (const id of MULTI ? LS('borrar') || [] : []) Promise.all([nomBase(id), nomGit(id)].map(n => pide(indexedDB.deleteDatabase(n)))).then(() => { for (const k of ['vista', 'hoja']) localStorage.removeItem('corcho-' + (id && id + '-') + k); LS('borrar', (LS('borrar') || []).filter(x => x !== id)); }).catch(e => console.warn('borrar', e)); }
+function limpiarBorrados(){ for (const id of VER ? [] : LS('borrar') || []) Promise.all([nomBase(id), nomGit(id)].map(n => pide(indexedDB.deleteDatabase(n)))).then(() => { for (const k of ['vista', 'hoja']) localStorage.removeItem('corcho-' + (id && id + '-') + k); LS('borrar', (LS('borrar') || []).filter(x => x !== id)); }).catch(e => console.warn('borrar', e)); }
 const S = new Map(), now = () => Date.now(), uid = k => k + now().toString(36) + Math.random().toString(36).slice(2, 7);
 const SZ = {1:[300,180], 2:[360,240], 3:[480,300]}, SZN = {1:'Chica', 2:'Mediana', 3:'Grande'};
 const FONTS = [['remington','Remington',"'Courier Prime'",1], ['olivetti','Olivetti',"'Special Elite'",.98], ['birome','Birome','Kalam',1.02], ['lapiz','Lápiz','Caveat',1.3], ['prolija','Prolija',"'Patrick Hand'",1.12], ['apurada','Apurada',"'Reenie Beanie'",1.42], ['dibujo','Dibujo',"'Architects Daughter'",1], ['fibron','Fibrón',"'Permanent Marker'",.94]];
@@ -31,14 +30,14 @@ const proj = () => S.get('p') || {id:'p', k:'p', name:'Mi corcho'};
 const all = k => { const l = []; for (const o of S.values()) if (o.k === k && !o.del) l.push(o); return l; };
 const live = id => { const o = S.get(id); return o && !o.del ? o : null; };
 
-/* ---------- guardado: IndexedDB siempre; dentro de Claude, también en la cuenta ---------- */
-const G = {idb:null, db:null, as:null, uid:'', dirty:new Set(), t:0, st:'local', url:new Map(), busy:false};
+/* ---------- guardado: IndexedDB ---------- */
+const G = {idb:null, dirty:new Set(), t:0, st:'local', url:new Map(), busy:false};
 const idbTx = (s, m, f) => new Promise((ok, no) => { const t = G.idb.transaction(s, m); const r = f(...[].concat(s).map(x => t.objectStore(x))); t.oncomplete = () => ok(r && 'result' in r ? r.result : undefined); t.onerror = t.onabort = () => no(t.error); });
 async function openStore(){
   try{
     G.idb = await base(nomBase(CID), ['doc', 'blob', 'meta']); limpiarBorrados();
     for (const o of await idbTx('doc', 'readonly', s => s.getAll())) S.set(o.id, o);
-    (await idbTx('meta', 'readonly', s => s.get('dirty')) || []).forEach(id => G.dirty.add(id)); G.synced = await idbTx('meta', 'readonly', s => s.get('synced'));
+    (await idbTx('meta', 'readonly', s => s.get('dirty')) || []).forEach(id => G.dirty.add(id));
   }catch(e){ console.warn(tr('sin IndexedDB'), e); G.idb = null; }
 }
 const touched = id => { G.dirty.add(id); window.onTouch?.(id); if (G.st !== 'err') setSt('busy'); clearTimeout(G.t); G.t = setTimeout(flush, 250); };
@@ -47,38 +46,12 @@ async function flush(){
   clearTimeout(G.t); if (G.busy){ G.t = setTimeout(flush, 300); return; } G.busy = true;
   const ids = [...G.dirty];
   try{
-    if (G.idb && ids.length) await idbTx(['doc', 'meta'], 'readwrite', (d, m) => { for (const id of ids){ const o = S.get(id); o ? d.put(o, id) : d.delete(id); } m.put(G.db ? ids : [...G.dirty], 'dirty'); });
-    if (G.db){
-      const q = ids.map(id => [id, S.get(id)]); let bad = 0;
-      const run = async () => { while (q.length){ const [id, o] = q.shift(), ref = G.db.doc(`data/users/${G.uid}/${id}`); try{ o ? await ref.set(o) : await ref.delete(); if (S.get(id) === o) G.dirty.delete(id); }catch(e){ bad++; console.warn(tr('no se subió'), id, e?.code || e); if (bad > 5) q.length = 0; } } };
-      await Promise.all([run(), run(), run(), run()]);
-      if (G.idb) await idbTx('meta', 'readwrite', m => m.put([...G.dirty], 'dirty'));
-      setSt(bad ? 'off' : 'ok'); if (bad) G.t = setTimeout(flush, 8000);
-    } else if (G.idb){ for (const id of ids) G.dirty.delete(id); setSt('ok'); } else setSt('err');
-  }catch(e){ console.warn(e); if (!G.db) setSt('err'); }
-  G.busy = false; if (G.dirty.size && G.st !== 'off' && (G.idb || G.db)) G.t = setTimeout(flush, G.st === 'err' ? 3000 : 250);
+    if (G.idb && ids.length) await idbTx(['doc', 'meta'], 'readwrite', (d, m) => { for (const id of ids){ const o = S.get(id); o ? d.put(o, id) : d.delete(id); } m.put([...G.dirty], 'dirty'); });
+    if (G.idb){ for (const id of ids) G.dirty.delete(id); setSt('ok'); } else setSt('err');
+  }catch(e){ console.warn(e); setSt('err'); }
+  G.busy = false; if (G.dirty.size && G.idb) G.t = setTimeout(flush, G.st === 'err' ? 3000 : 250);
 }
 function setSt(s){ G.st = s; window.onSaved?.(s); }
-async function connect(changed){
-  const C = window.claude; if (!C?.use) return;
-  G.as = await C.use('assets').catch(() => null);
-  try{
-    const [db, user] = await Promise.all([C.use('db'), C.use('user')]), id = db && user && await user.id(); if (!id) return;
-    G.uid = id; setSt('busy');
-    db.collection('data/users/' + id).onSnapshot(sn => {
-      let ch = false; const seen = new Set();
-      for (const d of sn.docs){ const o = d.data(); seen.add(d.id); if (!o?.k || G.dirty.has(d.id)) continue; const h = S.get(d.id); if (!h || (h.updated !== o.updated && h.updated < o.updated)){ S.set(d.id, {...o, id:d.id}); ch = true; } }
-      if (!sn.metadata?.fromCache){
-        /* la primera vez en este navegador se sube lo que ya había; después, lo que falta es porque se borró en otro lado */
-        if (!G.db && G.synced !== id) for (const k of S.keys()) if (!seen.has(k)) G.dirty.add(k);
-        G.db = db; if (G.synced !== id){ G.synced = id; G.idb && idbTx('meta', 'readwrite', m => m.put(id, 'synced')); }
-        for (const k of [...S.keys()]) if (!seen.has(k) && !G.dirty.has(k)){ S.delete(k); ch = true; }
-        flush();
-      }
-      if (ch) changed();
-    }, e => { console.warn(e); setSt('off'); });
-  }catch(e){ console.warn(e); }
-}
 addEventListener('pagehide', () => flush()); document.addEventListener('visibilitychange', () => document.hidden && flush());
 
 /* ---------- cambios con deshacer: todo lo que pasa dentro de act() es un solo paso ---------- */
@@ -94,13 +67,12 @@ function swing(from, to){ const b = from.pop(); if (!b) return false; const inv 
 const enLibro = u => URL.createObjectURL(new Blob([document.querySelector(`[data-lib="${u}"]`)?.textContent || ''], {type:'text/javascript'}));
 const script = u => new Promise((ok, no) => { const s = document.createElement('script'); s.src = VER ? enLibro(u) : u; s.onload = ok; s.onerror = no; document.head.append(s); });
 async function saveBlob(b){
-  if (G.as){ try{ return (await G.as.upload(b)).id; }catch(e){ console.warn(e); if (e?.code === 'unsupported_type') throw new Error(e.message); } }
   if (!G.idb) throw new Error(tr('acá no se pueden guardar archivos')); const id = 'local-' + uid(''); await idbTx('blob', 'readwrite', s => s.put(b, id)); return id;
 }
-/* si el archivo no está en este equipo, se baja una sola vez del repo conectado */
+/* si el archivo no está en este equipo, se baja una sola vez del servicio conectado */
 const BAJA = new Map(), deLaNube = id => { if (!BAJA.has(id)) BAJA.set(id, (typeof nube === 'object' && nube?.archivo(id, [...S.values()].flatMap(piezas).find(p => p.id === id)?.type || '') || Promise.resolve(null)).then(b => { if (!b) BAJA.delete(id); return b; })); return BAJA.get(id); };
-async function getBlob(id){ if (id.startsWith('local-')) return G.idb && await idbTx('blob', 'readonly', s => s.get(id)) || await deLaNube(id); const r = await fetch('/_blob/' + encodeURIComponent(id)); return r.ok ? r.blob() : null; }
-async function blobUrl(id){ if (!id.startsWith('local-')) return '/_blob/' + encodeURIComponent(id); if (!G.url.has(id)){ const b = await getBlob(id); if (!b) return ''; G.url.set(id, URL.createObjectURL(b)); } return G.url.get(id); }
+async function getBlob(id){ return id.startsWith('local-') ? G.idb && await idbTx('blob', 'readonly', s => s.get(id)) || await deLaNube(id) : null; }
+async function blobUrl(id){ if (!G.url.has(id)){ const b = await getBlob(id); if (!b) return ''; G.url.set(id, URL.createObjectURL(b)); } return G.url.get(id); }
 
 /* ---------- .zip sin comprimir ---------- */
 const CRC = new Uint32Array(256).map((_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });

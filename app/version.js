@@ -1,4 +1,4 @@
-/* Acerca de, y versiones nuevas, solo en las apps de Windows y Android (la web se actualiza sola).
+/* Acerca de, y versiones nuevas.
    Pregunta al abrir y cada seis horas; nunca baja ni instala nada sin un clic. */
 const VERSION = '0.1.42'; /* la misma que en src-tauri: test/corcho.js avisa si no coinciden */
 let NUEVA = null;
@@ -33,7 +33,7 @@ function ventanaVersion(){
   };
 }
 function acercaDe(){
-  const T = escritorio(), d = mk('acerca', `<img src="${$('#logo img').src}" alt="" width="76" height="76"><p class="v">${tr`Versión ${VERSION}`}</p><p>${T ? tr('Para Windows') : enCelu() ? tr('Para Android') : tr('En la web, siempre es la última')}</p><p><a href="https://github.com/benabhi/corkodex/releases" target="_blank" rel="noopener">${tr('Ver las novedades')}</a></p>`);
+  const T = escritorio(), d = mk('acerca', `<img src="${$('#logo img').src}" alt="" width="76" height="76"><p class="v">${tr`Versión ${VERSION}`}</p><p>${T ? tr('Para Windows') : tr('Para Android')}</p><p><a href="https://github.com/benabhi/corkodex/releases" target="_blank" rel="noopener">${tr('Ver las novedades')}</a></p>`);
   d.querySelector('a').onclick = e => { e.preventDefault(); novedades(); };
   sheet(APP, d, [(T || enCelu()) && [tr('Buscar versión nueva'), 'buscar'], [tr('Cerrar'), '', 1]].filter(Boolean), r => { if (r === 'buscar') buscarVersion(true); });
 }
