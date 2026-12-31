@@ -2,10 +2,17 @@
 'use strict';
 /* ---------- tamaño de una marca ---------- */
 const marcaEl = (id, i) => EL.get(id)?.el.querySelector(`.mk[data-m="${i}"]`);
-/* lo más grande que puede ser sin salirse de su ficha o su cartón */
-function topeMk(id, i){ const o = S.get(id), e = marcaEl(id, i), [w, h] = dim(o); return !e?.offsetWidth ? 8 : Math.max(1, Math.min(o.mk[i].v?.[0] === '@' ? 4 : 8, w * .96 / e.offsetWidth, h * .96 / e.offsetHeight)); }
+/* lo que ocupa a tamaño 1, contando lo que está girada */
+const cajaMk = (e, m) => { const a = (m.k === 's' ? m.r || -5 : m.k === 'j' ? m.r || 0 : 0) * Math.PI / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a)), w = e.offsetWidth, h = e.offsetHeight; return [w * c + h * s, w * s + h * c]; };
+/* lo más grande que puede ser sin salirse de su ficha, su cartón o su sobre */
+function topeMk(id, i){ const o = S.get(id), e = marcaEl(id, i), [w, h] = dim(o); if (!e?.offsetWidth) return 8; const [a, b] = cajaMk(e, o.mk[i]); return Math.max(1, Math.min(o.mk[i].v?.[0] === '@' ? 4 : 8, (w - 8) / a, (h - 8) / b)); }
+/* los sellos, y cualquier marca agrandada, se dibujan enteros adentro: si no entran donde se pegaron, se corren lo justo. El lugar guardado no cambia, así que al achicarlas vuelven */
+const seSale = m => m.k === 's' || m.k !== 'f' && m.t > 1;
+function lugarMk(e, m, w, h, t = m.t || 1){ if (!e.offsetWidth) return; const [a, b] = cajaMk(e, m), T = Math.min(t, Math.max(.5, Math.min((w - 8) / a, (h - 8) / b))), en = (v, l, c) => l < c + 8 ? l / 2 : Math.max(c / 2 + 4, Math.min(l - c / 2 - 4, v * l)); return [en(m.x, w, a * T), en(m.y, h, b * T), T]; }
+function ponerMk(e, l){ if (!l) return; e.style.left = l[0].toFixed(1) + 'px'; e.style.top = l[1].toFixed(1) + 'px'; if (l[2] !== 1 || e.style.scale){ e.style.scale = l[2]; e.style.setProperty('--t', l[2]); } }
+function acomodarMk(nuevos){ const q = []; for (const [o, n] of nuevos){ if (!o.mk?.some(seSale)) continue; const [w, h] = dim(o); for (const e of n.querySelectorAll('.mk')){ const m = o.mk[e.dataset.m]; if (m && seSale(m)) q.push([e, m, w, h]); } } q.map(([e, ...x]) => [e, lugarMk(e, ...x)]).forEach(x => ponerMk(...x)); }
 const tamMk = (id, i, t) => Math.round(Math.max(.5, Math.min(topeMk(id, i), t)) * 20) / 20;
-function verTam(id, i, t){ const e = marcaEl(id, i); t = tamMk(id, i, t); if (e){ e.style.scale = t; e.style.setProperty('--t', t); } return t; }
+function verTam(id, i, t){ const e = marcaEl(id, i); t = tamMk(id, i, t); if (e){ const o = S.get(id), m = o.mk[i]; e.style.scale = t; e.style.setProperty('--t', t); if (seSale({...m, t})) ponerMk(e, lugarMk(e, m, ...dim(o), t)); else { e.style.left = m.x * 100 + '%'; e.style.top = m.y * 100 + '%'; } } return t; }
 function ponerTam(id, i, t){ const o = S.get(id); if (!o?.mk?.[i]) return; t = tamMk(id, i, t); act(() => up(id, {mk:o.mk.map((m, j) => { if (j !== i) return m; const {t:_, ...r} = m; return t === 1 ? r : {...r, t}; })})); }
 /* con el dedo, tocar un sello muestra su manija; con el mouse aparece al pasar por arriba */
 function tomarMarca(id, i){ document.querySelectorAll('.mk.tomada').forEach(e => e.classList.remove('tomada')); if (id) marcaEl(id, i)?.classList.add('tomada'); }

@@ -178,6 +178,7 @@ function sync(){ window.variasPinta?.();
     if (e && ED?.id === o.id) e.o = o; else if (!e || e.o !== o || e.tag !== tag) van.push([o, r, tag, e, build(o, r)]); ver.push([o, r]);
   }
   for (const [o, r, tag, e, n] of van){ e ? e.el.replaceWith(n) : (o.k === 'g' || o.k === 'l' ? LG : LI).append(n); if (e?.el.classList.contains('brilla')) n.classList.add('brilla'); EL.set(o.id, {el:n, o, tag, r}); }
+  if (van.length) window.acomodarMk?.(van.map(v => [v[0], v[4]]));
   for (const [o, r] of ver){
     const e = EL.get(o.id);
     if (o.k === 'f' && !esVideo(o)){ const g = e.el.querySelector('.gene'); e.el.classList.toggle('chiquita', V.s < .5 && Math.min(o.w - 18, o.h - 9 - pieH(o)) * V.s < 70); g?.classList.toggle('muda', g.style.getPropertyValue('--gf') * V.s < 7); /* si ni así se lee, va el dibujito */ }
