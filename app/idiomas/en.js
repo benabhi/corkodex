@@ -861,6 +861,7 @@ DIC.en = {t:{
 "Arma un archivo que se abre en cualquier navegador, sin instalar nada. Quien lo reciba puede recorrer el corcho, pero no cambiarlo.":"Creates a file that opens in any browser, with nothing to install. Whoever receives it can explore the board, but not change it.",
 "Van también las fichas guardadas en el fichero. No van el block de notas ni la papelera.":"Cards stored in the drawer are included. The notepad and the trash are not.",
 "{0}. Tocá para recuperarla":"{0}. Tap to restore",
+"En este equipo":"On this device",
 "En GitHub: {0}":"On GitHub: {0}",
 "Mi corcho de Corkodex":"My Corkodex board",
 "No encontré una app para eso en este teléfono":"No app was found for that on this device",

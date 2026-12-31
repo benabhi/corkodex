@@ -861,6 +861,7 @@ DIC.pt = {t:{
 "Arma un archivo que se abre en cualquier navegador, sin instalar nada. Quien lo reciba puede recorrer el corcho, pero no cambiarlo.":"Cria um arquivo que abre em qualquer navegador, sem instalar nada. Quem o receber pode percorrer o quadro, mas não alterá-lo.",
 "Van también las fichas guardadas en el fichero. No van el block de notas ni la papelera.":"As fichas guardadas no fichário também são incluídas. O bloco de notas e a lixeira, não.",
 "{0}. Tocá para recuperarla":"{0}. Toque para restaurar",
+"En este equipo":"Neste dispositivo",
 "En GitHub: {0}":"No GitHub: {0}",
 "Mi corcho de Corkodex":"Meu quadro do Corkodex",
 "No encontré una app para eso en este teléfono":"Nenhum aplicativo para isso foi encontrado neste dispositivo",

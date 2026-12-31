@@ -861,6 +861,7 @@ DIC.fr = {t:{
 "Arma un archivo que se abre en cualquier navegador, sin instalar nada. Quien lo reciba puede recorrer el corcho, pero no cambiarlo.":"Crée un fichier qui s’ouvre dans n’importe quel navigateur, sans rien installer. La personne qui le reçoit peut parcourir le tableau, mais pas le modifier.",
 "Van también las fichas guardadas en el fichero. No van el block de notas ni la papelera.":"Les fiches rangées dans le tiroir sont incluses. Le bloc-notes et la corbeille ne le sont pas.",
 "{0}. Tocá para recuperarla":"{0}. Touchez pour restaurer",
+"En este equipo":"Sur cet appareil",
 "En GitHub: {0}":"Sur GitHub : {0}",
 "Mi corcho de Corkodex":"Mon tableau Corkodex",
 "No encontré una app para eso en este teléfono":"Aucune application adaptée n’a été trouvée sur cet appareil",

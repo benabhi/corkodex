@@ -36,7 +36,7 @@ const nube = (() => {
     async setFile(id, p){ const o = {...FS.get(id), ...p}; FS.set(id, o); await tx('files', 'readwrite', s => s.put(o, id)); },
     changed(){ FIT.clear(); repaint(); }, state(){ pintar(); despierto(); }, active:() => mine
   };
-  const E = nubeGitHub(host);
+  const E = sincronizar(host, {github:servicioGitHub, drive:servicioDrive});
   /* en el teléfono, al guardarlo en el bolsillo: que no se duerma hasta terminar de subir (la app pone un tope de un minuto) */
   let vela = false; const despierto = () => { const si = document.hidden && !!E.cfg && E.pending() > 0 && E.state !== 'bad'; if (si !== vela) window.CELU?.subiendo?.(vela = si); };
   document.addEventListener('visibilitychange', despierto);
@@ -50,7 +50,7 @@ const nube = (() => {
   const nomRepo = () => { const n = plain(proj().name || '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50); return 'corkodex-' + (!n || n === 'mi-corcho' ? ['es', 'base'].includes(IDI) ? 'datos' : 'data' : n); };
   const URLS = {get repo(){ return 'https://github.com/new?name=' + nomRepo() + '&visibility=private&description=' + encodeURIComponent(tr('Mi corcho de Corkodex')); }, clave:'https://github.com/settings/personal-access-tokens/new?name=Corkodex&description=' + encodeURIComponent(tr('Guardar mi corcho')) + '&expires_in=365&contents=write'};
   async function enchufar(repo, token, paso){
-    paso(tr('Buscando el repo…')); await turno; await abrir(); const igual = E.cfg?.repo.toLowerCase() === repo.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$|\/+$/g, '').toLowerCase(), {cfg, full} = await E.look(repo, token); const otro = enLista().find(c => c.id !== CID && c.repo?.toLowerCase() === cfg.repo.toLowerCase());
+    paso(tr('Buscando el repo…')); await turno; await abrir(); const igual = E.cfg?.repo.toLowerCase() === repo.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$|\/+$/g, '').toLowerCase(), {cfg, full} = await E.SV.github.look(repo, token); const otro = enLista().find(c => c.id !== CID && c.repo?.toLowerCase() === cfg.repo.toLowerCase());
     if (otro && !igual){ if (await confirm_(tr('Ese repo ya está en tu lista'), tr`Es el de «${esc(nomC(otro.name))}». Cada corcho va en su propio repo.`, [[tr('Cancelar'), ''], [tr`Abrir «${esc(nomC(otro.name))}»`, 'si', 1]])) await irA(otro.id); return 'no'; }
     if (igual){ paso(tr('Poniendo al día el corcho…')); await E.connect(cfg); return ''; }
     if (!full){ paso(tr('Subiendo tu corcho…')); if (!mine) await arrancar(); await E.connect(cfg); return ''; }

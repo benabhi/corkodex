@@ -861,6 +861,7 @@ DIC.de = {t:{
 "Arma un archivo que se abre en cualquier navegador, sin instalar nada. Quien lo reciba puede recorrer el corcho, pero no cambiarlo.":"Erstellt eine Datei, die sich in jedem Browser öffnen lässt, ohne Installation. Wer sie erhält, kann die Pinnwand ansehen, aber nicht ändern.",
 "Van también las fichas guardadas en el fichero. No van el block de notas ni la papelera.":"Karten in der Kartei sind enthalten. Notizblock und Papierkorb nicht.",
 "{0}. Tocá para recuperarla":"{0}. Zum Wiederherstellen tippen",
+"En este equipo":"Auf diesem Gerät",
 "En GitHub: {0}":"Auf GitHub: {0}",
 "Mi corcho de Corkodex":"Meine Corkodex-Pinnwand",
 "No encontré una app para eso en este teléfono":"Auf diesem Gerät wurde keine passende App gefunden",

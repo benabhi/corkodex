@@ -861,6 +861,7 @@ DIC.es = {t:{
 "Arma un archivo que se abre en cualquier navegador, sin instalar nada. Quien lo reciba puede recorrer el corcho, pero no cambiarlo.":"Crea un archivo que se abre en cualquier navegador, sin instalar nada. Quien lo reciba puede recorrer el corcho, pero no cambiarlo.",
 "Van también las fichas guardadas en el fichero. No van el block de notas ni la papelera.":"También incluye las fichas guardadas en el fichero. No incluye el bloc de notas ni la papelera.",
 "{0}. Tocá para recuperarla":"{0}. Toca para recuperar",
+"En este equipo":"En este dispositivo",
 "En GitHub: {0}":"En GitHub: {0}",
 "Mi corcho de Corkodex":"Mi corcho de Corkodex",
 "No encontré una app para eso en este teléfono":"No se encontró una aplicación para eso en este dispositivo",

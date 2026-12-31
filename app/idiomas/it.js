@@ -861,6 +861,7 @@ DIC.it = {t:{
 "Arma un archivo que se abre en cualquier navegador, sin instalar nada. Quien lo reciba puede recorrer el corcho, pero no cambiarlo.":"Crea un file che si apre in qualsiasi browser, senza installare nulla. Chi lo riceve può esplorare la bacheca, ma non modificarla.",
 "Van también las fichas guardadas en el fichero. No van el block de notas ni la papelera.":"Le schede riposte nello schedario sono incluse. Il blocco note e il cestino no.",
 "{0}. Tocá para recuperarla":"{0}. Tocca per ripristinare",
+"En este equipo":"Su questo dispositivo",
 "En GitHub: {0}":"Su GitHub: {0}",
 "Mi corcho de Corkodex":"La mia bacheca Corkodex",
 "No encontré una app para eso en este teléfono":"Nessuna app adatta trovata su questo dispositivo",
