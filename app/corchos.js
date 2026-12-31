@@ -21,7 +21,7 @@ async function crear(items, blob, id = uid('k'), name = items.find(o => o.k === 
   const d = await base(nomBase(id), ['doc', 'blob', 'meta']);
   try{
     const ids = blob ? [...new Set(items.filter(o => o.k === 'f').flatMap(o => piezas(o).map(p => p.id)))] : [];
-    for (const x of ids) for (const k of [x, 'th-' + x]){ const b = await blob(k); if (b) await cierra(d.transaction('blob', 'readwrite'), t => t.objectStore('blob').put(b, k)); }
+    for (const x of ids) for (const k of [x, 'th-' + x, 'tx-' + x]){ const b = await blob(k); if (b) await cierra(d.transaction('blob', 'readwrite'), t => t.objectStore('blob').put(b, k)); }
     await cierra(d.transaction('doc', 'readwrite'), t => { const s = t.objectStore('doc'); for (const o of items) s.put(o, o.id); });
   } catch(e){ d.close(); indexedDB.deleteDatabase(nomBase(id)); throw e; }
   d.close(); LS('lista', [...enLista().filter(c => c.id !== id), {id, name, at:now(), repo:''}]); return id;
