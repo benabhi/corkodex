@@ -38,7 +38,7 @@ sh('input','swipe',x,y,x,y,'2500');await w(900);const s1=await ev(()=>TAPE?van()
 sh('input','swipe',x,y,x,y,'1500');await w(900);const s2=await ev(()=>van());ok(s2>s1+.7,'y vuelve a apretar y sigue: '+s2.toFixed(1)+' s');
 // cerrar la app de verdad y volver
 sh('am','force-stop',PKG);await w(800);vez=0;await abrir('-a',PKG+'.GRABAR');await w(1200);ok(await ev(()=>!GRAB.hidden&&Math.abs(van()-0)>1.5),'con la app cerrada, el casete sigue adentro, y el atajo Grabar abre la grabadora');foto('sigue');
-await ev(()=>{$('#grab .oir').click()});await w(1200);ok(await ev(()=>vaPor()>.2),'se escucha');await ev(()=>callar());
+await ev(()=>{$('#grab .oir').click()});ok(await espera(()=>ev(()=>vaPor()>.2),8000),'se escucha');await ev(()=>callar());
 [x,y]=await punto('#grab .si');sh('input','tap',x,y);await w(1200);ok(await ev(()=>all('f').length===1&&!TAPE),'Sacar lo clava en el corcho');await w(1500);foto('casete');await ev(()=>ubicada());
 // atrás
 await ev(()=>{endEdit();select([])});await w(1500);
