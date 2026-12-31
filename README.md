@@ -1,7 +1,7 @@
 <p align="center"><img src="app/img/icono.png" width="112" alt="Ícono de Corkodex"></p>
 <h1 align="center">Corkodex</h1>
 <p align="center">Una pizarra de corcho infinita para pensar con fichas de papel, hilos y chinches.<br>Simple, analógica y sin distracciones.</p>
-<p align="center"><a href="https://github.com/benabhi/corkodex/releases/latest"><b>Windows</b></a> · <a href="https://github.com/benabhi/corkodex/raw/main/android/listo/Corkodex.apk"><b>Android</b></a></p>
+<p align="center"><a href="https://corkodex.pages.dev"><b>Página</b></a> · <a href="https://github.com/benabhi/corkodex/releases/latest"><b>Windows</b></a> · <a href="https://github.com/benabhi/corkodex/raw/main/android/listo/Corkodex.apk"><b>Android</b></a></p>
 
 ![Un corcho con fichas, hilos, un clip y un casete](docs/corcho.jpg)
 
@@ -22,7 +22,7 @@
 
 <table>
 <tr><td width="33%"><img src="docs/leer.jpg" alt="Un PDF abierto con el block al lado" title="Un PDF abierto con el block al lado"></td><td width="33%"><img src="docs/marcadores.jpg" alt="Un libro con marcadores que asoman de sus páginas" title="Un libro con marcadores que asoman de sus páginas"></td><td width="33%"><img src="docs/grabadora.jpg" alt="La grabadora y dos casetes" title="La grabadora y dos casetes"></td></tr>
-<tr><td width="33%"><img src="docs/mapa.jpg" alt="Un mapa con chinches, dibujos e hilos" title="Un mapa con chinches, dibujos e hilos"></td><td width="33%"><img src="docs/tres-celulares.jpg" alt="Corkodex en el celular: el corcho, el block y el fichero" title="Corkodex en el celular: el corcho, el block y el fichero"></td><td width="33%"><img src="docs/cordel.jpg" alt="Fichas colgadas de un cordel y otras en un clip" title="Fichas colgadas de un cordel y otras en un clip"></td></tr>
+<tr><td width="33%"><img src="docs/mapa.jpg" alt="Un mapa con chinches, dibujos e hilos" title="Un mapa con chinches, dibujos e hilos"></td><td width="33%"><img src="docs/ayuda.jpg" alt="El libro de ayuda, con un video corto y sus pasos" title="El libro de ayuda, con un video corto y sus pasos"></td><td width="33%"><img src="docs/cordel.jpg" alt="Fichas colgadas de un cordel y otras en un clip" title="Fichas colgadas de un cordel y otras en un clip"></td></tr>
 <tr><td width="33%"><img src="docs/fichero.jpg" alt="El fichero abierto, con separadores" title="El fichero abierto, con separadores"></td><td width="33%"><img src="docs/marcas.jpg" alt="La caja de marcas: sellos, banderitas y adhesivos" title="La caja de marcas: sellos, banderitas y adhesivos"></td><td width="33%"><img src="docs/fotos.jpg" alt="Una foto, un video y la lupa" title="Una foto, un video y la lupa"></td></tr>
 <tr><td width="33%"><img src="docs/buscador.jpg" alt="El buscador" title="El buscador"></td><td width="33%"><img src="docs/tablet-y-celular.jpg" alt="El mismo corcho en la tablet y en el celular" title="El mismo corcho en la tablet y en el celular"></td><td width="33%"><img src="docs/sobre.jpg" alt="Un sobre abierto, con una foto, un casete y fichas" title="Un sobre abierto, con una foto, un casete y fichas"></td></tr>
 </table>

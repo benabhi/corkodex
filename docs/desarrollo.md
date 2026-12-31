@@ -46,7 +46,20 @@ node test/drive.js                 # lo mismo con un Google Drive de mentira; EN
 node test/mudanza.js               # pasar un corcho de GitHub a Drive y al revés, con otro equipo
 node test/cuenta.js                # iniciar sesión en Google
 node test/idiomas.js               # los seis idiomas: que no falte nada y que todo entre, en cada pantalla
-node test/fotos.js                 # rehacer las imágenes del README
+node test/ayuda.js                 # el libro de ayuda, en cada equipo y en cada idioma
+node test/buscar.js                # el buscador, y buscar dentro de un PDF
+node test/ejemplo.js               # el corcho de ejemplo
+node test/ruidos.js                # que cada cosa tenga su sonido
+node test/sobre.js                 # los sobres
+node test/sobrenube.js             # un sobre que llega igual al otro equipo
+node test/hojas.js                 # que sincronizar no haga hojas de más
+node test/bolsillo.js              # guardar en la nube al esconder la app en el celular
+node test/salirse.js               # las marcas grandes no se salen de su papel
+node test/frases.js                # enlaces con nombre, «Descargar» y banderitas
+node test/clip.js                  # sacar una ficha de un clip
+node test/libreta.js               # el block en pantalla completa en el teléfono
+node test/novedades.js             # la tabla con las novedades
+node test/fotos.js                 # rehacer las imágenes del README; «grilla ayuda» rehace una sola
 ```
 
 ## La sincronización
