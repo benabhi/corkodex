@@ -123,7 +123,7 @@ static INTENTO: AtomicU64 = AtomicU64::new(0);
 /// Inicia sesión en Google con el navegador de la persona: abre su página y espera la respuesta en una puerta de este equipo,
 /// que se abre solo para eso, no se ve desde afuera y se cierra enseguida. Solo abre la página de cuentas de Google.
 #[tauri::command]
-async fn google_entrar(app: tauri::AppHandle, url: String, listo: String) -> Result<Vuelta, String> {
+async fn google_entrar(app: tauri::AppHandle, url: String, listo: String, fallo: String) -> Result<Vuelta, String> {
     let bien = url.starts_with("https://accounts.google.com/o/oauth2/v2/auth?")
         && url.len() <= 2000
         && url.chars().all(|c| c.is_ascii_graphic() && !matches!(c, '"' | '<' | '>' | '\\' | '^' | '`' | '|'));
@@ -142,7 +142,7 @@ async fn google_entrar(app: tauri::AppHandle, url: String, listo: String) -> Res
                 std::thread::sleep(Duration::from_millis(120));
                 continue;
             };
-            if let Some(p) = atender(s, &listo) {
+            if let Some(p) = atender(s, &listo, &fallo) {
                 return Ok(Vuelta { vuelta: format!("{desde}{p}"), desde });
             }
         }
@@ -158,7 +158,7 @@ async fn google_entrar(app: tauri::AppHandle, url: String, listo: String) -> Res
 }
 
 /// Lee lo que pide el navegador y le contesta. Devuelve el camino solo si es la respuesta de Google (también hay pedidos de ícono).
-fn atender(mut s: TcpStream, listo: &str) -> Option<String> {
+fn atender(mut s: TcpStream, listo: &str, fallo: &str) -> Option<String> {
     s.set_nonblocking(false).ok()?;
     s.set_read_timeout(Some(Duration::from_secs(3))).ok()?;
     let mut b = Vec::new();
@@ -170,13 +170,12 @@ fn atender(mut s: TcpStream, listo: &str) -> Option<String> {
         }
     }
     let p = camino(&String::from_utf8_lossy(&b));
-    let texto = listo.replace('&', "&amp;").replace('<', "&lt;");
-    let (estado, cuerpo) = if p.is_some() {
-        ("200 OK", format!("<!doctype html><meta charset=utf-8><title>Corkodex</title><body style=\"margin:0;min-height:100vh;display:grid;place-items:center;background:#2b1a0e;color:#fbf0cf;font:600 22px Georgia,serif\"><p>{texto}</p>"))
+    let (estado, cuerpo) = if let Some(p) = &p {
+        ("200 OK", if p.contains("error=") { fallo } else { listo })
     } else {
-        ("404 Not Found", String::new())
+        ("404 Not Found", "")
     };
-    let _ = write!(s, "HTTP/1.1 {estado}\r\nContent-Type: text/html; charset=utf-8\r\nReferrer-Policy: no-referrer\r\nCache-Control: no-store\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{cuerpo}", cuerpo.len());
+    let _ = write!(s, "HTTP/1.1 {estado}\r\nContent-Type: text/html; charset=utf-8\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:\r\nCache-Control: no-store\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{cuerpo}", cuerpo.len());
     p
 }
 
@@ -275,9 +274,9 @@ mod tests {
             s.read_to_string(&mut r).unwrap();
             r
         });
-        assert_eq!(atender(puerta.accept().unwrap().0, "Listo <b>").as_deref(), Some("/?state=q&code=w"));
+        assert_eq!(atender(puerta.accept().unwrap().0, "<h1>Listo</h1>", "<h1>No</h1>").as_deref(), Some("/?state=q&code=w"));
         let r = t.join().unwrap();
-        assert!(r.starts_with("HTTP/1.1 200") && r.contains("Listo &lt;b>"));
+        assert!(r.starts_with("HTTP/1.1 200") && r.ends_with("\r\n\r\n<h1>Listo</h1>"));
     }
 
     #[test]

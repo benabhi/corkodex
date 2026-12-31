@@ -34,7 +34,7 @@ const dirty = new Set(), files = new Set();           // claves y archivos por s
 const sorted = v => Array.isArray(v) ? v.map(sorted) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).filter(k => v[k] !== undefined).sort().map(k => [k, sorted(v[k])])) : v;
 const str = o => o ? JSON.stringify(sorted(o)) : '';
 const same = (a, b) => a === b || str(a) === str(b);
-const kindOf = key => key.slice(0, key.indexOf(':')), idOf = key => key.slice(key.indexOf(':') + 1);
+const kindOf = key => key.slice(0, key.indexOf(':'));
 const pathOf = key => `datos/${FILES[kindOf(key)]}.jsonl`, kindOfPath = p => KIND[/^datos\/(\w+)\.jsonl$/.exec(p)?.[1]];
 const mark = key => { if (same(W.get(key), B.get(key))) dirty.delete(key); else dirty.add(key); };
 

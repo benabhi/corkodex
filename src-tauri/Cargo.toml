@@ -1,6 +1,6 @@
 [package]
 name = "corkodex"
-version = "0.1.43"
+version = "0.1.44"
 description = "Una pizarra de corcho infinita para pensar con fichas de papel"
 authors = ["benabhi"]
 edition = "2021"
