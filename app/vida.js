@@ -103,6 +103,9 @@ const SON = {
   apoya:(c, t) => { golpe(c, t, 185, .13, .07); roce(c, t, 900, 500, 1.1, .05, .04, .05); },
   lata:(c, t) => { golpe(c, t, 1240, .045, .09); golpe(c, t + .012, 830, .05, .07); roce(c, t, 2600, 1800, 1.6, .05, .04, .1); },
   libro:(c, t) => { roce(c, t, 800, 2400, .8, .09, .2, .5); golpe(c, t + .17, 135, .11, .09); },
+  /* una hoja del libro de ayuda: se despega de las otras, y cae del otro lado */
+  alza:(c, t) => { roce(c, t, 1200, 3900, .8, .08, .16, .7); },
+  posa:(c, t) => { roce(c, t, 3300, 1300, .8, .09, .14, .3); golpe(c, t + .11, 160, .06, .06); },
   cajon:(c, t) => { roce(c, t, 260, 420, 1.1, .2, .3, .5); golpe(c, t + .28, 125, .17, .12); roce(c, t + .28, 700, 400, 1, .06, .05, .05); },
   bollo:(c, t) => { for (let i = 0; i < 6; i++) roce(c, t + i * .034 + Math.random() * .015, 1500 + Math.random() * 2600, 1200 + Math.random() * 1500, 1.6, .05 + Math.random() * .06, .03 + Math.random() * .03, .1); golpe(c, t + .62, 170, .06, .06); },
   /* la papelera se da vuelta: los bollos caen de a varios y al final un golpecito del tejido de alambre */

@@ -14,8 +14,9 @@
 - **Dibujo** a mano sobre fotos y cartones.
 - **Notas adhesivas, sellos, banderitas y más de 300 adhesivos.**
 - **Un fichero y sobres** para guardar lo que no querés a la vista, y un block para borradores.
-- **Un solo buscador** para todo, incluido el texto de los PDF.
+- **Un solo buscador** para todo, incluido el texto de los PDF, que dice dónde está cada cosa.
 - **Varios corchos**, cada uno con lo suyo.
+- **Un libro de ayuda** con videos cortos, en la misma app.
 - **En la compu, la tablet y el celular**, con mouse, teclado o dedos.
 - **En seis idiomas:** inglés, español, portugués, francés, alemán e italiano.
 
