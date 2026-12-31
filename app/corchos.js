@@ -68,5 +68,5 @@ function verCorchos(){
 }
 /* al arrancar, cuando ya se ve el corcho */
 async function corchosListos(){
-  if (VER) return; let a = ''; try{ a = sessionStorage.getItem('corcho-aviso'); sessionStorage.removeItem('corcho-aviso'); }catch(e){} if (a) say(a); anotar(); await mudarAnterior(); await buscarPerdidos();
+  if (VER) return; if (proj().ej) await llenarEjemplo(); let a = ''; try{ a = sessionStorage.getItem('corcho-aviso'); sessionStorage.removeItem('corcho-aviso'); }catch(e){} if (a) say(a); anotar(); await mudarAnterior(); await buscarPerdidos(); $('#vej').hidden = enLista().length > 1;
 }
