@@ -162,6 +162,7 @@ const pending = () => dirty.size + files.size;
 function state(s, d = ''){ st = s; detail = d; host.state(s, d); }
 function plan(){
   if (!M.cfg || !host.active()){ state(M.cfg ? st : 'local'); return; }
+  if (mudado()){ clearTimeout(timer); if (!busy) state('mudado'); return; }
   if (!pending()){ first = 0; if (!busy) state(st === 'off' || st === 'bad' ? st : 'ok', detail); return; }
   const now = Date.now(); first = first || now;
   if (busy){ again = true; state(st, detail); return; } if (st === 'bad'){ state(st, detail); return; }
@@ -169,13 +170,17 @@ function plan(){
   const at = Math.max(now, Math.min(Math.max(now + QUIET, last + GAP), Math.max(first + MAXWAIT, last + GAP)));
   clearTimeout(timer); due = at; timer = setTimeout(sync, at - now); state('wait');
 }
-function sync(){ if (busy) { again = true; return busy; } if (!M.cfg || !host.active()) return Promise.resolve(); return busy = run().finally(() => { busy = null; if (again || pending()){ again = false; if (document.hidden && pending() && st === 'ok') sync(); else plan(); } }); }
+function sync(){ if (busy) { again = true; return busy; } if (!M.cfg || !host.active()) return Promise.resolve(); return busy = run().finally(() => { busy = null; if (mudado()) again = false; else if (again || pending()){ again = false; if (document.hidden && pending() && st === 'ok') sync(); else plan(); } }); }
+/* el corcho se pasó a otro servicio desde otro equipo: el dato p.mud dice a cuál. Acá se sigue mirando, pero ya no se sube nada */
+const lugar = c => c && (c.en || 'github') + '/' + (c.carpeta || c.repo);
+const mudado = () => { const m = M.cfg && W.get('p:p')?.mud; const yo = m && lugar(M.cfg), b = m && B.get('p:p')?.mud; return b && lugar(b) !== yo && lugar(m) !== yo ? m : null; };
 async function run(){
   clearTimeout(timer); again = false;
   if (!navigator.onLine){ state('off', tr('Sin conexión. Se sube solo cuando vuelva.')); return; }
   try{
     if (pending()) state('push', tr`Subiendo a ${nom()}…`);
-    let ok = false; for (let i = 0; i < 5 && !ok; i++){ if (i) await wait(300 * i + Math.random() * 400); await pull(); ok = await push(); }
+    let ok = false; for (let i = 0; i < 5 && !ok; i++){ if (i) await wait(300 * i + Math.random() * 400); await pull(); if (mudado()) break; ok = await push(); }
+    if (mudado()){ last = Date.now(); fails = 0; state('mudado'); return; }
     if (!ok) throw new NubeError(0, tr('otro dispositivo está guardando al mismo tiempo'));
     last = Date.now(); first = 0; fails = 0; M.at = last; await host.save({meta:M}); state('ok');
   }catch(e){
@@ -193,14 +198,16 @@ let lastLook = 0;
 const mirar = () => { if (M.cfg && st !== 'bad' && (pending() || Date.now() - lastLook > 15e3)){ lastLook = Date.now(); sync(); } };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) mirar(); else if (pending() && st !== 'bad') sync(); });
 addEventListener('focus', () => { if (!document.hidden && Date.now() - lastLook > 15e3) mirar(); });
-setInterval(() => { if (!document.hidden && M.cfg && st !== 'bad' && !pending() && navigator.onLine) sync(); }, POLL);
+setInterval(() => { if (!document.hidden && M.cfg && st !== 'bad' && (!pending() || mudado()) && navigator.onLine) sync(); }, POLL);
 /* ---------- conectar y desconectar ---------- */
-const lugar = c => c && (c.en || '') + '/' + (c.carpeta || c.repo);
-async function connect(cfg){
-  if (lugar(M.cfg) !== lugar(cfg) || !M.head){ B.clear(); await host.save({clearBase:true}); M = {cfg, head:null, shas:{}}; await resend(); for (const k of W.keys()) mark(k); }
+/* sigue: es el mismo corcho, que se pasó de servicio desde otro equipo. Se conserva lo último en común, así lo que se cambió en cada lado se junta y lo borrado queda borrado */
+async function connect(cfg, sigue){
+  const antes = M, p = W.get('p:p'); if (!sigue && p?.mud && lugar(p.mud) !== lugar(cfg)){ const q = {...p, updated:Math.max(Date.now(), p.updated + 1 || 0)}; delete q.mud; W.set('p:p', q); mark('p:p'); await host.save({rec:[['p:p', q]]}); }
+  if (sigue){ if (busy) await busy.catch(() => {}); M = {cfg, head:null, shas:Object.fromEntries([...B.keys()].map(k => [pathOf(k), 'x']))}; for (const id of files) await host.setFile(id, {sha:null}); }
+  else if (lugar(M.cfg) !== lugar(cfg) || !M.head){ B.clear(); await host.save({clearBase:true}); M = {cfg, head:null, shas:{}}; await resend(); for (const k of W.keys()) mark(k); }
   else M = {...M, cfg, etag:null};
   await host.save({meta:M}); st = 'wait'; last = 0; await sync();
-  if (st === 'bad' || st === 'off'){ const why = detail; if (st === 'bad'){ M = {...M, cfg:null}; await host.save({meta:M}); state('local'); } throw new Error(why); }
+  if (st === 'bad' || st === 'off'){ const why = detail; if (st === 'bad'){ M = sigue ? {...antes, shas:{}, etag:null} : {...M, cfg:null}; await host.save({meta:M}); state(sigue ? 'mudado' : 'local'); } throw new Error(why); }
 }
 async function disconnect(){
   clearTimeout(timer); if (busy) await busy.catch(() => {}); M = {cfg:null, head:null, shas:{}}; B.clear(); dirty.clear();
@@ -218,6 +225,6 @@ return {
   getFile:id => M.cfg && /^[\w.-]+$/.test(id) ? N().traer(id) : null,
   go(){ if (M.cfg) sync(); else state('local'); }, stop(){ clearTimeout(timer); },
   keys:() => [...dirty, ...files], snapshot:() => W,
-  get cfg(){ return M.cfg && {repo:M.cfg.repo, en:M.cfg.en || 'github'}; }, get at(){ return M.at; }, get state(){ return st; }, get detail(){ return detail; }
+  get cfg(){ return M.cfg && {repo:M.cfg.repo, en:M.cfg.en || 'github', carpeta:M.cfg.carpeta}; }, get entero(){ return M.cfg; }, get mudado(){ return mudado(); }, get at(){ return M.at; }, get state(){ return st; }, get detail(){ return detail; }
 };
 };

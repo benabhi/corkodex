@@ -87,7 +87,7 @@ function put(o){ const old = S.get(o.id); if (batch && !batch.has(o.id)) batch.s
 const up = (id, p) => { const o = S.get(id); return o ? put({...o, ...p}) : null; };
 function wipe(id){ if (batch && !batch.has(id)) batch.set(id, S.get(id)); S.delete(id); touched(id); pend.add(id); }
 function act(f){ if (batch) return f(); batch = new Map(); let r; try{ r = f(); } finally { const b = batch; batch = null; if (b.size){ UN.push(b); if (UN.length > 200) UN.shift(); RE.length = 0; window.cambio?.(); } window.repaint?.(); } return r; }
-function swing(from, to){ const b = from.pop(); if (!b) return false; const inv = new Map(); for (const [id, o] of b){ inv.set(id, S.get(id)); if (o) S.set(id, {...o, updated:Math.max(now(), (S.get(id)?.updated || 0) + 1)}); else S.delete(id); touched(id); } to.push(inv); window.repaint?.(); return true; }
+function swing(from, to){ const b = from.pop(); if (!b) return false; const inv = new Map(); for (const [id, o] of b){ inv.set(id, S.get(id)); if (o) S.set(id, {...o, ...(id === 'p' && {mud:S.get('p')?.mud}), updated:Math.max(now(), (S.get(id)?.updated || 0) + 1)}); else S.delete(id); touched(id); } to.push(inv); window.repaint?.(); return true; }
 
 /* ---------- archivos: fotos, PDF y audios ---------- */
 /* suma un .js cuando hace falta; en el archivo para mostrar ya viene adentro */
@@ -226,7 +226,7 @@ async function traerArchivos(R, say, guarda){
   return lost;
 }
 async function loadProject(R, say){
-  const lost = await traerArchivos(R, say, saveBlob); UN.length = RE.length = 0; for (const id of [...S.keys()]) wipe(id); for (const o of R.items) put(o);
+  const lost = await traerArchivos(R, say, saveBlob); UN.length = RE.length = 0; const mud = S.get('p')?.mud; for (const id of [...S.keys()]) wipe(id); for (const o of R.items) put(o.k === 'p' ? {...o, mud} : o);
   if (!S.has('p')) put({id:'p', k:'p', name:'Mi corcho'}); seed(); await flush(); return lost;
 }
 /* lo de fábrica no se marca como cambio: así, en un equipo nuevo, no pisa lo que ya está en la cuenta */

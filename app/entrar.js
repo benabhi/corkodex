@@ -1,0 +1,2 @@
+/* Google vuelve acá después de iniciar sesión en la web: se le pasa la respuesta al corcho y se cierra */
+{ const d = location.hash.slice(1) || location.search.slice(1); history.replaceState(null, '', location.pathname); const c = new BroadcastChannel('corkodex-google'); c.postMessage(d); setTimeout(() => { c.close(); window.close(); document.getElementById('t').textContent = 'Corkodex ✓'; }, 150); }
