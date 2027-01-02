@@ -7,7 +7,7 @@ const TOMAS = {ficha:[13.4,[0.3,3.01],[4.07,6.77],[7.97,10.33]],mover:[10.1,[0.3
 const TEMAS = [
   ['ficha', 0, [['[N]', 'Ficha nueva'], ['[Enter]', 'Escribir en lo elegido, o abrirlo'], ['[Ctrl] [B] / [I] / [U]', 'Negrita, cursiva y subrayado en una ficha']]],
   ['mover', 0, [['[+] [−] [0]', 'Acercar, alejar, ver todo'], ['[←] [↑] [↓] [→]', 'Mover lo elegido, o el corcho si no hay nada elegido'], ['[Ctrl] [Z] / [Y]', 'Deshacer y rehacer']]],
-  ['hilos', 1, [['[H]', 'Atar un hilo'], ['[Supr]', 'Tirar lo elegido']]], ['clips', 1, [['[C]', 'Cartón nuevo'], ['[Mayús] y arrastrar', 'En el corcho, elegir varias cosas']]], ['cordel', 1, [['[Mayús] y mover', 'Alinear con lo que está cerca']]],
+  ['hilos', 1, [['[H]', 'Atar un hilo'], ['[Supr]', 'Tirar lo elegido']]], ['clips', 1, [['[C]', 'Cartón nuevo'], ['[Mayús] y arrastrar', 'En el corcho, elegir varias cosas']]], ['cordel', 1, [['[Mayús] al mover o estirar', 'Alinear con lo que está cerca']]],
   ['fotos', 2, [['[Enter]', 'Escribir en lo elegido, o abrirlo']]], ['pdf', 2, [['[Ctrl] [F]', 'Buscar en el documento'], ['[M]', 'Poner un marcador en lo que estás leyendo'], ['[A]', 'Abrir o cerrar el block al lado'], ['[+] [−] [0]', 'Acercar, alejar, tamaño normal']]], ['voz', 2, [['[Espacio]', 'Escuchar o ver lo elegido, y parar']]],
   ['marcas', 3, [['[M]', 'Abrir o cerrar las marcas']]], ['fichero', 3, [['[G]', 'Abrir o cerrar el fichero']]], ['sobres', 3, [['[S]', 'Sobre nuevo']]], ['bloc', 3, [['[A]', 'Abrir o cerrar el block']]],
   ['buscar', 4, [['[Ctrl] [F]', 'Buscar'], ['[L]', 'Agarrar o dejar la lupa']]], ['corchos', 4, [['[Ctrl] [S]', 'Guardar ya']]], ['sincro', 4, [['[Ctrl] [S]', 'Guardar ya']]]];
