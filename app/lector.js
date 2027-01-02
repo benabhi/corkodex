@@ -3,7 +3,7 @@
 'use strict';
 const prolijo = t => t.replace(/\u00ad/g, '').replace(/(\p{Ll})-[ \t]*\r?\n\s*(?=\p{Ll})/gu, '$1').replace(/\s+/g, ' ').trim();
 async function verPdf(o, corta, mar, halla){
-  const v = mk('velo visor lector'), m = mk('mandos wood'), HOJAS = []; let d = null, W = 0, zoom = 1, B = null, prop = 1.4, turno = 0; v.append(m); v.tabIndex = -1; document.body.append(v); suena('libro'); alCerrar(v, 'libro');
+  const v = mk('velo visor lector'), m = mk('mandos wood'), HOJAS = []; let d = null, W = 0, zoom = 1, B = null, prop = 1.4, turno = 0; v.append(m); v.tabIndex = -1; v.setAttribute('role', 'dialog'); v.setAttribute('aria-label', o.file.name || 'PDF'); document.body.append(v); suena('libro'); alCerrar(v, 'libro');
   const yo = () => S.get(o.id), b = (t, tip, f, cl = 'bt') => { const e = mk(cl, t, 'button'); e.title = tip; e.setAttribute('aria-label', tip); e.onclick = f; m.append(e); return e; };
   b('−', tr('Alejar'), () => acercar(zoom / 1.25), 'bt zz'); const cu = b('100 %', tr('Volver al tamaño normal'), () => acercar(1), 'bt cuanto'); b('+', tr('Acercar'), () => acercar(zoom * 1.25), 'bt zz');
   const set = tijera(v, async (p, r) => { const g = await pageTo(d, p, Math.min(3200, 1400 / r.w)), c = document.createElement('canvas'); c.width = rnd(r.w * g.width); c.height = rnd(r.h * g.height); c.getContext('2d').drawImage(g, -rnd(r.x * g.width), -rnd(r.y * g.height)); const bl = await new Promise(k => c.toBlob(k, 'image/webp', .9)); pegarCorte(o, {id:await saveBlob(bl), type:bl.type, name:tr`${o.file.name || 'PDF'}, página ${p}`}, c.width, c.height); }, m, () => { sinBarra(true); v.notas?.cerrar(); });
