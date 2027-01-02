@@ -254,7 +254,7 @@ body.dibujando #toast{bottom:calc(var(--rep) + 82px)}body.dibujando:has(#pincele
 .fi.estira{transition:width .13s,height .13s}.fi.edita>.rz{opacity:1}
 .fi>.rz::after{border-color:#9a7748;filter:none}
 /* las novedades de una versión: una hoja escrita a mano en una tabla con broche */
-.velo .hoja:has(.tabla){background:none;box-shadow:none;padding:0;width:min(480px,100%);max-height:none;overflow:visible}.velo .hoja:has(.tabla)>h2{display:none}
+.velo .hoja:has(.tabla){background:none;box-shadow:none;padding:0;width:min(max(480px,min(760px,54vw)),100%);max-height:none;overflow:visible}.velo .hoja:has(.tabla)>h2{display:none}
 .tabla{position:relative;box-sizing:border-box;display:flex;flex-direction:column;max-height:calc(100dvh - 72px);margin-top:40px;padding:42px 20px 24px;border-radius:13px;background:radial-gradient(110% 70% at 35% 0,#ffe9c640,#0000 65%),linear-gradient(#0000 55%,#2a120030),url(img/tabla.webp) 0 0/234px;box-shadow:0 26px 50px #000c,0 3px 6px #000a,inset 0 1px 0 #ffe9c688,inset 0 -2px 1px #0005,inset 0 0 0 1px #5a381a77}
 .tabla .pinza{position:absolute;left:50%;top:-41px;width:236px;margin-left:-118px;z-index:3;filter:drop-shadow(0 4px 3px #0009)}
 .tabla>*{flex:none}.tabla .pap{position:relative;flex:0 1 auto;min-height:0;display:flex}.tabla .pap::before,.tabla .pap::after{content:"";position:absolute;inset:0;background:#ece4cf;box-shadow:0 1px 3px #0008;border-radius:1px}.tabla .pap::before{transform:rotate(1.4deg) translate(3px,3px);background:#ddd3ba}.tabla .pap::after{transform:rotate(-.9deg) translate(-2px,2px)}
