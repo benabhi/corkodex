@@ -19,12 +19,15 @@ const S = new Map(), now = () => Date.now(), uid = k => k + now().toString(36) +
 const SZ = {1:[300,180], 2:[360,240], 3:[480,300]}, SZN = {1:'Chica', 2:'Mediana', 3:'Grande'};
 const FONTS = [['remington','Remington',"'Courier Prime'",1], ['olivetti','Olivetti',"'Special Elite'",.98], ['birome','Birome','Kalam',1.02], ['lapiz','Lápiz','Caveat',1.3], ['prolija','Prolija',"'Patrick Hand'",1.12], ['apurada','Apurada',"'Reenie Beanie'",1.42], ['dibujo','Dibujo',"'Architects Daughter'",1], ['fibron','Fibrón',"'Permanent Marker'",.94]];
 const fontOf = id => FONTS.find(f => f[0] === id) || FONTS[1];
-const PAPER = {blanca:'#fbfaf4', manila:'#f1e0ae', celeste:'#bcd8ee', rosa:'#f3c9d2', verde:'#bfe0c5', amarilla:'#f6ec94', salmon:'#f3c4a0'};
+/* cinco colores en toda la app, siempre en este orden: amarillo, coral, celeste, verde y lila, cada material en su tono.
+   Los de antes se siguen viendo en lo que ya los tiene, pero no se ofrecen: no salen al recorrer la lista */
+const colores = (hoy, antes) => { for (const k in antes) Object.defineProperty(hoy, k, {value:antes[k]}); return hoy; }, vigente = (set, k, d) => Object.keys(set).includes(k) ? k : d;
+const PAPER = colores({blanca:'#fbfaf4', manila:'#f1e0ae', amarilla:'#f6ec94', coral:'#f6c4b8', celeste:'#bcd8ee', verde:'#c6e0b4', lila:'#d8cdee'}, {rosa:'#f3c9d2', salmon:'#f3c4a0'});
 const INK = {negra:'#24211e', azul:'#1f3c88', roja:'#b3261e', grafito:'#5a5650'};
 const HILO = {roja:'#d0241a', azul:'#2457c5', verde:'#2f8a3c', amarilla:'#e7b416', negra:'#2b2826', blanca:'#f1ece0'};
-const NOTA = {amarilla:'#f3df74', rosa:'#f3b3c4', verde:'#bfe08f', celeste:'#a9d5ef', naranja:'#f6bf7b'};
-const SOBRE = {kraft:'#d3b083', blanco:'#e6e1d6', celeste:'#a3bed0', verde:'#a0b892', rosa:'#deacaa'}; /* un sobre es una nota de otro material */ const esSobre = o => o?.k === 'n' && o.mat === 'sobre';
-const BAND = {roja:'#e4483b', naranja:'#f0a02c', amarilla:'#f2d545', verde:'#5fae5a', azul:'#4a8fd0', violeta:'#a06cc0'}, TINTA = {azul:'#24509a', roja:'#b3261e', verde:'#2f7d3a', negra:'#2a2522'};
+const NOTA = colores({amarilla:'#f3df74', coral:'#f5ab9b', celeste:'#a9d5ef', verde:'#bfe08f', lila:'#cbb9ea'}, {rosa:'#f3b3c4', naranja:'#f6bf7b'});
+const SOBRE = colores({kraft:'#d3b083', blanco:'#e6e1d6', amarillo:'#dcc478', coral:'#dca090', celeste:'#a3bed0', verde:'#a0b892', lila:'#b7a7cb'}, {rosa:'#deacaa'}); /* un sobre es una nota de otro material */ const esSobre = o => o?.k === 'n' && o.mat === 'sobre';
+const BAND = colores({amarilla:'#f2c230', coral:'#ef7f6d', celeste:'#79b8dd', verde:'#8fc06a', lila:'#b9a0dc'}, {roja:'#e4483b', naranja:'#f0a02c', azul:'#4a8fd0', violeta:'#a06cc0'}), TINTA = {azul:'#24509a', roja:'#b3261e', verde:'#2f7d3a', negra:'#2a2522'};
 const GEN = 'b-general', MES = 30 * 864e5;
 const proj = () => S.get('p') || {id:'p', k:'p', name:'Mi corcho'};
 const all = k => { const l = []; for (const o of S.values()) if (o.k === k && !o.del) l.push(o); return l; };
@@ -120,8 +123,8 @@ const esAdhesivo = v => typeof v === 'string' && v.length < 140000 && /^data:ima
 /* marcadores de un PDF: p página, a altura en la página, y altura en el corcho si se corrió a mano */
 const limpiarMar = l => l.slice(0, 60).filter(m => m && m.id).map(m => ({id:T(m.id, 40), p:Math.max(1, Math.round(N(m.p, 1))), a:Math.max(0, Math.min(1, N(m.a))), c:has(PAPELITO, m.c, 'amarillo'), t:T(m.t, 40), ...(m.y != null && {y:Math.max(0, Math.min(1, N(m.y)))})}));
 /* notas pegadas en las hojas. Lo que antes era el comentario de un resaltado es una nota doblada al margen; su nombre sale del resaltado, para que todos los equipos hagan la misma */
-const limpiarNts = o => { const f = (v, a = 0) => Math.max(a, Math.min(1, N(v))), l = (Array.isArray(o.nts) ? o.nts : []).slice(0, 2000).filter(n => n && n.id && T(n.t, 300).trim()).map(n => ({id:T(n.id, 40), p:Math.max(1, Math.round(N(n.p, 1))), x:f(n.x, -.05), y:f(n.y), t:T(n.t, 300), c:has(NOTA, n.c, 'amarilla'), ...(n.d && {d:1}), ...(n.m && {m:1})})), ya = new Set(l.map(n => n.id));
-  for (const s of Array.isArray(o.sub) ? o.sub : []) if (s?.v && s.id && Array.isArray(s.r?.[0]) && !ya.has('n' + s.id)) l.push({id:T('n' + s.id, 40), p:Math.max(1, Math.round(N(s.p, 1))), x:.995, y:f(s.r[0][1]), t:T(s.v, 200), c:'amarilla', d:1, m:1}); return l; };
+const limpiarNts = o => { const f = (v, a = 0) => Math.max(a, Math.min(1, N(v))), l = (Array.isArray(o.nts) ? o.nts : []).slice(0, 2000).filter(n => n && n.id && T(n.t, 300).trim()).map(n => ({id:T(n.id, 40), p:Math.max(1, Math.round(N(n.p, 1))), x:f(n.x, -.05), y:f(n.y), t:T(n.t, 300), c:has(NOTA, n.c, 'amarilla'), ...(n.d && {d:1}), ...(n.m && {m:1}), ...(Array.isArray(n.a) && n.a.length === 3 && {a:[Math.max(1, Math.round(N(n.a[0], 1))), f(n.a[1]), f(n.a[2])]})})), ya = new Set(l.map(n => n.id));
+  for (const s of Array.isArray(o.sub) ? o.sub : []) if (s?.v && s.id && Array.isArray(s.r?.[0]) && !ya.has('n' + s.id)) l.push({id:T('n' + s.id, 40), p:Math.max(1, Math.round(N(s.p, 1))), x:.995, y:f(s.r[0][1]), t:T(s.v, 200), c:'amarilla', d:1, m:1, a:[Math.max(1, Math.round(N(s.p, 1))), f(s.r[0][0] + s.r[0][2] / 2), f(s.r[0][1] + s.r[0][3] / 2)]}); return l; };
 const PAPELITO = {amarillo:'#f2c230', coral:'#ef7f6d', celeste:'#79b8dd', verde:'#8fc06a', lila:'#b9a0dc'};
 const limpiarMk = l => (Array.isArray(l) ? l : []).slice(0, 40).filter(m => m && 'fsjh'.includes(m.k)).map(m => ({k:m.k, v:T(m.v, 40), c:T(m.c, 12), x:N(m.x, .5), y:N(m.y, .5), r:N(m.r), ...(m.k !== 'f' && m.t && +m.t !== 1 && {t:Math.max(.5, Math.min(8, N(m.t, 1)))})}));
 function fixItem(o){
@@ -152,7 +155,7 @@ function fixItem(o){
    Cada pila, fichero y tablero pasa a ser un separador del fichero (unFichero). Lo que estaba clavado en cada pizarra queda en el corcho, una al lado de la otra,
    sobre un cartón con su nombre. Nada se borra del respaldo: esto solo lo lee. */
 /* negrita, cursiva, subrayado y resaltados: rangos sobre el texto */
-const RESALTA = {amarillo:'#ffe24a', verde:'#8ee26b', rosa:'#ff8fc0', celeste:'#6fd3f2'};
+const RESALTA = colores({amarillo:'#ffe24a', coral:'#ff9f8c', celeste:'#6fd3f2', verde:'#8ee26b', lila:'#c8a8ff'}, {rosa:'#ff8fc0'});
 /* una dirección de internet bien escrita, o nada: solo http y https, y sin usuario ni clave adentro */
 const direccion = s => { try{ s = String(s || '').trim(); if (!s || s.length > 2000 || /\s/.test(s)) return ''; const u = new URL(/^[a-z][a-z\d+.-]*:(?!\d)/i.test(s) ? s : 'https://' + s); return /^https?:$/.test(u.protocol) && /[^.]\.[^.]|^localhost$/.test(u.hostname) && !u.username && !u.password ? u.href : ''; }catch(e){ return ''; } };
 const limpiarMarcas = (l, texto) => (Array.isArray(l) ? l : []).slice(0, 300).filter(m => m && 'nisrl'.includes(m.t) && m.t && (m.t !== 'l' || direccion(m.u))).map(m => ({a:Math.max(0, Math.round(N(m.a))), b:Math.min(texto.length, Math.round(N(m.b))), t:m.t[0], ...(m.t[0] === 'l' && {u:direccion(m.u)}), ...(m.t === 'r' && {c:has(RESALTA, m.c, 'amarillo'), ...(m.v && {v:T(m.v, 200)})})})).filter(m => m.b > m.a);

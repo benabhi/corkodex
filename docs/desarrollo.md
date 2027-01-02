@@ -8,6 +8,7 @@ npx @tauri-apps/cli@2 build        # armar el instalador (en Windows)
 npm i --no-save playwright && npx playwright install chromium
 node test/corcho.js                # probar todo
 node test/hilos.js                 # recuadros, nudos, PDF y papelera
+node test/colores.js               # los cinco colores en todos los objetos, y los de antes intactos
 node test/grabadora.js             # seguir un casete, cerrar con uno adentro, copias
 node test/volumen.js               # volumen parejo en los casetes
 node test/doble.js                 # doble clic que centra y acerca
