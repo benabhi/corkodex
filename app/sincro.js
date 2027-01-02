@@ -19,6 +19,16 @@
      state(estado, detalle)   local | ok | wait | push | off | bad
      active()        -> si esta pestaña es la que sincroniza
    ========================================================================== */
+/* a: lo más nuevo, z: lo otro, b: lo último en común. Lo que uno sacó y el otro no tocó, se va; lo editado se queda. Si los dos reescribieron la misma nota, quedan las dos */
+function juntarPegados(a, z, b){
+  const ix = l => new Map(l.map(x => [x.id, x])), A = ix(a), Z = ix(z), B = ix(b), out = [];
+  for (const x of a){ const y = Z.get(x.id), q = B.get(x.id); if (!y){ if (!q || !igualP(x, q)) out.push(x); continue; } if (igualP(x, y) || q && igualP(y, q)){ out.push(x); continue; } if (q && igualP(x, q)){ out.push(y); continue; }
+    const r = {...x}, lugar = ['p', 'x', 'y', 'a', 'm'], movio = o => !q || lugar.some(k => !igualP(o[k], q[k])); if (!movio(x) && movio(y)) for (const k of lugar) if (k in y) r[k] = y[k]; else delete r[k];
+    if (q) for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) if (!lugar.includes(k) && igualP(x[k], q[k]) && !igualP(y[k], q[k])){ if (k in y) r[k] = y[k]; else delete r[k]; } out.push(r);
+    if (x.t !== y.t && y.t && 'x' in y && (!q || x.t !== q.t && y.t !== q.t)){ const id = (x.id + 'b').slice(-40); if (!A.has(id) && !Z.has(id)) out.push({...y, id, y:Math.min(1, y.y + .04)}); } }
+  for (const y of z) if (!A.has(y.id)){ const q = B.get(y.id); if (!q || !igualP(y, q)) out.push(y); } return out;
+}
+const igualP = (a, b) => { const f = o => o && typeof o === 'object' && !Array.isArray(o) ? Object.entries(o).sort((a, b) => a[0] < b[0] ? -1 : 1) : o; return a === b || JSON.stringify(f(a)) === JSON.stringify(f(b)); };
 window.sincronizar = (host, servicios) => {
 'use strict';
 const QUIET = 4e3, GAP = 30e3, MAXWAIT = 60e3, POLL = 30e3, NET = 30e3;
@@ -63,6 +73,8 @@ function merge(w, r, b){
   /* el lugar es uno solo: si en la más nueva se movió, no se mezcla la x de un equipo con la y del otro. Lo mismo el tamaño */
   const junto = [['x', 'y', 'on', 'line', 'clip', 'cz'], ['w', 'h'], ['px', 'py']].filter(g => g.some(k => !same2(a[k], b[k]))).flat();
   for (const k of new Set([...Object.keys(a), ...Object.keys(z)])) if (k !== 'updated' && !junto.includes(k) && same2(a[k], b[k]) && !same2(z[k], b[k])){ if (z[k] === undefined) delete o[k]; else o[k] = z[k]; }
+  /* lo que está pegado en las hojas de un PDF se junta de a uno: cada equipo puede haber puesto lo suyo */
+  for (const k of ['nts', 'sub', 'mar']) if ((a[k] || z[k]) && !same2(a[k], b[k]) && !same2(z[k], b[k]) && !same2(a[k], z[k])){ const l = juntarPegados(a[k] || [], z[k] || [], b[k] || []); if (l.length) o[k] = l; else delete o[k]; }
   return same(o, a) ? a : {...o, updated:Math.max(+a.updated || 0, +z.updated || 0) + 1};
 }
 const same2 = (a, b) => a === b || JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));

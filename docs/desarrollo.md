@@ -18,6 +18,7 @@ android/armar.sh prueba            # armar la app de Android, con ANDROID_HOME a
 node test/varias.js                # elegir varias y deshacer, con el dedo
 node test/deshacer.js              # todo lo que cambia el corcho deja «Deshacer» a mano
 node test/sacar.js                 # sacar fichas del fichero, con el dedo
+node test/guias.js                 # las guías al mover y al estirar
 node test/esquina.js               # agrandar desde la esquina, con el dedo
 node test/cordel.js                # el nombre del cordel, en su papelito
 node test/broche.js                # el nudo quieto en el broche mientras se mueve la vista
@@ -37,6 +38,8 @@ node test/lupa.js                  # la lupa y la cinta de papel
 node test/adhesivos.js             # los adhesivos
 node test/leer.js                  # el block al lado de un PDF, y anotar lo elegido
 node test/marcadores.js            # marcadores de página en los PDF, y tamaño de sellos y adhesivos
+node test/notas.js                 # notas pegadas en los PDF; «notas compu», «tablet», «celu» o «acostado» prueba uno solo
+node test/notasync.js              # esas notas entre dos equipos; EN=drive usa Drive
 node test/enlaces.js               # direcciones que se abren desde fichas y notas
 node test/nudos.js                 # cada hilo llega justo a su chinche
 node test/corchos.js               # varios corchos, y marcas en el cartón
@@ -58,6 +61,7 @@ node test/salirse.js               # las marcas grandes no se salen de su papel
 node test/frases.js                # enlaces con nombre, «Descargar» y banderitas
 node test/clip.js                  # sacar una ficha de un clip
 node test/libreta.js               # el block en pantalla completa en el teléfono
+node test/barra.js                 # que la barra del lector de PDF entre siempre, con y sin el block
 node test/novedades.js             # la tabla con las novedades
 node test/fotos.js                 # rehacer las imágenes del README; «grilla ayuda» rehace una sola
 ```

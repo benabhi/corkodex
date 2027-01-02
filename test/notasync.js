@@ -1,0 +1,21 @@
+// Las notas pegadas en un PDF viajan entre equipos sin pisarse, con el documento abierto: node test/notasync.js (EN=drive para Google Drive)
+require('./base');const D=process.env.EN==='drive'?10:0,{chromium}=require('playwright'),{spawn}=require('child_process'),path=require('path'),GH=require('./servicio.js')(8371+D),fin=require('./pdfde');let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++};
+(async()=>{const s=spawn('python3',['-m','http.server',String(8372+D),'-d',path.join(__dirname,'../app')],{stdio:'ignore'});await new Promise(r=>setTimeout(r,700));const b=await chromium.launch();GH.make('yo/datos');
+const eq=async()=>{const p=await(await b.newContext({viewport:{width:1100,height:760}})).newPage();p.on('pageerror',e=>{bad++;console.log('ERR',e.message)});await p.addInitScript(GH.pagina);await p.goto('http://localhost:'+(8372+D)+'/');await p.waitForFunction('window.ready');await p.waitForTimeout(150);return p};
+const A=await eq(),B=await eq(),ya=p=>p.evaluate(()=>flush().then(()=>nube.E.sync())),con=p=>p.evaluate(()=>enchufaPrueba('yo/datos')),vuelta=async()=>{for(let i=0;i<2;i++)for(const p of [A,B])await ya(p)},
+ nts=p=>p.evaluate(()=>(S.get('d').nts||[]).map(n=>n.t+(n.d?' doblada':'')).sort().join('|')),iguales=async(t,m)=>{await vuelta();const [x,y]=[await nts(A),await nts(B)];ok(x===t&&y===t,m+(x===t&&y===t?'':': '+x+' / '+y))},
+ abre=async p=>{await p.evaluate(()=>{verPdf(S.get('d'))});await p.waitForSelector('.letras span',{state:'attached'});await p.waitForTimeout(300)},pega=async(p,t)=>{await p.click('.nota_');await p.keyboard.type(t);await p.keyboard.press('Escape');await p.waitForTimeout(60)},
+ cambia=(p,t,o)=>p.evaluate(([t,o])=>act(()=>up('d',{nts:S.get('d').nts.map(n=>n.t===t?{...n,...o}:n)})),[t,o]),quita=(p,t)=>p.evaluate(t=>act(()=>up('d',{nts:S.get('d').nts.filter(n=>n.t!==t)})),t);
+const b64=fin(3);
+await A.evaluate(async b64=>{const id=await saveBlob(new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],{type:'application/pdf'}));act(()=>put(fixItem({id:'d',k:'f',file:{id,type:'application/pdf',name:'Libro.pdf'},x:0,y:0,w:240,h:340,z:1,created:1})))},b64);
+await con(A);await ya(A);await con(B);await ya(B);await abre(A);await abre(B);
+await pega(A,'primera');await iguales('primera','una nota llega al otro equipo');ok(await B.evaluate(()=>document.querySelectorAll('.npd').length)===1,'y aparece con el documento abierto, sin cerrarlo');
+await pega(A,'de A');await pega(B,'de B');await iguales('de A|de B|primera','los dos pegan a la vez: quedan todas');
+await cambia(A,'primera',{d:1});await cambia(B,'de A',{x:.2,y:.5});await iguales('de A|de B|primera doblada','uno dobla una y el otro mueve otra');ok(await A.evaluate(()=>S.get('d').nts.find(n=>n.t==='de A').x)===.2,'y el lugar nuevo llega');
+await quita(A,'de B');await pega(B,'nueva de B');await iguales('de A|nueva de B|primera doblada','la que uno quita no vuelve, y la nueva queda');
+await cambia(A,'de A',{t:'reescrita en A'});await cambia(B,'de A',{t:'reescrita en B'});await iguales('nueva de B|primera doblada|reescrita en A|reescrita en B','si los dos reescriben la misma, no se pierde ningún texto');
+/* marcadores y subrayados, por el mismo camino */
+await A.evaluate(()=>act(()=>up('d',{mar:[{id:'m1',p:1,a:.1,c:'celeste',t:'A',y:.1}]})));await B.evaluate(()=>act(()=>up('d',{mar:[{id:'m2',p:2,a:.1,c:'verde',t:'B',y:.3}]})));await vuelta();const m=p=>p.evaluate(()=>S.get('d').mar.map(x=>x.t).sort().join());ok(await m(A)==='A,B'&&await m(B)==='A,B','los marcadores de los dos también quedan '+await m(A)+' '+await m(B));
+/* escribiendo mientras llega otra */
+await B.click('.nota_');await B.keyboard.type('a medio escr');await pega(A,'llega ahora');await ya(A);await B.evaluate(()=>nube.E.sync());await B.waitForTimeout(150);await B.keyboard.type('ibir');ok(await B.evaluate(()=>document.activeElement.tagName==='TEXTAREA'&&document.activeElement.value)==='a medio escribir','lo que llega no interrumpe lo que se está escribiendo');await B.keyboard.press('Escape');await iguales('a medio escribir|llega ahora|nueva de B|primera doblada|reescrita en A|reescrita en B','y quedan las dos');
+await b.close();s.kill();console.log(bad?bad+' MAL':'TODO OK');process.exit(bad?1:0)})().catch(e=>{console.log(e);process.exit(1)});

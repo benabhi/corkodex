@@ -35,7 +35,7 @@ const nube = (() => {
     fileIds:async () => enUso(),
     async file(id){ const b = G.idb && await idbTx('blob', 'readonly', s => s.get(id)); if (!b) return null; if (E.cfg?.en !== 'drive' && b.size > 40 * 1048576){ say(tr('Un archivo de más de 40 MB no se sube a GitHub: queda solo en este equipo'), '', null, 7000); return null; } return {blob:b, ...FS.get(id)}; },
     async setFile(id, p){ const o = {...FS.get(id), ...p}; FS.set(id, o); await tx('files', 'readwrite', s => s.put(o, id)); },
-    changed(){ FIT.clear(); repaint(); }, state(){ pintar(); despierto(); }, active:() => mine
+    changed(){ FIT.clear(); repaint(); document.querySelector('.lector')?.alDia?.(); }, state(){ pintar(); despierto(); }, active:() => mine
   };
   const E = sincronizar(host, {github:servicioGitHub, drive:servicioDrive});
   /* en el teléfono, al guardarlo en el bolsillo: que no se duerma hasta terminar de subir (la app pone un tope de un minuto) */
