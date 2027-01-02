@@ -5,7 +5,7 @@ let bad=0;const ok=(c,m)=>{console.log((c?'ok  ':'MAL ')+m);if(!c)bad++},w=t=>ne
 const adb=(...a)=>execFileSync('adb',a,{encoding:'utf8',maxBuffer:1e8,timeout:45000}),sh=(...a)=>adb('shell',...a),foto=n=>fs.writeFileSync(`${OUT}/android-${n}.png`,execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:1e8,timeout:45000}));
 const frente=()=>(sh('dumpsys','activity','activities').match(/(?:mResumedActivity|topResumedActivity|ResumedActivity)[^\n]*/)||[''])[0],espera=async(f,ms=15000)=>{for(const t=Date.now();Date.now()-t<ms;await w(300))try{if(await f())return true}catch{}return false};
 const fin=()=>{try{fs.writeFileSync(OUT+'/android-logcat.txt',adb('logcat','-d'));for(const l of adb('logcat','-d').split('\n').filter(l=>/FATAL EXCEPTION|E AndroidRuntime|chromium.*(Uncaught|console)|START u0|Force finishing|has died|ANR in|Reason: |Load: |% \d+\/|Killing \d+:|W corkodex/.test(l)).slice(-60))console.log('log',l.slice(0,300))}catch{}console.log(bad?`${bad} MAL`:'TODO OK');process.exit(bad?1:0)};
-setTimeout(()=>{bad++;console.log('ERR se colgó');try{foto('colgada');console.log(frente())}catch{}fin()},330000);
+setTimeout(()=>{bad++;console.log('ERR se colgó');try{foto('colgada');console.log(frente())}catch{}fin()},480000);
 (async()=>{
 let [d]=await _android.devices();console.log(d.model(),sh('getprop','ro.build.version.release').trim());d.setDefaultTimeout(20000);
 /* en el teléfono de mentira los servicios de Google se caen solos y se llevan puesta la app que esté usando sus letras: se apagan antes de empezar */

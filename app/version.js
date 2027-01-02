@@ -1,6 +1,6 @@
 /* Acerca de, y versiones nuevas.
    Pregunta al abrir y cada seis horas; nunca baja ni instala nada sin un clic. */
-const VERSION = '0.1.45'; /* la misma que en src-tauri: test/corcho.js avisa si no coinciden */
+const VERSION = '0.1.46'; /* la misma que en src-tauri: test/corcho.js avisa si no coinciden */
 let NUEVA = null;
 const escritorio = () => window.__TAURI__?.core;
 async function buscarVersion(aMano){
